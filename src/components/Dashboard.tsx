@@ -352,7 +352,7 @@ export function Dashboard() {
                 <span className="text-fg-muted text-xs font-medium tracking-wider uppercase">
                   {t('dashboardExtra.totalEquityUsd', 'Total Equity ({{currency}})', { currency: currentFiat })}
                 </span>
-                <span className={`inline-block w-2 h-2 rounded-full ${openPositionsTotalPnL >= 0 ? 'bg-success animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.7)]' : 'bg-danger animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.7)]'}`} />
+                <span className={`inline-block w-2 h-2 rounded-full ${openPositionsTotalPnL >= 0 ? 'bg-success animate-pulse ring-2 ring-success/30' : 'bg-danger animate-pulse ring-2 ring-danger/30'}`} />
               </div>
               <DollarSign className="w-4 h-4 text-fg-muted/60" />
             </div>

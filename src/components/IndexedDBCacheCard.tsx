@@ -21,6 +21,7 @@ import { useSettingsStore } from '../store/settingsStore';
 import { useApiKeysStore } from '../store/apiKeysStore';
 import { useSyncCoordinatorStore } from '../store/syncCoordinatorStore';
 import { UnifiedSyncManager } from '../services/sync/UnifiedSyncManager';
+import { formatValue } from '../utils/formatters';
 import {
   DB_NAME,
   DB_VERSION,
@@ -334,7 +335,7 @@ export function IndexedDBCacheCard() {
         <div className="flex items-center gap-2 flex-wrap">
           <span
             className="text-[11px] font-mono font-semibold px-2.5 py-1 rounded bg-blue-500/10 text-tone-blue border border-blue-500/20"
-            title={`Database: ${DB_NAME} (Schema Version ${DB_VERSION})`}
+            title={t('settings.indexedDB.dbBadgeTitle', { name: DB_NAME, version: DB_VERSION, defaultValue: `Database: ${DB_NAME} (Schema Version ${DB_VERSION})` })}
           >
             DB v{indexedDBVersion || DB_VERSION}
           </span>
@@ -347,7 +348,7 @@ export function IndexedDBCacheCard() {
                   ? 'bg-amber-500/10 text-tone-amber border-amber-500/30'
                   : 'bg-line/50 text-fg border-line'
               }`}
-              title={`Browser Storage Quota: ${storageQuota.usageMB} MB of ${storageQuota.quotaMB} MB used (${storageQuota.percentageUsed}%)`}
+              title={t('settings.indexedDB.quotaBadgeTitle', { usage: storageQuota.usageMB, quota: storageQuota.quotaMB, pct: storageQuota.percentageUsed, defaultValue: `Browser Storage Quota: ${storageQuota.usageMB} MB of ${storageQuota.quotaMB} MB used (${storageQuota.percentageUsed}%)` })}
             >
               <span className="text-fg-muted text-[10px]">{t('settings.indexedDB.disk', 'Disk:')}</span>
               <span className="font-semibold">
@@ -380,7 +381,7 @@ export function IndexedDBCacheCard() {
           <div className="flex items-center gap-1.5 bg-line/50 px-2.5 py-1 rounded-md border border-line">
             <span className="text-fg-muted text-[10px]">{t('settings.indexedDB.totalRecords', 'Total Records:')}</span>
             <span className="text-tone-blue font-mono text-xs font-semibold">
-              {totalRecordsCount.toLocaleString()}
+              {formatValue(totalRecordsCount, 0)}
             </span>
           </div>
         </div>
@@ -403,7 +404,7 @@ export function IndexedDBCacheCard() {
           <button
             onClick={handleRecoverDatabase}
             disabled={isRecovering}
-            className="px-3.5 py-1.5 bg-red-600 hover:bg-red-700 active:bg-red-800 disabled:opacity-50 text-white rounded-md text-xs font-semibold shrink-0 transition-colors flex items-center gap-1.5 shadow-sm shadow-red-900/30 cursor-pointer"
+            className="px-3.5 py-1.5 bg-danger hover:bg-danger/90 active:bg-danger/80 disabled:opacity-50 text-white rounded-md text-xs font-semibold shrink-0 transition-colors flex items-center gap-1.5 shadow-sm shadow-danger/20 cursor-pointer"
           >
             {isRecovering ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
             <span>{isRecovering ? t('common.resetting', 'Resetting...') : t('settings.indexedDB.clearRebuild', 'Clear Cache & Rebuild')}</span>
@@ -447,7 +448,7 @@ export function IndexedDBCacheCard() {
               </div>
               <div className="flex flex-col">
                 <span className="text-fg-muted text-[10px] uppercase font-semibold">{t('settings.indexedDB.engineName', 'Engine')}</span>
-                <span className="font-mono text-fg/90 font-medium text-xs">IndexedDB W3C</span>
+                <span className="font-mono text-fg/90 font-medium text-xs">{t('settings.indexedDB.engineValue', 'IndexedDB W3C')}</span>
               </div>
               <div className="flex flex-col">
                 <span className="text-fg-muted text-[10px] uppercase font-semibold">{t('settings.indexedDB.schemaVersion', 'Schema Version')}</span>
@@ -484,31 +485,31 @@ export function IndexedDBCacheCard() {
                 <div className="bg-surface p-2 rounded border border-line/40">
                   <span className="text-fg-muted block text-[10px]">{t('settings.indexedDB.positions', 'Positions')}</span>
                   <span className="font-mono text-fg font-medium">
-                    {stats ? stats.positionHistoryCount.toLocaleString() : '-'}
+                    {stats ? formatValue(stats.positionHistoryCount, 0) : '-'}
                   </span>
                 </div>
                 <div className="bg-surface p-2 rounded border border-line/40">
                   <span className="text-fg-muted block text-[10px]">{t('settings.indexedDB.orders', 'Orders')}</span>
                   <span className="font-mono text-fg font-medium">
-                    {stats ? stats.orderHistoryCount.toLocaleString() : '-'}
+                    {stats ? formatValue(stats.orderHistoryCount, 0) : '-'}
                   </span>
                 </div>
                 <div className="bg-surface p-2 rounded border border-line/40">
                   <span className="text-fg-muted block text-[10px]">{t('settings.indexedDB.transactions', 'Transactions')}</span>
                   <span className="font-mono text-success font-medium">
-                    {txCounts.total.toLocaleString()}
+                    {formatValue(txCounts.total, 0)}
                   </span>
                 </div>
                 <div className="bg-surface p-2 rounded border border-line/40">
                   <span className="text-fg-muted block text-[10px]">{t('settings.indexedDB.fundingRates', 'Funding Rates')}</span>
                   <span className="font-mono text-tone-orange font-medium">
-                    {stats ? stats.fundingCount.toLocaleString() : '-'}
+                    {stats ? formatValue(stats.fundingCount, 0) : '-'}
                   </span>
                 </div>
                 <div className="bg-surface p-2 rounded border border-line/40">
                   <span className="text-fg-muted block text-[10px]">{t('settings.indexedDB.assetMetadata', 'Asset Metadata')}</span>
                   <span className="font-mono text-tone-purple font-medium">
-                    {metaCacheSize !== null ? metaCacheSize.toLocaleString() : '-'}
+                    {metaCacheSize !== null ? formatValue(metaCacheSize, 0) : '-'}
                   </span>
                 </div>
                 <div className="bg-surface p-2 rounded border border-line/40">
@@ -540,19 +541,19 @@ export function IndexedDBCacheCard() {
               <div className="flex flex-col">
                 <span className="text-[10px] text-fg-muted uppercase font-semibold">Bybit</span>
                 <span className="text-xs font-mono font-medium text-fg">
-                  {txCounts.bybit.toLocaleString()}
+                  {formatValue(txCounts.bybit, 0)}
                 </span>
               </div>
               <div className="flex flex-col border-l border-line pl-2">
                 <span className="text-[10px] text-fg-muted uppercase font-semibold">Bitget</span>
                 <span className="text-xs font-mono font-medium text-fg">
-                  {txCounts.bitget.toLocaleString()}
+                  {formatValue(txCounts.bitget, 0)}
                 </span>
               </div>
               <div className="flex flex-col border-l border-line pl-2">
                 <span className="text-[10px] text-fg-muted uppercase font-semibold">OKX</span>
                 <span className="text-xs font-mono font-medium text-fg">
-                  {txCounts.okx.toLocaleString()}
+                  {formatValue(txCounts.okx, 0)}
                 </span>
               </div>
             </div>
@@ -658,7 +659,7 @@ export function IndexedDBCacheCard() {
             onPointerUp={() =>
               toast.success(t('settings.indexedDB.metadataTtlToast', 'Metadata TTL set to {{hours}}h', { hours: metadataCacheTtlHours }), { id: 'cache-ttl' })
             }
-            className="w-full h-1.5 bg-line rounded-lg appearance-none cursor-pointer accent-purple-400"
+            className="w-full h-1.5 bg-line rounded-lg appearance-none cursor-pointer accent-tone-purple"
           />
           <div className="flex justify-between text-[10px] text-fg-muted font-mono mt-1">
             <span>1h</span>

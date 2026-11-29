@@ -35,29 +35,29 @@ const getAssetOrigin = (b: BalanceItem) => {
   return null;
 };
 
-const formatOriginLabel = (origin: string) => {
+const formatOriginLabel = (origin: string, t: (key: string, defaultVal: string) => string) => {
   switch (origin.toUpperCase()) {
     case 'UTA':
-      return 'Unified UTA';
+      return t('balances.uta', 'Unified UTA');
     case 'SPOT':
-      return 'Spot';
+      return t('balances.spot', 'Spot');
     case 'EARN':
-      return 'Earn';
+      return t('balances.earn', 'Earn');
     case 'UNIFIED':
-      return 'Unified';
+      return t('balances.unified', 'Unified');
     case 'FUNDING':
     case 'UTA-FUNDING':
-      return 'Funding';
+      return t('balances.funding', 'Funding');
     case 'MARGIN_CROSS':
-      return 'Margin Cross';
+      return t('balances.marginCross', 'Margin Cross');
     case 'MARGIN_ISOLATED':
-      return 'Margin Isolated';
+      return t('balances.marginIsolated', 'Margin Isolated');
     case 'USDT-FUTURES':
-      return 'USDT Futures';
+      return t('balances.usdtFutures', 'USDT Futures');
     case 'COIN-FUTURES':
-      return 'COIN Futures';
+      return t('balances.coinFutures', 'COIN Futures');
     case 'USDC-FUTURES':
-      return 'USDC Futures';
+      return t('balances.usdcFutures', 'USDC Futures');
     default:
       return origin.replace('_', ' ').replace('-', ' ');
   }
@@ -178,7 +178,7 @@ export function ExchangeHierarchyTable({
             <div className="text-left">
               <h4 className="text-base font-bold text-brand-normal capitalize">{exchange}</h4>
               <div className="text-xs text-fg-muted font-medium tracking-wide">
-                {t('balances.totalBalance', 'Total Balance')}: <span className="font-mono text-fg">{formatCurrency(totalExchangeValue, 'usd')}</span>
+                {t('balances.totalBalance', 'Total Balance')}: <span className="font-mono tabular-nums text-fg">{formatCurrency(totalExchangeValue, 'usd')}</span>
               </div>
             </div>
           </div>
@@ -233,7 +233,7 @@ export function ExchangeHierarchyTable({
                         })()}
                       </div>
                     </div>
-                    <span className="text-sm font-bold text-fg font-mono">{formatCurrency(accData.total, 'usd')}</span>
+                    <span className="text-sm font-bold text-fg font-mono tabular-nums">{formatCurrency(accData.total, 'usd')}</span>
                   </button>
 
                   {/* Assets Table */}
@@ -250,7 +250,7 @@ export function ExchangeHierarchyTable({
                         <tbody className="divide-y divide-line">
                           {accData.balances.map(b => {
                             const origin = getAssetOrigin(b);
-                            const formattedOrigin = origin ? formatOriginLabel(origin) : null;
+                            const formattedOrigin = origin ? formatOriginLabel(origin, t) : null;
                             const badgeStyle = origin ? getOriginBadgeStyle(origin) : null;
 
                             return (
@@ -266,10 +266,10 @@ export function ExchangeHierarchyTable({
                                     )}
                                   </div>
                                 </td>
-                                <td className="px-4 py-2.5 whitespace-nowrap text-xs text-fg font-mono text-right">
+                                <td className="px-4 py-2.5 whitespace-nowrap text-xs text-fg font-mono tabular-nums text-right">
                                   {formatCurrency(b.amount, 'crypto', 6)}
                                 </td>
-                                <td className="px-4 py-2.5 whitespace-nowrap text-xs text-fg font-mono text-right">
+                                <td className="px-4 py-2.5 whitespace-nowrap text-xs text-fg font-mono tabular-nums text-right">
                                   {formatCurrency(b.usdValue, 'usd')}
                                 </td>
                               </tr>

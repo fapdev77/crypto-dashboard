@@ -9,6 +9,7 @@ import { getBybitUniversalType, UNIVERSAL_BADGE_STYLE } from '../../../utils/tra
 import { useTranslation } from 'react-i18next';
 import { useFormatCurrency } from '../../../hooks/useFormatCurrency';
 import { isUsdPeggedStablecoin } from '../../../utils/usdAggregation';
+import { formatValue } from '../../../utils/formatters';
 
 export type DetailsModalType = 'funding' | 'fees' | 'balance' | 'tx' | 'netchange' | null;
 
@@ -78,10 +79,10 @@ export function BybitTransactionDetailsModal({
                   return (
                     <div key={type} className="flex items-center justify-between bg-elevated p-3 rounded-lg border border-line/50">
                       <span className={`w-max px-2 py-0.5 text-[10px] rounded font-semibold border ${badge.textColor} ${badge.bgColor} ${badge.borderColor}`}>
-                        {badge.label}
+                        {t(`transactions.badges.${uniType}`, badge.label)}
                       </span>
-                      <span className="font-mono font-medium text-fg">
-                        {count.toLocaleString()}
+                      <span className="font-mono tabular-nums font-medium text-fg">
+                        {formatValue(count, 0)}
                       </span>
                     </div>
                   );
@@ -107,8 +108,8 @@ export function BybitTransactionDetailsModal({
                 return (
                   <div className="flex items-center justify-between bg-elevated p-3 rounded-lg border border-line/50">
                     <span className="text-fg-muted text-sm">{t('transactions.details.stablecoins', 'Stablecoins (USDT, USDC, etc.)')}</span>
-                    <span className={`font-mono font-medium ${colorClass}`}>
-                      {isPrivateMode ? '****' : (detailsModalType === 'fees' ? (valBig.eq(0) ? '0.00' : (valBig.gte(0) ? `-${valBig.toFixed(4)}` : `+${valBig.abs().toFixed(4)}`)) : (isPositive ? `+${valBig.toFixed(4)}` : valBig.toFixed(4)))}
+                    <span className={`font-mono tabular-nums font-medium ${colorClass}`}>
+                      {isPrivateMode ? '****' : (detailsModalType === 'fees' ? (valBig.eq(0) ? formatValue(0, 2) : `${valBig.gte(0) ? '-' : '+'}${formatValue(valBig.abs().toNumber(), 4)}`) : (isPositive ? `+${formatValue(valBig.toNumber(), 4)}` : `-${formatValue(valBig.abs().toNumber(), 4)}`))}
                     </span>
                   </div>
                 );
@@ -136,8 +137,8 @@ export function BybitTransactionDetailsModal({
                 return (
                   <div key={cur} className="flex items-center justify-between bg-elevated p-3 rounded-lg border border-line/50">
                     <span className="text-fg-muted text-sm font-bold">{cur}</span>
-                    <span className={`font-mono font-medium ${colorClass}`}>
-                      {isPrivateMode ? '****' : (detailsModalType === 'fees' ? (valBig.eq(0) ? '0.00' : (valBig.gte(0) ? `-${valBig.toFixed(8)}` : `+${valBig.abs().toFixed(8)}`)) : (isPositive ? `+${valBig.toFixed(8)}` : valBig.toFixed(8)))} {isPrivateMode ? '' : cur}
+                    <span className={`font-mono tabular-nums font-medium ${colorClass}`}>
+                      {isPrivateMode ? '****' : (detailsModalType === 'fees' ? (valBig.eq(0) ? formatValue(0, 2) : `${valBig.gte(0) ? '-' : '+'}${formatValue(valBig.abs().toNumber(), 8)}`) : (isPositive ? `+${formatValue(valBig.toNumber(), 8)}` : `-${formatValue(valBig.abs().toNumber(), 8)}`))} {isPrivateMode ? '' : cur}
                     </span>
                   </div>
                 );
@@ -152,7 +153,7 @@ export function BybitTransactionDetailsModal({
           </span>
           <span className="text-fg font-bold font-mono text-lg">
             {(() => {
-              if (detailsModalType === 'tx') return stats.totalCount;
+              if (detailsModalType === 'tx') return formatValue(stats.totalCount, 0);
 
               let val = 0;
               if (detailsModalType === 'funding') val = Number(stats.aggregatedUsd.totalFunding || 0);

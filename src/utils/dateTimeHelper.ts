@@ -4,6 +4,7 @@
  */
 
 import type { TFunction } from 'i18next';
+import i18n from '../i18n/config';
 import { useSettingsStore } from '../store/settingsStore';
 
 export interface FormatDateTimeOptions {
@@ -189,27 +190,35 @@ export function formatIsoDateTime(
 /**
  * Formats a relative time string (e.g., "5m ago", "in 12m", "just now").
  */
-export function timeAgo(ts: number | undefined | null): string {
+export function timeAgo(ts: number | undefined | null, tFn: TFunction = i18n.t.bind(i18n)): string {
   if (!ts) return '--';
   const diff = Date.now() - ts;
-  if (diff < 1000 && diff > -1000) return 'just now';
+  if (diff < 1000 && diff > -1000) return tFn('common.timeAgo.justNow', 'just now');
 
   const isFuture = diff < 0;
   const absSec = Math.floor(Math.abs(diff) / 1000);
 
   if (absSec < 60) {
-    return isFuture ? `in ${absSec}s` : `${absSec}s ago`;
+    return isFuture
+      ? tFn('common.timeAgo.inSec', { count: absSec, defaultValue: `in ${absSec}s` })
+      : tFn('common.timeAgo.secAgo', { count: absSec, defaultValue: `${absSec}s ago` });
   }
   const absMin = Math.floor(absSec / 60);
   if (absMin < 60) {
-    return isFuture ? `in ${absMin}m` : `${absMin}m ago`;
+    return isFuture
+      ? tFn('common.timeAgo.inMin', { count: absMin, defaultValue: `in ${absMin}m` })
+      : tFn('common.timeAgo.minAgo', { count: absMin, defaultValue: `${absMin}m ago` });
   }
   const absHour = Math.floor(absMin / 60);
   if (absHour < 24) {
-    return isFuture ? `in ${absHour}h` : `${absHour}h ago`;
+    return isFuture
+      ? tFn('common.timeAgo.inHour', { count: absHour, defaultValue: `in ${absHour}h` })
+      : tFn('common.timeAgo.hourAgo', { count: absHour, defaultValue: `${absHour}h ago` });
   }
   const absDay = Math.floor(absHour / 24);
-  return isFuture ? `in ${absDay}d` : `${absDay}d ago`;
+  return isFuture
+    ? tFn('common.timeAgo.inDay', { count: absDay, defaultValue: `in ${absDay}d` })
+    : tFn('common.timeAgo.dayAgo', { count: absDay, defaultValue: `${absDay}d ago` });
 }
 
 /**

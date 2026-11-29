@@ -17,7 +17,7 @@ const CELL_CLASS =
 const IDENTITY_CLASS = 'min-w-0 flex items-center gap-2';
 
 const LABEL_CLASS = 'text-[10px] font-medium uppercase tracking-wider text-fg-muted leading-none shrink-0';
-const VALUE_CLASS = 'min-w-0 font-mono text-[12px] leading-5 text-fg truncate text-right xl:text-left';
+const VALUE_CLASS = 'min-w-0 font-mono tabular-nums text-[12px] leading-5 text-fg truncate text-right xl:text-left';
 /** Punctuation around secondary values; the values themselves keep the same weight as the primary one. */
 const AFFIX_CLASS = 'text-fg-muted';
 

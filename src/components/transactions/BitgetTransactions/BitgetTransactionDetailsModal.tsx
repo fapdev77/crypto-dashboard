@@ -9,6 +9,7 @@ import { getBitgetUniversalType, UNIVERSAL_BADGE_STYLE } from '../../../utils/tr
 import { useTranslation } from 'react-i18next';
 import { useFormatCurrency } from '../../../hooks/useFormatCurrency';
 import { isUsdPeggedStablecoin } from '../../../utils/usdAggregation';
+import { formatValue, formatCrypto } from '../../../utils/formatters';
 
 export type BitgetDetailsModalType = 'funding' | 'fees' | 'balance' | 'tx' | 'netchange' | null;
 
@@ -73,15 +74,15 @@ export function BitgetTransactionDetailsModal({
           ) : detailsModalType === 'tx' ? (
             <>
               <div className="flex flex-col gap-2">
-                <span className="text-xs text-fg-muted">Count by Type</span>
+                <span className="text-xs text-fg-muted">{t('transactions.details.countByType', 'Count by Type')}</span>
                 <div className="space-y-1.5 max-h-[50vh] overflow-y-auto pr-1">
-                  {Object.entries(stats.typeBreakdown).map(([t, count]) => {
-                    const uniType = getBitgetUniversalType(t);
+                  {Object.entries(stats.typeBreakdown).map(([rawType, count]) => {
+                    const uniType = getBitgetUniversalType(rawType);
                     const badge = UNIVERSAL_BADGE_STYLE[uniType] || UNIVERSAL_BADGE_STYLE.OTHERS;
                     return (
-                      <div key={t} className="flex items-center justify-between p-2.5 rounded-lg bg-elevated border border-line/50 text-xs">
-                        <span className={`px-2 py-0.5 rounded font-semibold border text-[10px] ${badge.textColor} ${badge.bgColor} ${badge.borderColor}`}>{badge.label}</span>
-                        <span className="text-fg font-mono font-medium">{count.toLocaleString()}</span>
+                      <div key={rawType} className="flex items-center justify-between p-2.5 rounded-lg bg-elevated border border-line/50 text-xs">
+                        <span className={`px-2 py-0.5 rounded font-semibold border text-[10px] ${badge.textColor} ${badge.bgColor} ${badge.borderColor}`}>{t(`transactions.badges.${uniType}`, badge.label)}</span>
+                        <span className="text-fg font-mono tabular-nums font-medium">{formatValue(count, 0)}</span>
                       </div>
                     );
                   })}
@@ -92,7 +93,7 @@ export function BitgetTransactionDetailsModal({
             <>
               {/* Grand Total in USD */}
               <div className="flex justify-between items-center bg-canvas p-3 rounded-lg border border-line">
-                <span className="text-xs text-fg-muted">Total (Aggregated USD)</span>
+                <span className="text-xs text-fg-muted">{t('transactions.details.totalAggregatedUsd', 'Total (Aggregated USD)')}</span>
                 <span className={`text-sm font-semibold font-mono ${
                   detailsModalType === 'funding'
                     ? (new Big(stats.aggregatedUsd.totalFunding).gte(0) ? 'text-success' : 'text-danger')
@@ -108,9 +109,9 @@ export function BitgetTransactionDetailsModal({
 
               {/* Stablecoin bucket */}
               <div className="flex flex-col gap-1 text-xs">
-                <span className="text-fg-muted uppercase tracking-wider font-semibold text-[10px]">Stablecoins (USDT, USDC, USD)</span>
+                <span className="text-fg-muted uppercase tracking-wider font-semibold text-[10px]">{t('transactions.details.stablecoinsUsd', 'Stablecoins (USDT, USDC, USD)')}</span>
                 <div className="flex justify-between items-center p-2 rounded bg-canvas border border-line">
-                  <span className="text-fg font-medium">USD Equivalent</span>
+                  <span className="text-fg font-medium">{t('transactions.details.usdEquivalent', 'USD Equivalent')}</span>
                   <span className={`font-mono ${
                     detailsModalType === 'funding'
                       ? (new Big(stats.stable.totalFunding).gte(0) ? 'text-success' : 'text-danger')
@@ -128,7 +129,7 @@ export function BitgetTransactionDetailsModal({
               {/* Non-stable per-currency breakdown */}
               {otherCurrencies.length > 0 && (
                 <div className="flex flex-col gap-1 text-xs">
-                  <span className="text-fg-muted uppercase tracking-wider font-semibold text-[10px]">Crypto Currencies</span>
+                  <span className="text-fg-muted uppercase tracking-wider font-semibold text-[10px]">{t('transactions.details.cryptoCurrencies', 'Crypto Currencies')}</span>
                   <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
                     {otherCurrencies.map(([ccy, vals]) => {
                       const rate = tokenRates[ccy] || 0;
@@ -149,8 +150,8 @@ export function BitgetTransactionDetailsModal({
                         <div key={ccy} className="flex justify-between items-center p-2 rounded bg-canvas border border-line">
                           <span className="text-fg font-medium">{ccy}</span>
                           <div className="text-right">
-                            <span className={`font-mono block ${valColor}`}>
-                              {isPrivateMode ? '****' : `${detailsModalType === 'fees' && coinBig.gt(0) ? '-' : detailsModalType === 'fees' && coinBig.lt(0) ? '+' : ''}${Number(coinBig.abs()).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 8 })} ${ccy}`}
+                            <span className={`font-mono tabular-nums block ${valColor}`}>
+                              {isPrivateMode ? '****' : `${detailsModalType === 'fees' && coinBig.gt(0) ? '-' : detailsModalType === 'fees' && coinBig.lt(0) ? '+' : ''}${formatCrypto(coinBig.abs().toNumber(), 8)} ${ccy}`}
                             </span>
                             {rate > 0 && (
                               <span className={`text-[10px] font-mono block ${valColor} opacity-80`}>
@@ -174,7 +175,7 @@ export function BitgetTransactionDetailsModal({
           </span>
           <span className="text-fg font-bold font-mono text-lg">
             {(() => {
-              if (detailsModalType === 'tx') return stats.totalCount.toLocaleString();
+              if (detailsModalType === 'tx') return formatValue(stats.totalCount, 0);
 
               let val = 0;
               if (detailsModalType === 'funding') val = Number(stats.aggregatedUsd.totalFunding || 0);

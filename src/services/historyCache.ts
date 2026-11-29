@@ -349,7 +349,7 @@ export function handleIndexedDBError(err: any, context = 'IndexedDB'): void {
                   LogManager.error('HistoryCache', 'Recovery failed:', e);
                 }
               },
-              className: 'px-2.5 py-1 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white rounded text-[11px] font-semibold transition-colors cursor-pointer',
+              className: 'px-2.5 py-1 bg-danger hover:bg-danger/90 active:bg-danger/80 text-white rounded text-[11px] font-semibold transition-colors cursor-pointer',
             },
             i18n.t('toasts.idbClearCacheBtn', 'Clear Cache')
           ),

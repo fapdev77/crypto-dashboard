@@ -20,6 +20,7 @@ import { UNIVERSAL_BADGE_STYLE, UNIVERSAL_HEX_COLOR_MAP, UniversalTxType } from 
 import { useTranslation } from 'react-i18next';
 import { MissingRatesNotice, missingRatesNote } from '../MissingRatesNotice';
 import { DEFAULT_TIME_PERIOD_MS } from '../../../utils/dateTimeHelper';
+import { formatValue } from '../../../utils/formatters';
 
 export function BitgetTransactions() {
   const { t } = useTranslation();
@@ -65,9 +66,19 @@ export function BitgetTransactions() {
   const handleExport = (format: 'csv' | 'excel' | 'pdf') => {
     setExportMenuOpen(false);
     const headers = [
-      'Time', 'Currency', 'Symbol', 'Category', 'Type', 'Side',
-      'Amount', 'Fee', 'Cash Flow', 'Change', 'Balance',
-      'Trade ID', 'Order ID'
+      t('transactions.exportHeaders.time', 'Time'),
+      t('transactions.exportHeaders.currency', 'Currency'),
+      t('transactions.exportHeaders.symbol', 'Symbol'),
+      t('transactions.exportHeaders.category', 'Category'),
+      t('transactions.exportHeaders.type', 'Type'),
+      t('transactions.exportHeaders.side', 'Side'),
+      t('transactions.exportHeaders.amount', 'Amount'),
+      t('transactions.exportHeaders.fee', 'Fee'),
+      t('transactions.exportHeaders.cashFlow', 'Cash Flow'),
+      t('transactions.exportHeaders.change', 'Change'),
+      t('transactions.exportHeaders.balance', 'Balance'),
+      t('transactions.exportHeaders.tradeId', 'Trade ID'),
+      t('transactions.exportHeaders.orderId', 'Order ID')
     ];
     const rows: (string | number)[][] = filteredEntries.map(e => [
       new Date(e.transactionTime).toISOString(),
@@ -149,7 +160,7 @@ export function BitgetTransactions() {
                   </span>
                 </AppTooltip>
               </div>
-              <span className="text-2xl font-bold text-fg mt-1">{stats.totalCount}</span>
+              <span className="text-2xl font-bold text-fg mt-1 font-mono tabular-nums">{formatValue(stats.totalCount, 0)}</span>
               <div className="flex flex-wrap gap-1 mt-2">
                 {Object.entries(stats.typeBreakdown)
                   .sort((a, b) => b[1] - a[1])
@@ -158,7 +169,7 @@ export function BitgetTransactions() {
                     const badge = UNIVERSAL_BADGE_STYLE[type as UniversalTxType] || UNIVERSAL_BADGE_STYLE.OTHERS;
                     return (
                       <span key={type} className={`text-[9px] px-1.5 py-0.5 rounded font-semibold border ${badge.textColor} ${badge.bgColor} ${badge.borderColor}`}>
-                        {badge.label}: {count}
+                        {t(`transactions.badges.${type}`, badge.label)}: {formatValue(count, 0)}
                       </span>
                     );
                   })}
@@ -173,20 +184,20 @@ export function BitgetTransactions() {
                       itemStyle={{ color: 'var(--fg)' }}
                       formatter={(value, name) => {
                         const badge = UNIVERSAL_BADGE_STYLE[name as UniversalTxType] || UNIVERSAL_BADGE_STYLE.OTHERS;
-                        return [value, badge.label];
+                        return [typeof value === 'number' ? formatValue(value, 0) : value, t(`transactions.badges.${name}`, badge.label)];
                       }}
                     />
                     <Pie
                       data={Object.entries(stats.typeBreakdown).map(([type, count]) => ({
                         name: type,
                         value: count,
-                        color: UNIVERSAL_HEX_COLOR_MAP[type as UniversalTxType] || '#8E9299'
+                        color: UNIVERSAL_HEX_COLOR_MAP[type as UniversalTxType] || 'var(--fg-muted)'
                       }))}
                       cx="50%" cy="50%" innerRadius="55%" outerRadius="100%"
                       dataKey="value" stroke="none"
                     >
                       {Object.entries(stats.typeBreakdown).map(([type, _], i) => (
-                        <Cell key={i} fill={UNIVERSAL_HEX_COLOR_MAP[type as UniversalTxType] || '#8E9299'} />
+                        <Cell key={i} fill={UNIVERSAL_HEX_COLOR_MAP[type as UniversalTxType] || 'var(--fg-muted)'} />
                       ))}
                     </Pie>
                   </PieChart>
@@ -205,13 +216,13 @@ export function BitgetTransactions() {
                 </span>
               </AppTooltip>
             </div>
-            <span className={`text-xl font-bold ${new Big(stats.aggregatedUsd.totalFunding).gte(0) ? 'text-success' : 'text-danger'}`}>
+            <span className={`text-xl font-bold font-mono tabular-nums ${new Big(stats.aggregatedUsd.totalFunding).gte(0) ? 'text-success' : 'text-danger'}`}>
               {maskVal(stats.aggregatedUsd.totalFunding)} USD
             </span>
             
             <div className="flex items-center gap-2 mt-1">
               <span className="text-[10px] text-fg-muted">
-                {t('transactions.common.fundingReceived', 'Funding')} {new Big(stats.aggregatedUsd.totalFunding).gte(0) ? t('transactions.common.fundingReceived', 'received') : t('transactions.common.fundingPaid', 'paid')}
+                {t('transactions.common.fundingLabel', 'Funding')} {new Big(stats.aggregatedUsd.totalFunding).gte(0) ? t('transactions.common.fundingReceived', 'received') : t('transactions.common.fundingPaid', 'paid')}
               </span>
               {isCalculatingUsd && (
                 <AppTooltip description={t('transactions.common.calculatingUsdTooltip', 'Fetching real-time USD prices for non-stable assets...')}>
@@ -234,7 +245,7 @@ export function BitgetTransactions() {
                 </span>
               </AppTooltip>
             </div>
-            <span className={`text-xl font-bold ${
+            <span className={`text-xl font-bold font-mono tabular-nums ${
               new Big(stats.aggregatedUsd.totalFees).gt(0)
                 ? 'text-danger'
                 : new Big(stats.aggregatedUsd.totalFees).lt(0)
@@ -251,13 +262,13 @@ export function BitgetTransactions() {
             
             <div className="flex items-center gap-2 mt-1">
               <span className="text-[10px] text-fg-muted">
-                {new Big(stats.aggregatedUsd.totalFees).lt(0) ? 'Trading fee rebates' : t('transactions.common.feesPaid', 'Trading fees paid')}
+                {new Big(stats.aggregatedUsd.totalFees).lt(0) ? t('transactions.common.feeRebates', 'Trading fee rebates') : t('transactions.common.feesPaid', 'Trading fees paid')}
               </span>
               {isCalculatingUsd && (
-                <AppTooltip description="Fetching real-time USD prices for non-stable assets...">
+                <AppTooltip description={t('transactions.common.calculatingUsdTooltip', 'Fetching real-time USD prices for non-stable assets...')}>
                   <span className="flex items-center gap-1 text-[10px] text-tone-amber ml-auto">
                     <Loader2 className="w-3 h-3 animate-spin" />
-                    Calculating USD...
+                    {t('transactions.common.calculatingUsd', 'Calculating USD...')}
                   </span>
                 </AppTooltip>
               )}
@@ -274,7 +285,7 @@ export function BitgetTransactions() {
                 </span>
               </AppTooltip>
             </div>
-            <span className={`text-lg font-bold ${new Big(stats.aggregatedUsd.totalChange).gte(0) ? 'text-success' : 'text-danger'}`}>
+            <span className={`text-lg font-bold font-mono tabular-nums ${new Big(stats.aggregatedUsd.totalChange).gte(0) ? 'text-success' : 'text-danger'}`}>
               {maskVal(stats.aggregatedUsd.totalChange)} USD
             </span>
             <div className="border-t border-line pt-2 flex flex-col">
@@ -285,7 +296,7 @@ export function BitgetTransactions() {
                   </span>
                 </AppTooltip>
               </div>
-              <span className="text-[13px] font-bold text-fg mt-0.5">{maskVal(stats.aggregatedUsd.finalBalance)} USD</span>
+              <span className="text-[13px] font-bold font-mono tabular-nums text-fg mt-0.5">{maskVal(stats.aggregatedUsd.finalBalance)} USD</span>
             </div>
           </div>
         </div>

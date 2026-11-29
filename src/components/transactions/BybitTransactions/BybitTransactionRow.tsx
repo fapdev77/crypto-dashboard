@@ -93,18 +93,18 @@ export function BybitTransactionRow({ entry, isExpanded, onToggle }: Props) {
         <div className="flex flex-col gap-1 col-span-2 lg:col-span-1">
           <AppTooltip description={t('transactions.table.timeTooltip', 'Transaction timestamp (UTC)')}>
             <span className="text-[10px] text-fg-muted uppercase font-semibold tracking-wider border-b border-dashed border-fg-muted/30 w-max cursor-help">
-              Time
+              {t('transactions.table.time', 'Time')}
             </span>
           </AppTooltip>
           <span className="text-fg text-sm font-sans">{dateStr}</span>
-          <span className="text-[10px] text-fg-muted font-mono">{timeStr}</span>
+          <span className="text-[10px] text-fg-muted font-mono tabular-nums">{timeStr}</span>
         </div>
 
         {/* Col 2: Currency (ccy) + Contract (symbol) */}
         <div className="flex flex-col gap-1 lg:border-l border-line lg:pl-3 col-span-1">
           <AppTooltip description={t('transactions.table.currencySymbolTooltip', { currency: entry.currency, defaultValue: `Currency (${entry.currency}) and contract symbol` })}>
             <span className="text-[10px] text-fg-muted uppercase font-semibold tracking-wider border-b border-dashed border-fg-muted/30 w-max cursor-help">
-              Currency & Symbol
+              {t('transactions.table.currencyAndSymbol', 'Currency & Symbol')}
             </span>
           </AppTooltip>
           <div className="flex items-center gap-2">
@@ -123,11 +123,11 @@ export function BybitTransactionRow({ entry, isExpanded, onToggle }: Props) {
         <div className="flex flex-col gap-1 lg:border-l border-line lg:pl-3 col-span-1">
           <AppTooltip description={t('transactions.table.typeCategoryTooltip', 'Transaction type and product category')}>
             <span className="text-[10px] text-fg-muted uppercase font-semibold tracking-wider border-b border-dashed border-fg-muted/30 w-max cursor-help">
-              Type & Category
+              {t('transactions.table.typeAndCategory', 'Type & Category')}
             </span>
           </AppTooltip>
           <span className={`w-max px-2 py-0.5 text-[9px] rounded font-semibold border ${badge.textColor} ${badge.bgColor} ${badge.borderColor}`}>
-            {badge.label}
+            {t(`transactions.badges.${badge.universalType}`, badge.label)}
           </span>
           {entry.category && (
             <span className="text-[9px] text-fg/80 uppercase tracking-wider">{entry.category}</span>
@@ -138,44 +138,50 @@ export function BybitTransactionRow({ entry, isExpanded, onToggle }: Props) {
         <div className="flex flex-col gap-1 lg:border-l border-line lg:pl-3 col-span-1">
           <AppTooltip description={t('transactions.table.sideQtyTooltip', { unit: isInverse ? 'USD' : (entry.currency || 'coin'), defaultValue: `Trade direction and quantity ${isInverse ? '(in USD)' : `(in ${entry.currency || 'coin'})`}` })}>
             <span className="text-[10px] text-fg-muted uppercase font-semibold tracking-wider border-b border-dashed border-fg-muted/30 w-max cursor-help">
-              Side & Qty
+              {t('transactions.table.sideAndQty', 'Side & Qty')}
             </span>
           </AppTooltip>
           <span className={`text-xs font-mono ${sideColor}`}>
-            {entry.side === 'None' ? '-' : entry.side}
+            {entry.side === 'None' || !entry.side
+              ? '-'
+              : entry.side === 'Buy'
+                ? t('orders.buy', 'Buy')
+                : entry.side === 'Sell'
+                  ? t('orders.sell', 'Sell')
+                  : entry.side}
           </span>
-          <span className="text-[10px] font-mono text-fg/80">{fmtQty()}</span>
+          <span className="text-[10px] font-mono tabular-nums text-fg/80">{fmtQty()}</span>
         </div>
 
         {/* Col 5: Filled Price (tradePrice) + Position (size) */}
         <div className="flex flex-col gap-1 lg:border-l border-line lg:pl-3 col-span-1">
           <AppTooltip description={t('transactions.table.filledPriceSizeTooltip', { unit: isInverse ? 'USD' : (entry.currency || 'coin'), defaultValue: `Trade execution price and remaining position size ${isInverse ? '(in USD)' : `(in ${entry.currency || 'coin'})`}` })}>
             <span className="text-[10px] text-fg-muted uppercase font-semibold tracking-wider border-b border-dashed border-fg-muted/30 w-max cursor-help">
-              Filled Price & Size
+              {t('transactions.table.filledPriceAndSize', 'Filled Price & Size')}
             </span>
           </AppTooltip>
-          <span className="text-xs text-fg font-mono">{fmtPrice()}</span>
-          <span className="text-[10px] font-mono text-fg/80">{fmtSize()}</span>
+          <span className="text-xs text-fg font-mono tabular-nums">{fmtPrice()}</span>
+          <span className="text-[10px] font-mono tabular-nums text-fg/80">{fmtSize()}</span>
         </div>
 
         {/* Col 6: Funding + Fee */}
         <div className="flex flex-col gap-1 lg:border-l border-line lg:pl-3 col-span-1">
           <AppTooltip description={t('transactions.table.fundingFeeTooltip', { currency: isInverse ? entry.currency : 'USD', defaultValue: `Funding fee and trading fee. Values in ${isInverse ? entry.currency : 'USD'}.` })}>
             <span className="text-[10px] text-fg-muted uppercase font-semibold tracking-wider border-b border-dashed border-fg-muted/30 w-max cursor-help">
-              Funding & Trade Fee
+              {t('transactions.table.fundingAndTradeFee', 'Funding & Trade Fee')}
             </span>
           </AppTooltip>
-          <span className={`text-xs font-mono ${fundingNum.gte(0) ? 'text-success' : 'text-danger'}`}>
+          <span className={`text-xs font-mono tabular-nums ${fundingNum.gte(0) ? 'text-success' : 'text-danger'}`}>
             {fmtFinancial(fundingNum)}
           </span>
           {isInverse && fmtUsdApprox(fundingNum) && (
-            <span className="text-[8px] font-mono text-fg/80">{fmtUsdApprox(fundingNum)}</span>
+            <span className="text-[8px] font-mono tabular-nums text-fg/80">{fmtUsdApprox(fundingNum)}</span>
           )}
-          <span className={`text-[10px] font-mono ${feeNum.gte(0) ? 'text-danger' : 'text-success'}`}>
+          <span className={`text-[10px] font-mono tabular-nums ${feeNum.gte(0) ? 'text-danger' : 'text-success'}`}>
             {fmtFinancial(feeNum)}
           </span>
           {isInverse && fmtUsdApprox(feeNum) && (
-            <span className="text-[8px] font-mono text-fg/80">{fmtUsdApprox(feeNum)}</span>
+            <span className="text-[8px] font-mono tabular-nums text-fg/80">{fmtUsdApprox(feeNum)}</span>
           )}
         </div>
 
@@ -183,20 +189,20 @@ export function BybitTransactionRow({ entry, isExpanded, onToggle }: Props) {
         <div className="flex flex-col gap-1 lg:border-l border-line lg:pl-3 col-span-1">
           <AppTooltip description={t('transactions.table.cashFlowChangeTooltip', { currency: isInverse ? entry.currency : 'USD', defaultValue: `Cash flow and Net change (cashFlow + funding - fee). Values in ${isInverse ? entry.currency : 'USD'}.` })}>
             <span className="text-[10px] text-fg-muted uppercase font-semibold tracking-wider border-b border-dashed border-fg-muted/30 w-max cursor-help">
-              Cash Flow & Change
+              {t('transactions.table.cashFlowAndChange', 'Cash Flow & Change')}
             </span>
           </AppTooltip>
-          <span className={`text-xs font-mono ${cashFlowNum.gte(0) ? 'text-success' : 'text-danger'}`}>
+          <span className={`text-xs font-mono tabular-nums ${cashFlowNum.gte(0) ? 'text-success' : 'text-danger'}`}>
             {fmtFinancial(cashFlowNum)}
           </span>
           {isInverse && fmtUsdApprox(cashFlowNum) && (
-            <span className="text-[8px] font-mono text-fg/80">{fmtUsdApprox(cashFlowNum)}</span>
+            <span className="text-[8px] font-mono tabular-nums text-fg/80">{fmtUsdApprox(cashFlowNum)}</span>
           )}
-          <span className={`text-[10px] font-mono ${changeNum.gte(0) ? 'text-success' : 'text-danger'}`}>
+          <span className={`text-[10px] font-mono tabular-nums ${changeNum.gte(0) ? 'text-success' : 'text-danger'}`}>
             {fmtFinancial(changeNum)}
           </span>
           {isInverse && fmtUsdApprox(changeNum) && (
-            <span className="text-[8px] font-mono text-fg/80">{fmtUsdApprox(changeNum)}</span>
+            <span className="text-[8px] font-mono tabular-nums text-fg/80">{fmtUsdApprox(changeNum)}</span>
           )}
         </div>
 
@@ -205,7 +211,7 @@ export function BybitTransactionRow({ entry, isExpanded, onToggle }: Props) {
           <div className="flex items-center justify-between w-full">
             <AppTooltip description={t('transactions.table.walletBalanceTooltip', { currency: isInverse ? entry.currency : 'USD', defaultValue: `Wallet balance after this transaction (cashBalance). Value in ${isInverse ? entry.currency : 'USD'}.` })}>
               <span className="text-[10px] text-fg-muted uppercase font-semibold tracking-wider border-b border-dashed border-fg-muted/30 w-max cursor-help">
-                Wallet Balance
+                {t('transactions.table.walletBalanceCol', 'Wallet Balance')}
               </span>
             </AppTooltip>
             {isExpanded ? (
@@ -214,11 +220,11 @@ export function BybitTransactionRow({ entry, isExpanded, onToggle }: Props) {
               <ChevronDown className="w-4 h-4 text-fg-muted shrink-0" />
             )}
           </div>
-          <span className="text-sm font-mono text-fg font-semibold">
+          <span className="text-sm font-mono tabular-nums text-fg font-semibold">
             {fmtFinancial(balanceNum)}
           </span>
           {isInverse && fmtUsdApprox(balanceNum) && (
-            <span className="text-[9px] font-mono text-fg/80">{fmtUsdApprox(balanceNum)}</span>
+            <span className="text-[9px] font-mono tabular-nums text-fg/80">{fmtUsdApprox(balanceNum)}</span>
           )}
           <span className="text-[9px] text-fg-muted font-mono">{entry.currency}</span>
         </div>
@@ -227,7 +233,7 @@ export function BybitTransactionRow({ entry, isExpanded, onToggle }: Props) {
       {/* Expanded Details */}
       {isExpanded && (
         <div
-          className="px-4 pb-4 pt-1 bg-[#12131a] border-t border-line"
+          className="px-4 pb-4 pt-1 bg-elevated/70 border-t border-line"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-y-5 gap-x-4 text-sm mt-4">

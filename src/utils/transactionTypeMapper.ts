@@ -105,15 +105,15 @@ export const UNIVERSAL_BADGE_STYLE: Record<UniversalTxType, UniversalBadgeConfig
 
 export const UNIVERSAL_HEX_COLOR_MAP: Record<UniversalTxType, string> = {
   ALL: 'var(--fg)',
-  TRADE: '#3B82F6',
-  FUNDING_FEE: '#A855F7',
-  TRANSFER_IN: '#10B981',
-  TRANSFER_OUT: '#F59E0B',
-  LIQUIDATION: '#F43F5E',
-  INTEREST: '#F97316',
-  REWARDS: '#EAB308',
-  DELIVERY: '#06B6D4',
-  OTHERS: '#64748B',
+  TRADE: 'var(--tone-blue)',
+  FUNDING_FEE: 'var(--tone-purple)',
+  TRANSFER_IN: 'var(--success)',
+  TRANSFER_OUT: 'var(--tone-amber)',
+  LIQUIDATION: 'var(--danger)',
+  INTEREST: 'var(--tone-orange)',
+  REWARDS: 'var(--tone-yellow)',
+  DELIVERY: 'var(--tone-cyan)',
+  OTHERS: 'var(--tone-slate)',
 };
 
 /**

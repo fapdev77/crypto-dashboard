@@ -15,6 +15,7 @@ import { usePagination } from '../hooks/usePagination';
 import { Pagination } from './ui/Pagination';
 import { SimulationModeBadge } from './ui/SimulationModeBadge';
 import { useTranslation } from 'react-i18next';
+import { formatValue } from '../utils/formatters';
 
 export function OpenPositions() {
   const { t } = useTranslation();
@@ -211,8 +212,8 @@ export function OpenPositions() {
         <>
           {(() => {
             const POSITIONS_DONUT = [
-              { name: 'Long', value: longs, color: '#00C853' },
-              { name: 'Short', value: shorts, color: '#FF4444' }
+              { name: t('positions.sideLong', 'Long'), value: longs, color: 'var(--success)' },
+              { name: t('positions.sideShort', 'Short'), value: shorts, color: 'var(--danger)' }
             ];
             return (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-2">
@@ -220,15 +221,15 @@ export function OpenPositions() {
                   <div className='flex flex-col'>
                     <div className="flex items-center gap-2">
                       <span className="text-2xl text-fg-muted">{t('positions.totalPositions', 'Total Positions')}: </span>
-                      <span className="text-xl font-medium text-fg">{activePositions.length}</span>
+                      <span className="text-xl font-medium font-mono tabular-nums text-fg">{activePositions.length}</span>
                     </div>
                     <div className="flex items-baseline gap-2">
                       <span className="text-xl font-medium text-fg"></span>
                       {activePositions.length > 0 && (
-                        <div className="flex text-xl gap-2 font-mono">
-                          <span className="text-success">{t('positions.longCount', { count: longs, defaultValue: `${longs} Longs` })} ({((longs / activePositions.length) * 100).toFixed(0)}%)</span>
+                        <div className="flex text-xl gap-2 font-mono tabular-nums">
+                          <span className="text-success">{t('positions.longCount', { count: longs, defaultValue: `${longs} Longs` })} ({formatValue((longs / activePositions.length) * 100, 0)}%)</span>
                           <span className="text-success"> | </span>
-                          <span className="text-danger">{t('positions.shortCount', { count: shorts, defaultValue: `${shorts} Shorts` })} ({((shorts / activePositions.length) * 100).toFixed(0)}%)</span>
+                          <span className="text-danger">{t('positions.shortCount', { count: shorts, defaultValue: `${shorts} Shorts` })} ({formatValue((shorts / activePositions.length) * 100, 0)}%)</span>
                         </div>
                       )}
                     </div>
@@ -250,14 +251,14 @@ export function OpenPositions() {
 
                 <div className="bg-elevated rounded-lg p-4 border border-line flex flex-col justify-center">
                   <span className="text-2xl text-fg-muted mb-1">{t('positions.unrealizedPnl', 'Unrealized PnL')}</span>
-                  <span className={`text-xl font-medium ${totalUnrealizedPnl >= 0 ? 'text-success' : 'text-danger'}`}>
+                  <span className={`text-xl font-medium font-mono tabular-nums ${totalUnrealizedPnl >= 0 ? 'text-success' : 'text-danger'}`}>
                     {isPrivateMode ? '$••••' : `${totalUnrealizedPnl >= 0 ? '+' : ''}${formatCurrency(totalUnrealizedPnl, 'usd')}`}
                   </span>
                 </div>
 
                 <div className="bg-elevated rounded-lg p-4 border border-line flex flex-col justify-center">
                   <span className="text-2xl text-fg-muted mb-1">{t('positions.realizedPnl', 'Realized PnL')}</span>
-                  <span className={`text-xl font-medium ${totalRealizedPnl >= 0 ? 'text-success' : 'text-danger'}`}>
+                  <span className={`text-xl font-medium font-mono tabular-nums ${totalRealizedPnl >= 0 ? 'text-success' : 'text-danger'}`}>
                     {isPrivateMode ? '$••••' : `${totalRealizedPnl >= 0 ? '+' : ''}${formatCurrency(totalRealizedPnl, 'usd')}`}
                   </span>
                 </div>

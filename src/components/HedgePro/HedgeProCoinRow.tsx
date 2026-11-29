@@ -89,7 +89,7 @@ export function HedgeProCoinRow({
               {/* Position counter & Risk Alert Icon (integrated together without text) */}
               <div className="flex items-center gap-1.5 ml-1">
                 <AppTooltip description={t('hedgePro.coinRows.positionsTooltip', { longs: coin.longCount, shorts: coin.shortCount })}>
-                  <span className="text-[10px] font-mono bg-elevated border border-line px-1.5 py-0.5 rounded flex items-center gap-1 cursor-help">
+                  <span className="text-[10px] font-mono tabular-nums bg-elevated border border-line px-1.5 py-0.5 rounded flex items-center gap-1 cursor-help">
                     <span className="text-success font-medium">{coin.longCount}L</span>
                     <span className="text-fg-muted">/</span>
                     <span className="text-danger font-medium">{coin.shortCount}S</span>
@@ -109,7 +109,7 @@ export function HedgeProCoinRow({
 
           {/* Right: Positions count badge & Expand Chevron */}
           <div className="flex items-center gap-2 shrink-0 text-fg-muted">
-            <span className="text-[11px] font-mono bg-elevated border border-line px-2 py-0.5 rounded text-fg-muted">
+            <span className="text-[11px] font-mono tabular-nums bg-elevated border border-line px-2 py-0.5 rounded text-fg-muted">
               {coin.positions.length === 1
                 ? t('hedgePro.coinRows.positionsCount_one', { count: 1 })
                 : t('hedgePro.coinRows.positionsCount_other', { count: coin.positions.length })}
@@ -153,17 +153,17 @@ export function HedgeProCoinRow({
           </div>
 
           {/* Sub-line 2: USD Value and (%) */}
-          <div className="flex items-center justify-between gap-2 text-xs sm:text-sm font-semibold font-mono">
+          <div className="flex items-center justify-between gap-2 text-xs sm:text-sm font-semibold font-mono tabular-nums">
             <span className="text-success">
               {formatCurrency(coin.protectedUsd, 'usd', 2)}{' '}
-              <span className="text-[11px] sm:text-xs font-medium text-success/80 font-mono">
+              <span className="text-[11px] sm:text-xs font-medium text-success/80 font-mono tabular-nums">
                 ({barMetrics.protectedPct.toFixed(1)}%)
               </span>
             </span>
 
             <span className="text-fg">
               {formatCurrency(coin.exposedBaseUsd, 'usd', 2)}{' '}
-              <span className="text-[11px] sm:text-xs font-medium text-fg-muted font-mono">
+              <span className="text-[11px] sm:text-xs font-medium text-fg-muted font-mono tabular-nums">
                 ({barMetrics.exposedPct.toFixed(1)}%)
               </span>
             </span>
@@ -171,12 +171,12 @@ export function HedgeProCoinRow({
             {coin.leveragedUsd > 0 ? (
               <span className="text-tone-amber">
                 +{formatCurrency(coin.leveragedUsd, 'usd', 2)}{' '}
-                <span className="text-[11px] sm:text-xs font-medium text-tone-amber/80 font-mono">
+                <span className="text-[11px] sm:text-xs font-medium text-tone-amber/80 font-mono tabular-nums">
                   (+{(barMetrics.leveragedOfBalancePct ?? 0).toFixed(1)}%)
                 </span>
               </span>
             ) : (
-              <span className="hidden sm:inline-block text-fg-muted font-mono text-xs">
+              <span className="hidden sm:inline-block text-fg-muted font-mono tabular-nums text-xs">
                 $0.00 (0.0%)
               </span>
             )}

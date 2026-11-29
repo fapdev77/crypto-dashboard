@@ -6,6 +6,10 @@ import { useFundingStore } from '../../store/fundingStore';
 import { clearFundingSummariesCache } from '../../services/historyCache';
 import { AppTooltip } from '../ui/Tooltip';
 import { formatTimeOnly as formatTime, formatTimeUTC, timeAgo } from '../../utils/dateTimeHelper';
+import { formatValue } from '../../utils/formatters';
+import { useSettingsStore } from '../../store/settingsStore';
+import { isHexColorLight } from '../../utils/themeMode';
+import { EXCHANGE_COLORS, EXCHANGE_COLORS_LIGHT } from '../analytics/MacroCapitalChart';
 import {
   Clock, BarChart3, Zap, AlertTriangle,
   RefreshCw, Database, Play, Loader2, Trash2, Info, Bell,
@@ -68,15 +72,9 @@ function parseOverallLine(msg: string): OverallTiming | null {
 
 // ── Helpers ───────────────────────────────────────────────────────
 
-const EXCHANGE_COLORS: Record<string, string> = {
-  bybit: '#ff9c2e',
-  okx: 'var(--fg)',
-  bitget: '#03aac7',
-};
-
 // ── Hook: live countdown for next scheduled sync ──────────────────
 
-function useCountdown(target: number): string {
+function useCountdown(target: number, nowLabel: string): string {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     if (target <= 0) return;
@@ -86,7 +84,7 @@ function useCountdown(target: number): string {
 
   if (target <= 0) return '—';
   const diff = target - now;
-  if (diff <= 0) return 'Agora';
+  if (diff <= 0) return nowLabel;
   const min = Math.floor(diff / 60_000);
   const sec = Math.floor((diff % 60_000) / 1000);
   if (min > 0) return `${min}m ${sec}s`;
@@ -97,6 +95,13 @@ function useCountdown(target: number): string {
 
 export function FundingSyncTimingPanel() {
   const { t } = useTranslation();
+  const themeMode = useSettingsStore(state => state.themeMode);
+  const customTokens = useSettingsStore(state => state.customThemeTokens);
+  const isLight =
+    themeMode === 'light' ||
+    themeMode === 'wise-light' ||
+    (themeMode === 'custom' && isHexColorLight(customTokens.canvas));
+  const exchangePalette = isLight ? EXCHANGE_COLORS_LIGHT : EXCHANGE_COLORS;
   const entries = useLogStore(s => s.entries);
   const {
     isSyncing,
@@ -106,7 +111,7 @@ export function FundingSyncTimingPanel() {
     nextScheduledSyncTime,
   } = useFundingStore();
 
-  const countdown = useCountdown(nextScheduledSyncTime);
+  const countdown = useCountdown(nextScheduledSyncTime, t('common.now', 'Now'));
 
   // ── Imminent funding detection ──────────────────────────────────
   // Recomputes on every render (~1s via useCountdown timer)
@@ -130,7 +135,7 @@ export function FundingSyncTimingPanel() {
             style: {
               background: 'var(--elevated)',
               color: 'var(--tone-amber)',
-              border: '1px solid rgba(251,191,36,0.35)',
+              border: '1px solid color-mix(in srgb, var(--tone-amber) 35%, transparent)',
             },
           },
         );
@@ -286,7 +291,7 @@ export function FundingSyncTimingPanel() {
       {
         nextScheduledSyncTime > 0 && (
           <div className={`flex items-center justify-between rounded-lg px-3 py-2 border transition-all duration-500 ${isFundingImminent5min
-            ? 'bg-amber-400/5 border-amber-400/40 shadow-[0_0_12px_-4px_rgba(251,191,36,0.3)]'
+            ? 'bg-tone-amber/5 border-tone-amber/40 ring-1 ring-warning/30 shadow-sm'
             : 'bg-elevated border-line/50'
             }`}>
             <div className="flex flex-col gap-0.5 min-w-0">
@@ -312,7 +317,7 @@ export function FundingSyncTimingPanel() {
                     : t('settings.fundingTiming.autoSyncExplanation', 'Auto-syncs 1 minute after each funding settlement (every 8h) so all exchanges have updated data before fetching.')
                   }
                   rows={[
-                    { label: 'Local (BR)', value: `${formatTime(nextFundingTime)} → ${formatTime(nextScheduledSyncTime)}` },
+                    { label: t('settings.fundingTiming.localLabel', 'Local'), value: `${formatTime(nextFundingTime)} → ${formatTime(nextScheduledSyncTime)}` },
                     { label: 'UTC', value: `${formatTimeUTC(nextFundingTime)} → ${formatTimeUTC(nextScheduledSyncTime)}` },
                   ]}
                   side="top"
@@ -356,8 +361,8 @@ export function FundingSyncTimingPanel() {
                 <div className="grid grid-cols-3 gap-3">
                   <AppTooltip description={t('settings.fundingTiming.totalTimeTooltip', 'Total time taken for the complete synchronization process, including fetching from all exchanges and saving to the local database.')}>
                     <div className="text-center cursor-help">
-                      <div className="text-lg font-bold text-fg font-mono">
-                        {overallTiming.totalSec.toFixed(1)}s
+                      <div className="text-lg font-bold text-fg font-mono tabular-nums">
+                        {formatValue(overallTiming.totalSec, 1)}s
                       </div>
                       <div className="text-[10px] text-fg-muted font-mono mt-0.5 border-b border-dashed border-fg-muted/50 w-fit mx-auto pb-0.5">{t('settings.fundingTiming.totalTime', 'Total Time')}</div>
                     </div>
@@ -365,8 +370,8 @@ export function FundingSyncTimingPanel() {
 
                   <AppTooltip description={t('settings.fundingTiming.apiFetchTooltip', 'Time spent actively fetching data from exchange APIs.')}>
                     <div className="text-center cursor-help">
-                      <div className="text-lg font-bold text-tone-orange font-mono">
-                        {overallTiming.fetchSec.toFixed(1)}s
+                      <div className="text-lg font-bold text-tone-orange font-mono tabular-nums">
+                        {formatValue(overallTiming.fetchSec, 1)}s
                       </div>
                       <div className="text-[10px] text-fg-muted font-mono mt-0.5 border-b border-dashed border-fg-muted/50 w-fit mx-auto pb-0.5">{t('settings.fundingTiming.apiFetch', 'API Fetch')}</div>
                     </div>
@@ -374,8 +379,8 @@ export function FundingSyncTimingPanel() {
 
                   <AppTooltip description={t('settings.fundingTiming.dbWriteTooltip', 'Time spent writing the processed data into the local IndexedDB storage.')}>
                     <div className="text-center cursor-help">
-                      <div className="text-lg font-bold text-tone-blue font-mono">
-                        {overallTiming.writeSec.toFixed(1)}s
+                      <div className="text-lg font-bold text-tone-blue font-mono tabular-nums">
+                        {formatValue(overallTiming.writeSec, 1)}s
                       </div>
                       <div className="text-[10px] text-fg-muted font-mono mt-0.5 border-b border-dashed border-fg-muted/50 w-fit mx-auto pb-0.5">{t('settings.fundingTiming.dbWrite', 'DB Write')}</div>
                     </div>
@@ -383,8 +388,8 @@ export function FundingSyncTimingPanel() {
                 </div>
                 <div className="flex justify-center mt-2">
                   <AppTooltip description={t('settings.fundingTiming.symbolsSyncedTooltip', 'Total number of trading pairs successfully synced across all connected exchanges.')}>
-                    <span className="text-[10px] font-mono text-fg-muted bg-line/50 px-2 py-0.5 rounded cursor-help">
-                      {overallTiming.symbols} {t('settings.fundingTiming.symbolsSynced', 'symbols synced')}
+                    <span className="text-[10px] font-mono tabular-nums text-fg-muted bg-line/50 px-2 py-0.5 rounded cursor-help">
+                      {formatValue(overallTiming.symbols, 0)} {t('settings.fundingTiming.symbolsSynced', 'symbols synced')}
                     </span>
                   </AppTooltip>
                 </div>
@@ -395,7 +400,7 @@ export function FundingSyncTimingPanel() {
             {exchangeTimings.length > 0 && (
               <div className="space-y-1.5">
                 {exchangeTimings.map(ex => {
-                  const color = EXCHANGE_COLORS[ex.name] || 'var(--fg-muted)';
+                  const color = exchangePalette[ex.name] || 'var(--fg-muted)';
                   const pct = ex.stale > 0 ? Math.round((ex.synced / ex.stale) * 100) : 0;
                   return (
                     <div key={ex.name} className="flex items-center gap-3 bg-elevated rounded px-3 py-2 border border-line/30">
@@ -410,17 +415,19 @@ export function FundingSyncTimingPanel() {
                       </span>
                       {/* Timing bar */}
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 text-[11px] font-mono text-fg-muted">
-                          <AppTooltip description={`Total time spent fetching from ${ex.name}.`}>
-                            <span className="cursor-help border-b border-dashed border-fg-muted/50">{ex.totalSec.toFixed(1)}s</span>
+                        <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums text-fg-muted">
+                          <AppTooltip description={t('settings.fundingTiming.exchangeTotalTimeTooltip', { exchange: ex.name.toUpperCase(), defaultValue: `Total time spent fetching from ${ex.name}.` })}>
+                            <span className="cursor-help border-b border-dashed border-fg-muted/50">{formatValue(ex.totalSec, 1)}s</span>
                           </AppTooltip>
                           <span className="text-fg-muted/50">|</span>
-                          <AppTooltip description="Number of symbols successfully synced out of the total stale symbols that needed updates.">
+                          <AppTooltip description={t('settings.fundingTiming.exchangeSyncedTooltip', 'Number of symbols successfully synced out of the total stale symbols that needed updates.')}>
                             <span className="cursor-help border-b border-dashed border-fg-muted/50">{ex.synced}/{ex.stale}</span>
                           </AppTooltip>
                           <span className="text-fg-muted/50">|</span>
-                          <AppTooltip description="Average latency (in milliseconds) per API request batch.">
-                            <span className="cursor-help border-b border-dashed border-fg-muted/50">{ex.avgMs}ms avg</span>
+                          <AppTooltip description={t('settings.fundingTiming.exchangeLatencyTooltip', 'Average latency (in milliseconds) per API request batch.')}>
+                            <span className="cursor-help border-b border-dashed border-fg-muted/50">
+                              {t('settings.fundingTiming.avgLatency', { ms: ex.avgMs, defaultValue: `${ex.avgMs}ms avg` })}
+                            </span>
                           </AppTooltip>
                         </div>
                         {/* Mini progress bar */}
@@ -437,9 +444,9 @@ export function FundingSyncTimingPanel() {
                       {/* Success badge */}
                       <div className="shrink-0">
                         <AppTooltip description={
-                          pct >= 80 ? "Healthy sync rate. Most or all stale symbols were successfully updated." :
-                            pct >= 50 ? "Degraded sync rate. Some symbols failed to update or hit rate limits." :
-                              "Poor sync rate. Many symbols failed to update, possibly due to rate limits or API errors."
+                          pct >= 80 ? t('settings.fundingTiming.syncHealthGood', 'Healthy sync rate. Most or all stale symbols were successfully updated.') :
+                            pct >= 50 ? t('settings.fundingTiming.syncHealthDegraded', 'Degraded sync rate. Some symbols failed to update or hit rate limits.') :
+                              t('settings.fundingTiming.syncHealthPoor', 'Poor sync rate. Many symbols failed to update, possibly due to rate limits or API errors.')
                         }>
                           <div className="cursor-help">
                             {pct >= 80 ? (
@@ -460,9 +467,9 @@ export function FundingSyncTimingPanel() {
 
             {/* Legacy entries indicator */}
             {exchangeTimings.length > 0 && exchangeTimings.length < 3 && (
-              <div className="flex items-center gap-1.5 text-[10px] text-fg-muted font-mono">
+              <div className="flex items-center gap-1.5 text-[10px] text-fg-muted font-mono tabular-nums">
                 <Database className="w-3 h-3" />
-                <span>Showing {exchangeTimings.length}/3 exchanges (recent sync data only)</span>
+                <span>{t('settings.fundingTiming.legacyEntriesIndicator', { count: exchangeTimings.length, defaultValue: `Showing ${exchangeTimings.length}/3 exchanges (recent sync data only)` })}</span>
               </div>
             )}
           </>

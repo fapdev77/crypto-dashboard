@@ -3,6 +3,7 @@ import { hybridFetch } from '../utils/proxyFetch';
 import { useSettingsStore } from '../store/settingsStore';
 import { usePositionsStore } from '../store/positionsStore';
 import { useFundingStore } from '../store/fundingStore';
+import { formatTimeOnly } from '../utils/dateTimeHelper';
 import {
   FearAndGreedItem,
   MarketSentimentData,
@@ -198,7 +199,7 @@ export function useMarketSentiment() {
     trendSummary,
     change24h,
     change7d,
-    lastUpdated: lastRefreshedAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
+    lastUpdated: formatTimeOnly(lastRefreshedAt, { includeSeconds: false }),
   };
 
   return {

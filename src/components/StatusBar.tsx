@@ -161,13 +161,21 @@ export function StatusBar() {
                       <p className="font-semibold text-fg text-[13px] capitalize border-b border-line pb-1.5 mb-1">{exchange}</p>
                       {xKeys.map(k => {
                         const status = !k.isActive ? 'disabled' : (useMockData ? 'connected' : statuses[k.id] || 'disconnected');
+                        const statusLabel =
+                          status === 'connected'
+                            ? t('common.connected', 'Connected')
+                            : status === 'error'
+                              ? t('common.error', 'Error')
+                              : status === 'disabled'
+                                ? t('common.disabled', 'Disabled')
+                                : t('common.disconnected', 'Disconnected');
                         const error = errors[k.id];
                         return (
                           <div key={k.id} className="flex flex-col">
                             <div className="flex justify-between items-center gap-4 text-[11px]">
                               <span className="text-fg font-medium">{k.label}</span>
                               <span className={`capitalize ${status === 'connected' ? 'text-success' : status === 'error' ? 'text-danger' : 'text-tone-amber'}`}>
-                                {status}
+                                {statusLabel}
                               </span>
                             </div>
                             {error && <span className="text-[10px] text-danger/80 leading-tight mt-0.5">{error}</span>}
@@ -185,7 +193,7 @@ export function StatusBar() {
                     <span className="hidden md:inline text-[10px] uppercase font-bold text-fg-muted tracking-wider">
                       {exchange}
                     </span>
-                    <span className="text-[10px] font-mono tracking-wider ml-0.5">
+                    <span className="text-[10px] font-mono tabular-nums tracking-wider ml-0.5">
                       <span className={connectedCount > 0 ? 'text-success' : 'text-fg-muted'}>
                         {connectedCount}
                       </span>

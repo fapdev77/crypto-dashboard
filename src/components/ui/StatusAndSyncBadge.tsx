@@ -121,18 +121,18 @@ export function StatusAndSyncBadge({
         rows={
           isSyncing
             ? [
-                { label: 'Status', value: t('common.sync.syncing', 'Syncing...') },
-                { label: 'Signal', value: 'REST API' }
+                { label: t('common.sync.rowStatus', 'Status'), value: t('common.sync.syncing', 'Syncing...') },
+                { label: t('common.sync.rowSignal', 'Signal'), value: t('common.sync.restApi', 'REST API') }
               ]
             : syncError
             ? [
-                { label: 'Status', value: t('common.sync.syncWarning', 'Sync Warning') },
-                { label: 'Reason', value: syncError },
-                { label: 'Action', value: 'Click to open logs' }
+                { label: t('common.sync.rowStatus', 'Status'), value: t('common.sync.syncWarning', 'Sync Warning') },
+                { label: t('common.sync.rowReason', 'Reason'), value: syncError },
+                { label: t('common.sync.rowAction', 'Action'), value: t('common.sync.clickToOpenLogs', 'Click to open logs') }
               ]
             : [
-                { label: 'Status', value: t('common.sync.upToDate', 'Up to Date') },
-                { label: 'Signal', value: 'Cache' }
+                { label: t('common.sync.rowStatus', 'Status'), value: t('common.sync.upToDate', 'Up to Date') },
+                { label: t('common.sync.rowSignal', 'Signal'), value: t('common.sync.cache', 'Cache') }
               ]
         }
       >
@@ -151,7 +151,7 @@ export function StatusAndSyncBadge({
                 window.dispatchEvent(new CustomEvent('navigate-to-tab', { detail: 'logs' }));
               }
             }}
-            aria-label="View sync error details in connection logs"
+            aria-label={t('common.sync.viewErrorDetailsAria', 'View sync error details in connection logs')}
             className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-md border font-medium transition-all duration-200 select-none bg-amber-500/10 text-tone-amber border-amber-500/30 hover:bg-amber-500/20 hover:border-amber-500/50 cursor-pointer active:scale-95 focus:outline-none focus:ring-1 focus:ring-amber-500/50"
           >
             <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-tone-amber" />
@@ -169,16 +169,16 @@ export function StatusAndSyncBadge({
       <AppTooltip
         description={t('common.sync.tooltipSyncSchedule', 'Automatic cache renewal schedule. Background worker fetches incremental updates on the configured interval.')}
         rows={[
-          { label: 'Interval Settings', value: overrideIntervalMs ? `${Math.round(overrideIntervalMs / 60000)} min` : `${historyCacheInterval} min` },
-          { label: 'Last Completed', value: formattedLastSync },
-          { label: 'Next Scheduled', value: formatTimeOnly(nextSyncTime) }
+          { label: t('common.sync.intervalSettings', 'Interval Settings'), value: t('common.sync.intervalMinutes', { minutes: overrideIntervalMs ? Math.round(overrideIntervalMs / 60000) : historyCacheInterval, defaultValue: `${overrideIntervalMs ? Math.round(overrideIntervalMs / 60000) : historyCacheInterval} min` }) },
+          { label: t('common.sync.lastCompleted', 'Last Completed'), value: formattedLastSync },
+          { label: t('common.sync.nextScheduled', 'Next Scheduled'), value: formatTimeOnly(nextSyncTime) }
         ]}
       >
         <div className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-md border border-line bg-elevated text-fg-muted select-none">
           <Clock className="w-3.5 h-3.5 shrink-0 text-fg-muted" />
-          <span>{t('common.sync.lastSync', 'Last sync:')} <strong className="text-fg font-mono">{formattedLastSync}</strong></span>
+          <span>{t('common.sync.lastSync', 'Last sync:')} <strong className="text-fg font-mono tabular-nums">{formattedLastSync}</strong></span>
           <span className="text-line font-mono">|</span>
-          <span>{t('common.sync.nextAuto', 'Next auto:')} <strong className="text-fg font-mono">{nextSyncStr}</strong></span>
+          <span>{t('common.sync.nextAuto', 'Next auto:')} <strong className="text-fg font-mono tabular-nums">{nextSyncStr}</strong></span>
         </div>
       </AppTooltip>
 
@@ -197,12 +197,12 @@ export function StatusAndSyncBadge({
         rows={
           useMockData
             ? [
-                { label: 'Sync Status', value: t('common.sync.syncDisabled', 'Disabled') },
-                { label: 'Reason', value: t('common.sync.simulationMode', 'Simulation Mode') }
+                { label: t('common.sync.syncStatusLabel', 'Sync Status'), value: t('common.sync.syncDisabled', 'Disabled') },
+                { label: t('common.sync.rowReason', 'Reason'), value: t('common.sync.simulationMode', 'Simulation Mode') }
               ]
             : [
-                { label: 'Global Cooldown', value: '60 seconds' },
-                { label: 'Status', value: cooldownLeft > 0 ? 'Locked' : 'Ready' }
+                { label: t('common.sync.globalCooldown', 'Global Cooldown'), value: t('common.sync.sixtySeconds', '60 seconds') },
+                { label: t('common.sync.rowStatus', 'Status'), value: cooldownLeft > 0 ? t('common.sync.locked', 'Locked') : t('common.sync.ready', 'Ready') }
               ]
         }
       >
@@ -219,7 +219,7 @@ export function StatusAndSyncBadge({
           {useMockData ? (
             <span>{t('common.sync.syncDisabled', 'Sync Disabled')}</span>
           ) : cooldownLeft > 0 ? (
-            <span>{t('common.sync.cooldown', 'Cooldown:')} <strong className="font-mono">{cooldownLeft}s</strong></span>
+            <span>{t('common.sync.cooldown', 'Cooldown:')} <strong className="font-mono tabular-nums">{cooldownLeft}s</strong></span>
           ) : (
             <span>{t('common.sync.syncNow', 'Sync Now')}</span>
           )}

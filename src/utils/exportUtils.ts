@@ -1,4 +1,5 @@
-import { formatIsoDateTime } from './dateTimeHelper';
+import { formatFullDateTime } from './dateTimeHelper';
+import i18n from '../i18n/config';
 
 export interface ExportConfig {
   title: string;
@@ -43,7 +44,8 @@ export const exportToExcel = async (config: ExportConfig) => {
   const headerRows: (string | number)[][] = notes.length > 0 ? [...notes.map(note => [note]), [], headers] : [headers];
   const worksheet = XLSX.utils.aoa_to_sheet([...headerRows, ...rows]);
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Report');
+  const sheetName = String(i18n.t('common.export.reportSheet', 'Report')).slice(0, 31);
+  XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
   
   XLSX.writeFile(workbook, `${filename}.xlsx`);
 };
@@ -62,7 +64,7 @@ export const exportToPDF = async (config: ExportConfig) => {
   
   doc.text(title, 14, 15);
   doc.setFontSize(10);
-  doc.text(`Generated: ${formatIsoDateTime(Date.now(), true, false)}`, 14, 22);
+  doc.text(`${i18n.t('common.export.generatedLabel', 'Generated:')} ${formatFullDateTime(Date.now())}`, 14, 22);
 
   let cursorY = 22;
   normalizeNotes(config.notes).forEach(note => {

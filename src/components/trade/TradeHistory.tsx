@@ -141,116 +141,116 @@ export function TradeHistory() {
   const { totalFeesUsd, missingCurrencies: missingFeeCurrencies } = useFeeUsdTotals(stats.feeBuckets, stats.inverseFeesUsd);
 
   const SIDE_DONUT = [
-    { name: t('orders.buy', 'Buy'), value: stats.buyCount, color: '#00C853' },
-    { name: t('orders.sell', 'Sell'), value: stats.sellCount, color: '#FF4444' }
+    { name: t('orders.buy', 'Buy'), value: stats.buyCount, color: 'var(--success)' },
+    { name: t('orders.sell', 'Sell'), value: stats.sellCount, color: 'var(--danger)' }
   ];
 
   const handleExport = (formatType: 'csv' | 'excel' | 'pdf') => {
     setExportMenuOpen(false);
 
     const headers = [
-      'Market',
-      'Exchange',
-      'Instrument',
-      'Order Type',
-      'Direction',
-      'Filled Value',
-      'Filled Price',
-      'Filled Qty',
-      'Filled Type',
-      'Trading Fees',
-      'Transaction Time',
-      'Order ID'
+      t('trade.exportConfig.market', 'Market'),
+      t('trade.exportConfig.exchange', 'Exchange'),
+      t('trade.exportConfig.instrument', 'Instrument'),
+      t('trade.exportConfig.orderType', 'Order Type'),
+      t('trade.exportConfig.direction', 'Direction'),
+      t('trade.exportConfig.filledValue', 'Filled Value'),
+      t('trade.exportConfig.filledPrice', 'Filled Price'),
+      t('trade.exportConfig.filledQty', 'Filled Qty'),
+      t('trade.exportConfig.filledType', 'Filled Type'),
+      t('trade.exportConfig.tradingFees', 'Trading Fees'),
+      t('trade.exportConfig.transactionTime', 'Transaction Time'),
+      t('trade.exportConfig.orderId', 'Order ID')
     ];
 
-    const rows = trades.map(t => {
-      const isBuy = t.side === 'buy';
-      const isInverse = t.category === 'INVERSE';
-      const symbolSuffix = extractBaseCoin(t.exchange, t.symbol);
+    const rows = trades.map(trade => {
+      const isBuy = trade.side === 'buy';
+      const isInverse = trade.category === 'INVERSE';
+      const symbolSuffix = extractBaseCoin(trade.exchange, trade.symbol);
 
       // Instrument mapping
-      let instrumentLabel = 'Linear Perpetuals';
-      if (t.category === 'INVERSE') instrumentLabel = 'Inverse Perpetuals';
-      else if (t.category === 'SPOT') instrumentLabel = 'Spot';
-      else if (t.category === 'FUTURES') instrumentLabel = 'Futures';
-      else if (t.category === 'OPTION') instrumentLabel = 'Option';
+      let instrumentLabel = t('trade.exportConfig.linearPerpetuals', 'Linear Perpetuals');
+      if (trade.category === 'INVERSE') instrumentLabel = t('trade.exportConfig.inversePerpetuals', 'Inverse Perpetuals');
+      else if (trade.category === 'SPOT') instrumentLabel = t('trade.exportConfig.spot', 'Spot');
+      else if (trade.category === 'FUTURES') instrumentLabel = t('trade.exportConfig.futures', 'Futures');
+      else if (trade.category === 'OPTION') instrumentLabel = t('trade.exportConfig.option', 'Option');
 
       // Direction
-      let direction = isBuy ? 'Buy' : 'Sell';
-      if (t.category !== 'SPOT') {
+      let direction = isBuy ? t('trade.exportConfig.buy', 'Buy') : t('trade.exportConfig.sell', 'Sell');
+      if (trade.category !== 'SPOT') {
         if (isBuy) {
-          direction = t.positionSide === 'short' ? 'Close Short' : 'Open Long';
+          direction = trade.positionSide === 'short' ? t('trade.exportConfig.closeShort', 'Close Short') : t('trade.exportConfig.openLong', 'Open Long');
         } else {
-          direction = t.positionSide === 'long' ? 'Close Long' : 'Open Short';
+          direction = trade.positionSide === 'long' ? t('trade.exportConfig.closeLong', 'Close Long') : t('trade.exportConfig.openShort', 'Open Short');
         }
       }
 
       // Filled Price
-      const filledPrice = t.avgPrice > 0 ? t.avgPrice : t.price || 0;
+      const filledPrice = trade.avgPrice > 0 ? trade.avgPrice : trade.price || 0;
 
       // Filled Value and Qty calculations
       let filledValueStr = '';
       let filledQtyStr = '';
 
-      const qtyIsCoin = isInverse && detectQtyIsCoin({ exchange: t.exchange, qty: t.qty, price: filledPrice, value: t.value });
+      const qtyIsCoin = isInverse && detectQtyIsCoin({ exchange: trade.exchange, qty: trade.qty, price: filledPrice, value: trade.value });
 
       let actualFilledCoinSize = 0;
       let filledValUsd = 0;
 
-      if (t.exchange === 'bybit') {
+      if (trade.exchange === 'bybit') {
         if (isInverse) {
-          filledValUsd = t.value && t.value > 0 && filledPrice > 0 ? t.value * filledPrice : t.filledQty;
-          actualFilledCoinSize = t.value && t.value > 0 ? t.value : (filledPrice > 0 ? t.filledQty / filledPrice : 0);
+          filledValUsd = trade.value && trade.value > 0 && filledPrice > 0 ? trade.value * filledPrice : trade.filledQty;
+          actualFilledCoinSize = trade.value && trade.value > 0 ? trade.value : (filledPrice > 0 ? trade.filledQty / filledPrice : 0);
         } else {
-          filledValUsd = t.value && t.value > 0 ? t.value : (filledPrice > 0 ? t.filledQty * filledPrice : 0);
-          actualFilledCoinSize = t.filledQty;
+          filledValUsd = trade.value && trade.value > 0 ? trade.value : (filledPrice > 0 ? trade.filledQty * filledPrice : 0);
+          actualFilledCoinSize = trade.filledQty;
         }
-      } else if (t.exchange === 'bitget') {
+      } else if (trade.exchange === 'bitget') {
         if (isInverse) {
-          const rawQuoteVol = t.raw?.quoteVolume ? parseFloat(t.raw.quoteVolume) : 0;
-          filledValUsd = rawQuoteVol > 0 ? rawQuoteVol : (t.value && t.value > 0 && t.value !== t.filledQty * filledPrice ? t.value : t.filledQty);
+          const rawQuoteVol = trade.raw?.quoteVolume ? parseFloat(trade.raw.quoteVolume) : 0;
+          filledValUsd = rawQuoteVol > 0 ? rawQuoteVol : (trade.value && trade.value > 0 && trade.value !== trade.filledQty * filledPrice ? trade.value : trade.filledQty);
           actualFilledCoinSize = filledPrice > 0 ? filledValUsd / filledPrice : 0;
         } else {
-          filledValUsd = t.value && t.value > 0 ? t.value : (filledPrice > 0 ? t.filledQty * filledPrice : 0);
-          actualFilledCoinSize = t.filledQty;
+          filledValUsd = trade.value && trade.value > 0 ? trade.value : (filledPrice > 0 ? trade.filledQty * filledPrice : 0);
+          actualFilledCoinSize = trade.filledQty;
         }
       } else if (isInverse && !qtyIsCoin) {
-        filledValUsd = t.filledQty;
-        actualFilledCoinSize = filledPrice > 0 ? t.filledQty / filledPrice : 0;
+        filledValUsd = trade.filledQty;
+        actualFilledCoinSize = filledPrice > 0 ? trade.filledQty / filledPrice : 0;
       } else {
-        filledValUsd = t.filledQty > 0 ? (t.filledQty * filledPrice) : 0;
-        actualFilledCoinSize = t.filledQty;
+        filledValUsd = trade.filledQty > 0 ? (trade.filledQty * filledPrice) : 0;
+        actualFilledCoinSize = trade.filledQty;
       }
 
       filledQtyStr = `${actualFilledCoinSize.toFixed(8)} ${symbolSuffix}`;
       filledValueStr = `${filledValUsd.toFixed(2)} USD`;
 
       // Fees
-      const feeCurrency = t.feeCurrency || (isInverse ? symbolSuffix : 'USDT');
-      const feeStr = t.fees
-        ? `${Math.abs(t.fees).toFixed(isInverse ? 8 : 6)} ${feeCurrency}`
+      const feeCurrency = trade.feeCurrency || (isInverse ? symbolSuffix : 'USDT');
+      const feeStr = trade.fees
+        ? `${Math.abs(trade.fees).toFixed(isInverse ? 8 : 6)} ${feeCurrency}`
         : '0.00';
 
-      const timeStr = formatIsoDateTime(t.updatedTime || t.createdTime);
+      const timeStr = formatIsoDateTime(trade.updatedTime || trade.createdTime);
 
       return [
-        t.symbol,
-        t.exchange.toUpperCase(),
+        trade.symbol,
+        trade.exchange.toUpperCase(),
         instrumentLabel,
-        t.type,
+        trade.type,
         direction,
         filledValueStr,
         filledPrice,
         filledQtyStr,
-        'Trade',
+        t('transactions.badges.TRADE', 'Trade'),
         feeStr,
         timeStr,
-        t.exchangeOrderId || t.id
+        trade.exchangeOrderId || trade.id
       ];
     });
 
     const config: ExportConfig = {
-      title: 'Trade History Report',
+      title: t('trade.exportConfig.title', 'Trade History Report'),
       filename: `Trade_History_${Date.now()}`,
       headers,
       rows
@@ -347,7 +347,7 @@ export function TradeHistory() {
             </span>
             <span className="text-xs text-fg-muted mt-1">
               {t('trade.paidFeesConverted', { currency: fiatCurrency })}
-              {stats.totalTradedVolume > 0 && ` (${((totalFeesUsd / stats.totalTradedVolume) * 100).toFixed(3)}% of volume)`}
+              {stats.totalTradedVolume > 0 && ` (${((totalFeesUsd / stats.totalTradedVolume) * 100).toFixed(3)}% ${t('trade.ofVolume', 'of volume')})`}
             </span>
           </div>
         </div>
@@ -412,11 +412,11 @@ export function TradeHistory() {
               if (isBuy) {
                 const isClose = trade.positionSide === 'short';
                 directionLabel = isClose ? t('orders.closeShort', 'Close Short') : t('orders.openLong', 'Open Long');
-                directionColorClass = isClose ? 'text-teal-400 bg-teal-400/10 border-teal-400/20' : 'text-success bg-success/10 border-success/20';
+                directionColorClass = isClose ? 'text-tone-cyan bg-cyan-500/10 border-cyan-500/20' : 'text-success bg-success/10 border-success/20';
               } else {
                 const isClose = trade.positionSide === 'long';
                 directionLabel = isClose ? t('orders.closeLong', 'Close Long') : t('orders.openShort', 'Open Short');
-                directionColorClass = isClose ? 'text-orange-400 bg-orange-400/10 border-orange-400/20' : 'text-danger bg-danger/10 border-danger/20';
+                directionColorClass = isClose ? 'text-tone-orange bg-orange-500/10 border-orange-500/20' : 'text-danger bg-danger/10 border-danger/20';
               }
             }
 

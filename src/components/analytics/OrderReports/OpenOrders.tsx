@@ -78,14 +78,14 @@ export function OpenOrders() {
   }, [orders]);
 
   const SIDE_DONUT = [
-    { name: t('orders.buy', 'Buy'), value: stats.buyCount, color: '#00C853' },
-    { name: t('orders.sell', 'Sell'), value: stats.sellCount, color: '#FF4444' }
+    { name: t('orders.buy', 'Buy'), value: stats.buyCount, color: 'var(--success)' },
+    { name: t('orders.sell', 'Sell'), value: stats.sellCount, color: 'var(--danger)' }
   ];
 
   const TYPE_DONUT = [
-    { name: t('orders.types.limit', 'Limit'), value: stats.limitCount, color: '#2F6BFF' },
-    { name: t('orders.types.market', 'Market'), value: stats.marketCount, color: '#FFB300' },
-    { name: t('orders.types.conditional', 'Conditional'), value: stats.conditionalCount, color: '#9C27B0' }
+    { name: t('orders.types.limit', 'Limit'), value: stats.limitCount, color: 'var(--accent)' },
+    { name: t('orders.types.market', 'Market'), value: stats.marketCount, color: 'var(--warning)' },
+    { name: t('orders.types.conditional', 'Conditional'), value: stats.conditionalCount, color: 'var(--tone-purple)' }
   ];
 
   return (
@@ -112,8 +112,8 @@ export function OpenOrders() {
           <div className="bg-elevated rounded-lg p-4 border border-line flex items-center justify-between">
             <div className='flex flex-col'>
               <div className="flex items-center gap-2">
-                <span className="text-2xl text-fg-muted">{t('orders.stats.totalOrders', 'Total Orders')}: </span>
-                <span className="text-xl font-medium text-fg">{orders.length}</span>
+                <span className="text-[13px] text-fg-muted uppercase tracking-wider">{t('orders.stats.totalOrders', 'Total Orders')}: </span>
+                <span className="text-2xl font-medium text-fg font-mono tabular-nums">{orders.length}</span>
               </div>
               <div className="flex items-baseline gap-2">
                 <div className="flex text-[15px] gap-2 font-mono mt-1">
@@ -141,11 +141,11 @@ export function OpenOrders() {
           {/* Order Types */}
           <div className="bg-elevated rounded-lg p-4 border border-line flex items-center justify-between">
             <div className='flex flex-col'>
-              <span className="text-2xl text-fg-muted">{t('orders.allTypes', 'Order Types')}</span>
+              <span className="text-[13px] text-fg-muted uppercase tracking-wider">{t('orders.allTypes', 'Order Types')}</span>
               <div className="flex flex-col text-[13px] gap-0.5 font-mono mt-1">
                 <span className="text-accent">{t('orders.stats.limitCount', 'Limit')}: {stats.limitCount}</span>
-                <span className="text-[#FFB300]">{t('orders.stats.marketCount', 'Market')}: {stats.marketCount}</span>
-                <span className="text-[#9C27B0]">{t('orders.stats.conditionalCount', 'Conditional')}: {stats.conditionalCount}</span>
+                <span className="text-tone-amber">{t('orders.stats.marketCount', 'Market')}: {stats.marketCount}</span>
+                <span className="text-tone-purple">{t('orders.stats.conditionalCount', 'Conditional')}: {stats.conditionalCount}</span>
               </div>
             </div>
             <div className="w-24 h-24">
@@ -166,9 +166,9 @@ export function OpenOrders() {
           {/* Total Value */}
           <div className="bg-elevated rounded-lg p-4 border border-line flex flex-col justify-center">
             <AppTooltip description={t('orders.tooltips.totalVolume', { currency: fiatCurrency })}>
-              <span className="text-2xl text-fg-muted w-max cursor-help border-b border-dashed border-fg-muted/50">{t('orders.stats.totalVolume', 'Est. Total Volume')}</span>
+              <span className="text-[13px] text-fg-muted uppercase tracking-wider w-max cursor-help border-b border-dashed border-fg-muted/50">{t('orders.stats.totalVolume', 'Est. Total Volume')}</span>
             </AppTooltip>
-            <span className="text-xl font-medium text-fg mt-1">
+            <span className="text-2xl font-medium text-fg mt-1 font-mono tabular-nums">
               {formatCurrency(stats.totalVolume, 'usd')}
             </span>
           </div>

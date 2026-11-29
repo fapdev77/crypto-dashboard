@@ -34,25 +34,25 @@ export const okxTypeColorMap: Record<string, string> = {
 };
 
 export const okxTypeHexColorMap: Record<string, string> = {
-  TRADE: '#3B82F6',
-  FUNDING_FEE: '#A855F7',
-  REALIZED_PNL: '#3B82F6',
-  LIQUIDATION: '#F43F5E',
-  INTEREST: '#F97316',
-  TRANSFER: '#10B981',
-  TRANSFER_IN: '#10B981',
-  TRANSFER_OUT: '#F59E0B',
-  DEPOSIT: '#10B981',
-  WITHDRAW: '#F59E0B',
-  FEE_REFUND: '#EAB308',
-  REWARDS: '#EAB308',
-  AUTO_REPAY: '#64748B',
-  CLAWBACK: '#F43F5E',
-  EXERCISE: '#06B6D4',
-  SETTLEMENT: '#06B6D4',
-  DELIVERY: '#06B6D4',
-  OTHER: '#64748B',
-  OTHERS: '#64748B',
+  TRADE: 'var(--tone-blue)',
+  FUNDING_FEE: 'var(--tone-purple)',
+  REALIZED_PNL: 'var(--tone-blue)',
+  LIQUIDATION: 'var(--danger)',
+  INTEREST: 'var(--tone-orange)',
+  TRANSFER: 'var(--success)',
+  TRANSFER_IN: 'var(--success)',
+  TRANSFER_OUT: 'var(--tone-amber)',
+  DEPOSIT: 'var(--success)',
+  WITHDRAW: 'var(--tone-amber)',
+  FEE_REFUND: 'var(--tone-yellow)',
+  REWARDS: 'var(--tone-yellow)',
+  AUTO_REPAY: 'var(--tone-slate)',
+  CLAWBACK: 'var(--danger)',
+  EXERCISE: 'var(--tone-cyan)',
+  SETTLEMENT: 'var(--tone-cyan)',
+  DELIVERY: 'var(--tone-cyan)',
+  OTHER: 'var(--tone-slate)',
+  OTHERS: 'var(--tone-slate)',
 };
 
 const CATEGORIES = [
@@ -78,19 +78,19 @@ export function OkxTransactionFilters({ filters, setFilters, availableCurrencies
   const { keys } = useApiKeysStore();
 
   const localizedCategories = useMemo(() => [
-    { value: 'All', label: t('transactions.filters.allCategories', 'All Categories'), tooltip: 'Show all categories.' },
-    { value: 'spot', label: t('transactions.categories.spot', 'Spot'), tooltip: 'Spot market trades and bills.' },
-    { value: 'swap', label: t('transactions.categories.swap', 'Perpetual Swap'), tooltip: 'Perpetual swap contracts.' },
-    { value: 'futures', label: t('transactions.categories.futures', 'Futures'), tooltip: 'Expiring futures contracts.' },
-    { value: 'option', label: t('transactions.categories.option', 'Options'), tooltip: 'Options contracts.' },
-    { value: 'margin', label: t('transactions.categories.margin', 'Margin'), tooltip: 'Margin trading activities.' },
-    { value: 'other', label: t('transactions.categories.others', 'Other'), tooltip: 'Other account bills.' }
+    { value: 'All', label: t('transactions.filters.allCategories', 'All Categories'), tooltip: t('transactions.filterTooltips.allCategories', 'Show all categories.') },
+    { value: 'spot', label: t('transactions.categories.spot', 'Spot'), tooltip: t('transactions.filterTooltips.spotOkx', 'Spot market trades and bills.') },
+    { value: 'swap', label: t('transactions.categories.swap', 'Perpetual Swap'), tooltip: t('transactions.filterTooltips.swap', 'Perpetual swap contracts.') },
+    { value: 'futures', label: t('transactions.categories.futures', 'Futures'), tooltip: t('transactions.filterTooltips.futures', 'Expiring futures contracts.') },
+    { value: 'option', label: t('transactions.categories.option', 'Options'), tooltip: t('transactions.filterTooltips.option', 'Options contracts.') },
+    { value: 'margin', label: t('transactions.categories.margin', 'Margin'), tooltip: t('transactions.filterTooltips.marginOkx', 'Margin trading activities.') },
+    { value: 'other', label: t('transactions.categories.others', 'Other'), tooltip: t('transactions.filterTooltips.otherOkx', 'Other account bills.') }
   ], [t]);
 
   const localizedTxTypes = useMemo(() => OKX_TX_TYPES.map(opt => ({
     value: opt.value,
     label: t(`transactions.types.${opt.value}`, opt.label),
-    tooltip: opt.tooltip
+    tooltip: t(`transactions.typeDescriptions.${opt.value}`, opt.tooltip)
   })), [t]);
   const okxKeys = keys.filter(k => k.exchange === 'okx' && k.isActive);
 
@@ -99,7 +99,7 @@ export function OkxTransactionFilters({ filters, setFilters, availableCurrencies
       search={{
         value: filters.search,
         onChange: (v) => setFilters(prev => ({ ...prev, search: v })),
-        placeholder: t('transactions.filters.searchPlaceholder', 'Search symbol (e.g. BTC, ETH)...')
+        placeholder: t('transactions.filters.searchPlaceholder', 'Search symbol...')
       }}
       instrument={{
         value: filters.category,
@@ -123,7 +123,7 @@ export function OkxTransactionFilters({ filters, setFilters, availableCurrencies
         value: filters.accountId,
         onChange: (v) => setFilters(prev => ({ ...prev, accountId: v })),
         options: okxKeys.map(k => ({ id: k.id, label: k.label || k.exchange, exchange: 'okx' })),
-        labelAll: t('transactions.filters.allAccounts', 'All OKX Accounts'),
+        labelAll: t('transactions.filters.allAccounts', 'All Accounts'),
       }}
       period={{
         value: String(filters.timePeriod),
