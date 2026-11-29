@@ -1,6 +1,7 @@
 import React from 'react';
 import { AppTooltip } from '../../../ui/Tooltip';
 import { useTranslation } from 'react-i18next';
+import { formatValue, formatCrypto } from '../../../../utils/formatters';
 
 interface TooltipWrapperProps {
   children: React.ReactNode;
@@ -34,8 +35,8 @@ export const PriceRangeTooltip: React.FC<TooltipWrapperProps & { high: number; l
     <AppTooltip
       description={t('analytics.inverseTooltips.priceRangeDesc', '24-hour high and low price channel across active Coin-M derivative contracts. The percentage indicator signals the intraday directional velocity.')}
       rows={[
-        { label: t('analytics.inverseTooltips.priceRangeHigh', '24h High'), value: `$${high.toLocaleString(undefined, { minimumFractionDigits: 2 })}` },
-        { label: t('analytics.inverseTooltips.priceRangeLow', '24h Low'), value: `$${low.toLocaleString(undefined, { minimumFractionDigits: 2 })}` },
+        { label: t('analytics.inverseTooltips.priceRangeHigh', '24h High'), value: `$${formatValue(high, 2)}` },
+        { label: t('analytics.inverseTooltips.priceRangeLow', '24h Low'), value: `$${formatValue(low, 2)}` },
         { label: t('analytics.inverseTooltips.priceRangePos', 'Channel Position'), value: `${posPct}% ${t('analytics.inverseTooltips.fromBottom', '(from bottom)')}` },
         { label: t('analytics.inverseTooltips.priceRangeMomentum', '24h Momentum'), value: `${pcnt >= 0 ? '+' : ''}${pcnt.toFixed(2)}%`, valueClassName: pcnt >= 0 ? 'text-success font-semibold' : 'text-danger font-semibold' },
       ]}
@@ -57,8 +58,8 @@ export const DualVolumeTooltip: React.FC<TooltipWrapperProps & { coinVol: number
     <AppTooltip
       description={t('analytics.inverseTooltips.dualVolDesc', 'Coin-M (Inverse) contracts are collateralized and settled in the underlying coin, but standard contract values represent fixed USD amounts ($10 or $100 per contract). Both notional and native asset volumes are presented.')}
       rows={[
-        { label: t('analytics.inverseTooltips.dualVolNative', { coin, defaultValue: `Native Volume (${coin})` }), value: `${coinVol.toLocaleString()} ${coin}` },
-        { label: t('analytics.inverseTooltips.dualVolNotional', 'Notional Volume'), value: `$${usdVol.toLocaleString()}` },
+        { label: t('analytics.inverseTooltips.dualVolNative', { coin, defaultValue: `Native Volume (${coin})` }), value: `${formatCrypto(coinVol, 2)} ${coin}` },
+        { label: t('analytics.inverseTooltips.dualVolNotional', 'Notional Volume'), value: `$${formatValue(usdVol, 0)}` },
       ]}
       side="top"
     >
@@ -76,7 +77,7 @@ export const OpenInterestTooltip: React.FC<TooltipWrapperProps & { oiUsd: number
     <AppTooltip
       description={t('analytics.inverseTooltips.oiDesc', 'Total active Coin-M futures positions currently open across Bybit, OKX, and Bitget. High open interest relative to volume points to major institutional hedging and leverage accumulation.')}
       rows={[
-        { label: t('analytics.inverseTooltips.oiTotal', 'Total Active Coin-M OI'), value: `$${oiUsd.toLocaleString()}` },
+        { label: t('analytics.inverseTooltips.oiTotal', 'Total Active Coin-M OI'), value: `$${formatValue(oiUsd, 0)}` },
       ]}
       side="top"
     >
@@ -96,7 +97,7 @@ export const CvdFlowTooltip: React.FC<TooltipWrapperProps & { cvdUsd: number; bu
     <AppTooltip
       description={t('analytics.inverseTooltips.cvdDesc', 'Estimated Cumulative Volume Delta (CVD) derived from taker order flow across Coin-M contracts. Signals aggressive buyer vs seller market order imbalances.')}
       rows={[
-        { label: t('analytics.inverseTooltips.cvdDelta', 'Estimated Taker Delta'), value: `${isNetBuyer ? '+' : ''}$${Math.abs(cvdUsd).toLocaleString()}`, valueClassName: isNetBuyer ? 'text-tone-cyan font-semibold' : 'text-danger font-semibold' },
+        { label: t('analytics.inverseTooltips.cvdDelta', 'Estimated Taker Delta'), value: `${isNetBuyer ? '+' : ''}$${formatValue(Math.abs(cvdUsd), 0)}`, valueClassName: isNetBuyer ? 'text-tone-cyan font-semibold' : 'text-danger font-semibold' },
         { label: t('analytics.inverseTooltips.cvdBuyer', 'Buyer Volume Ratio'), value: `${buyerRatio}%` },
         { label: t('analytics.inverseTooltips.cvdSeller', 'Seller Volume Ratio'), value: `${(100 - buyerRatio).toFixed(1)}%` },
       ]}

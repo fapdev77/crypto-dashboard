@@ -8,7 +8,7 @@ import { ExchangeIcon } from '../../ui/ExchangeIcon';
 import { getBybitUniversalType, getBitgetUniversalType, getOkxUniversalType } from '../../../utils/transactionTypeMapper';
 import { useTranslation } from 'react-i18next';
 import { useFormatCurrency } from '../../../hooks/useFormatCurrency';
-import { isStablecoin } from '../../../utils/formatters';
+import { isStablecoin, formatValue } from '../../../utils/formatters';
 import { resolveUsdRate } from '../../../utils/usdAggregation';
 import { classifyTradeSide } from '../../../utils/tradeSide';
 import { useSettingsStore } from '../../../store/settingsStore';
@@ -337,7 +337,7 @@ export function ConsolidatedNetChangeReport({
                 <div className="flex items-center gap-4 ml-auto">
                   <div className="flex flex-col items-end">
                     <span className="text-[10px] text-fg-muted uppercase tracking-wider">{t('transactions.report.exchangeNetChange', 'Exchange Net Change')}</span>
-                    <span className={`font-bold font-mono text-sm sm:text-base ${isExchPositive ? 'text-success' : 'text-danger'}`}>
+                    <span className={`font-bold font-mono tabular-nums text-sm sm:text-base ${isExchPositive ? 'text-success' : 'text-danger'}`}>
                       {isPrivateMode
                         ? '****'
                         : `${isExchPositive && Number(group.netChangeUsd) > 0 ? '+' : ''}${formatCurrency(Number(group.netChangeUsd), 'fiat')}`}
@@ -382,7 +382,7 @@ export function ConsolidatedNetChangeReport({
                                 <span className="font-bold text-fg text-base">{report.currency}</span>
                                 {report.isStable && (
                                   <span className="text-[10px] px-1.5 py-0.2 rounded bg-success/15 text-success border border-success/25 font-medium">
-                                    Stable
+                                    {t('transactions.report.stableBadge', 'Stable')}
                                   </span>
                                 )}
                               </div>
@@ -394,10 +394,10 @@ export function ConsolidatedNetChangeReport({
 
                           <div className="flex items-center gap-4">
                             <div className="flex flex-col items-end">
-                              <span className={`font-bold font-mono text-sm sm:text-base ${isPositive ? 'text-success' : 'text-danger'}`}>
-                                {isPositive ? '+' : ''}{report.ganhoPercentual.toFixed(2)}%
+                              <span className={`font-bold font-mono tabular-nums text-sm sm:text-base ${isPositive ? 'text-success' : 'text-danger'}`}>
+                                {isPositive ? '+' : ''}{formatValue(report.ganhoPercentual, 2)}%
                               </span>
-                              <span className="text-xs text-fg-muted font-mono">
+                              <span className="text-xs text-fg-muted font-mono tabular-nums">
                                 {isPrivateMode
                                   ? '****'
                                   : `${isPositive && Number(report.ganhoAbsolutoUSD) > 0 ? '+' : ''}${formatCurrency(Number(report.ganhoAbsolutoUSD), 'fiat')}`}
@@ -423,41 +423,41 @@ export function ConsolidatedNetChangeReport({
                                   <span className="text-[10px] text-fg-muted">{t('transactions.report.assetSummary', 'Asset Summary')}</span>
                                 </div>
 
-                                <div className="flex flex-col gap-1.5 text-xs font-mono">
+                                <div className="flex flex-col gap-1.5 text-xs font-mono tabular-nums">
                                   <div className="flex justify-between py-1.5 border-b border-line/30">
                                     <span className="text-fg-muted">{t('transactions.report.initialBalance', 'Initial Balance')}</span>
                                     <span className="text-fg font-medium">
-                                      {isPrivateMode ? '****' : `${Number(report.initialBalance).toFixed(6)} ${report.currency}`}
+                                      {isPrivateMode ? '****' : `${formatValue(Number(report.initialBalance), 6)} ${report.currency}`}
                                     </span>
                                   </div>
                                   <div className="flex justify-between py-1.5 border-b border-line/30">
                                     <span className="text-fg-muted">{t('transactions.report.totalInflow', 'Total Inflow')}</span>
                                     <span className="text-success font-medium">
-                                      {isPrivateMode ? '****' : `+${Number(report.totalInflow).toFixed(6)} ${report.currency}`}
+                                      {isPrivateMode ? '****' : `+${formatValue(Number(report.totalInflow), 6)} ${report.currency}`}
                                     </span>
                                   </div>
                                   <div className="flex justify-between py-1.5 border-b border-line/30">
                                     <span className="text-fg-muted">{t('transactions.report.totalOutflow', 'Total Outflow')}</span>
                                     <span className="text-danger font-medium">
-                                      {isPrivateMode ? '****' : `-${Number(report.totalOutflow).toFixed(6)} ${report.currency}`}
+                                      {isPrivateMode ? '****' : `-${formatValue(Number(report.totalOutflow), 6)} ${report.currency}`}
                                     </span>
                                   </div>
                                   <div className="flex justify-between py-1.5 border-b border-line/30">
                                     <span className="text-fg-muted">{t('transactions.report.finalBalance', 'Final Balance')}</span>
                                     <span className="text-fg font-bold">
-                                      {isPrivateMode ? '****' : `${Number(report.finalBalance).toFixed(6)} ${report.currency}`}
+                                      {isPrivateMode ? '****' : `${formatValue(Number(report.finalBalance), 6)} ${report.currency}`}
                                     </span>
                                   </div>
                                   <div className="flex justify-between py-1.5 border-b border-line/30">
                                     <span className="text-fg-muted">{t('transactions.report.percentageGain', 'Percentage Gain')}</span>
                                     <span className={`font-bold ${isPositive ? 'text-success' : 'text-danger'}`}>
-                                      {isPositive ? '+' : ''}{report.ganhoPercentual.toFixed(2)}%
+                                      {isPositive ? '+' : ''}{formatValue(report.ganhoPercentual, 2)}%
                                     </span>
                                   </div>
                                   <div className="flex justify-between py-1.5 border-b border-line/30">
                                     <span className="text-fg-muted">{t('transactions.report.absoluteGain', 'Absolute Gain')}</span>
                                     <span className={`font-bold ${isPositive ? 'text-success' : 'text-danger'}`}>
-                                      {isPrivateMode ? '****' : `${isPositive ? '+' : ''}${Number(report.ganhoAbsoluto).toFixed(6)} ${report.currency}`}
+                                      {isPrivateMode ? '****' : `${isPositive ? '+' : ''}${formatValue(Number(report.ganhoAbsoluto), 6)} ${report.currency}`}
                                     </span>
                                   </div>
                                   <div className="flex justify-between py-1.5">
@@ -477,13 +477,13 @@ export function ConsolidatedNetChangeReport({
                                   <h4 className="text-xs font-semibold text-fg uppercase tracking-wider">
                                     {t('transactions.report.operationalMetrics', 'Operational Metrics')}
                                   </h4>
-                                  <span className="text-[10px] text-fg-muted">{t('transactions.report.operationalStats', 'Activity Stats')}</span>
+                                  <span className="text-[10px] text-fg-muted">{t('transactions.report.operationalStats', 'Operational Stats')}</span>
                                 </div>
 
-                                <div className="flex flex-col gap-1.5 text-xs font-mono">
+                                <div className="flex flex-col gap-1.5 text-xs font-mono tabular-nums">
                                   <div className="flex justify-between py-1.5 border-b border-line/30">
                                     <span className="text-fg-muted">{t('transactions.report.totalTradesExecuted', 'Total Trades Executed')}</span>
-                                    <span className="text-fg font-medium">{t('transactions.report.tradesCount', { count: report.totalTrades, defaultValue: `${report.totalTrades} trades` })}</span>
+                                    <span className="text-fg font-medium">{t('transactions.report.tradesCount', { count: report.totalTrades, defaultValue: `${formatValue(report.totalTrades, 0)} trades` })}</span>
                                   </div>
 
                                   {hasTrades && (
@@ -491,13 +491,13 @@ export function ConsolidatedNetChangeReport({
                                       <div className="flex justify-between py-1 border-b border-line/20 pl-2">
                                         <span className="text-fg-muted/80">{t('transactions.report.buys', '─ Buys (BUY)')}</span>
                                         <span className="text-success">
-                                          {report.buysCount} ({report.buysPct.toFixed(1)}%)
+                                          {formatValue(report.buysCount, 0)} ({formatValue(report.buysPct, 1)}%)
                                         </span>
                                       </div>
                                       <div className="flex justify-between py-1 border-b border-line/20 pl-2">
                                         <span className="text-fg-muted/80">{t('transactions.report.sells', '─ Sells (SELL)')}</span>
                                         <span className="text-danger">
-                                          {report.sellsCount} ({report.sellsPct.toFixed(1)}%)
+                                          {formatValue(report.sellsCount, 0)} ({formatValue(report.sellsPct, 1)}%)
                                         </span>
                                       </div>
                                     </>
@@ -505,27 +505,27 @@ export function ConsolidatedNetChangeReport({
 
                                   <div className="flex justify-between py-1.5 border-b border-line/30">
                                     <span className="text-fg-muted">{t('transactions.report.dailyAverage', 'Average Trades / Day')}</span>
-                                    <span className="text-fg font-medium">{t('transactions.report.tradesPerDay', { count: Number(report.tradesPerDay.toFixed(1)), defaultValue: `${report.tradesPerDay.toFixed(1)} trades/day` })}</span>
+                                    <span className="text-fg font-medium">{t('transactions.report.tradesPerDay', { count: Number(report.tradesPerDay.toFixed(1)), defaultValue: `${formatValue(report.tradesPerDay, 1)} trades/day` })}</span>
                                   </div>
 
                                   <div className="flex justify-between py-1.5 border-b border-line/30">
                                     <span className="text-fg-muted">{t('transactions.report.netTrades', 'Net Trading Flow')}</span>
                                     <span className={`font-medium ${new Big(report.tradesLiquido).gte(0) ? 'text-success' : 'text-danger'}`}>
-                                      {isPrivateMode ? '****' : `${new Big(report.tradesLiquido).gte(0) ? '+' : ''}${Number(report.tradesLiquido).toFixed(6)} ${report.currency}`}
+                                      {isPrivateMode ? '****' : `${new Big(report.tradesLiquido).gte(0) ? '+' : ''}${formatValue(Number(report.tradesLiquido), 6)} ${report.currency}`}
                                     </span>
                                   </div>
 
                                   <div className="flex justify-between py-1.5 border-b border-line/30">
                                     <span className="text-fg-muted">{t('transactions.report.fundingSettled', 'Total Funding Fee')}</span>
                                     <span className={`font-medium ${new Big(report.fundingRate).gte(0) ? 'text-success' : 'text-danger'}`}>
-                                      {isPrivateMode ? '****' : `${new Big(report.fundingRate).gte(0) ? '+' : ''}${Number(report.fundingRate).toFixed(6)} ${report.currency}`}
+                                      {isPrivateMode ? '****' : `${new Big(report.fundingRate).gte(0) ? '+' : ''}${formatValue(Number(report.fundingRate), 6)} ${report.currency}`}
                                     </span>
                                   </div>
 
                                   <div className="flex justify-between py-1.5 border-b border-line/30">
                                     <span className="text-fg-muted">{t('transactions.report.feesPaid', 'Trading Fees Paid')}</span>
                                     <span className={`font-medium ${feesBig.gt(0) ? 'text-danger' : feesBig.lt(0) ? 'text-success' : 'text-fg'}`}>
-                                      {isPrivateMode ? '****' : `${feesBig.gt(0) ? '-' : feesBig.lt(0) ? '+' : ''}${feesBig.abs().toFixed(6)} ${report.currency}`}
+                                      {isPrivateMode ? '****' : `${feesBig.gt(0) ? '-' : feesBig.lt(0) ? '+' : ''}${formatValue(feesBig.abs().toNumber(), 6)} ${report.currency}`}
                                     </span>
                                   </div>
 
@@ -533,8 +533,8 @@ export function ConsolidatedNetChangeReport({
                                     <span className="text-fg-muted">{t('transactions.report.dailyAvgRoi', 'Average Daily ROI')}</span>
                                     <span className={`font-bold ${report.roiMedioDiario >= 0 ? 'text-success' : 'text-danger'}`}>
                                       {t('transactions.report.pctPerDay', {
-                                        value: `${report.roiMedioDiario >= 0 ? '+' : ''}${report.roiMedioDiario.toFixed(3)}`,
-                                        defaultValue: `${report.roiMedioDiario >= 0 ? '+' : ''}${report.roiMedioDiario.toFixed(3)}%/day`,
+                                        value: `${report.roiMedioDiario >= 0 ? '+' : ''}${formatValue(report.roiMedioDiario, 3)}`,
+                                        defaultValue: `${report.roiMedioDiario >= 0 ? '+' : ''}${formatValue(report.roiMedioDiario, 3)}%/day`,
                                       })}
                                     </span>
                                   </div>

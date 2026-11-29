@@ -38,7 +38,7 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
   const isLong = pos.side === 'long';
   const isShort = pos.side === 'short';
   const sideColor = isLong ? 'text-success' : isShort ? 'text-danger' : 'text-fg-muted';
-  const sideLabel = isLong ? 'Long' : isShort ? 'Short' : 'Net';
+  const sideLabel = isLong ? t('positions.long', 'Long') : isShort ? t('positions.short', 'Short') : t('positions.net', 'Net');
   const marginModeLabel = pos.marginMode === 'isolated' ? t('positions.isolated', 'Isolated') : t('positions.cross', 'Cross');
 
   const uplColor = pos.unrealizedPnl >= 0 ? 'text-success' : 'text-danger';
@@ -88,10 +88,10 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
   // Inverse Protection / Exposure logic via centralized hedgeUtils with active mode
   const hedgeLevels = getHedgePositionLevels(pos, Object.values(balances), hedgeExposedMode);
 
-  const posTypeStr = pos.instrumentType === 'INVERSE' ? 'CM Perpetual Inverse' :
+  const posTypeStr = pos.instrumentType === 'INVERSE' ? t('positions.cmPerpetualInverse', 'CM Perpetual Inverse') :
     (pos.instrumentType && pos.instrumentType !== 'PERP') ?
       pos.instrumentType.charAt(0).toUpperCase() + pos.instrumentType.slice(1).toLowerCase() :
-      'Perpetual';
+      t('positions.perpetual', 'Perpetual');
   const posTitle = `${pos.symbol} ${posTypeStr}`;
   const baseCoinClean = pos.baseCoin || pos.symbol.replace(/USDT|USDC|USD|EUR|BUSD|BTC$/i, '');
 
@@ -193,12 +193,12 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
     description: (
       <div className="flex flex-col gap-1 w-full max-w-[280px]">
         <span className="text-[13px] font-medium text-fg tracking-wide font-sans">
-          {pos.exchange === 'okx' ? 'Maintenance Margin Ratio (MMR)' : t('positions.maintMargin', 'Maintenance Margin')}
+          {pos.exchange === 'okx' ? t('positions.mmrTitle', 'Maintenance Margin Ratio (MMR)') : t('positions.maintMargin', 'Maintenance Margin')}
         </span>
         <p className="text-[12px] text-fg-muted leading-snug">
           {pos.exchange === 'okx'
-            ? 'Maintenance margin ratio (MMR) is a risk metric for your positions. The lower the maintenance margin ratio, the higher the risk. When the maintenance margin ratio reaches or drops below 100%, your positions will be reduced or liquidated.'
-            : t('positions.maintMargin', 'The minimum amount of margin that must be maintained to keep the position open.')}
+            ? t('positions.mmrTooltip', 'Maintenance margin ratio (MMR) is a risk metric for your positions. The lower the maintenance margin ratio, the higher the risk. When the maintenance margin ratio reaches or drops below 100%, your positions will be reduced or liquidated.')
+            : t('positions.maintMarginTooltip', 'The minimum amount of margin that must be maintained to keep the position open.')}
         </p>
       </div>
     )
@@ -292,8 +292,8 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
               })()}
               {pos.tp !== undefined && pos.tp > 0 && (
                 <span
-                  className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-success/10 border border-success/20 text-success flex items-center gap-1"
-                  title={`Take Profit: ${formatPrice(pos.tp, isFiatPair)} (${pos.tpMode === 'partial' ? 'Partial' : 'Full'})`}
+                  className="text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded bg-success/10 border border-success/20 text-success flex items-center gap-1"
+                  title={t('positions.tpBadgeTitle', { price: formatPrice(pos.tp, isFiatPair), mode: pos.tpMode === 'partial' ? t('positions.modePartial', 'Partial') : t('positions.modeFull', 'Full'), defaultValue: `Take Profit: ${formatPrice(pos.tp, isFiatPair)} (${pos.tpMode === 'partial' ? 'Partial' : 'Full'})` })}
                 >
                   <span className="font-semibold">TP</span>
                   <span>{formatPrice(pos.tp, isFiatPair)}</span>
@@ -302,8 +302,8 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
               )}
               {pos.sl !== undefined && pos.sl > 0 && (
                 <span
-                  className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-danger/10 border border-danger/20 text-danger flex items-center gap-1"
-                  title={`Stop Loss: ${formatPrice(pos.sl, isFiatPair)} (${pos.slMode === 'partial' ? 'Partial' : 'Full'})`}
+                  className="text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded bg-danger/10 border border-danger/20 text-danger flex items-center gap-1"
+                  title={t('positions.slBadgeTitle', { price: formatPrice(pos.sl, isFiatPair), mode: pos.slMode === 'partial' ? t('positions.modePartial', 'Partial') : t('positions.modeFull', 'Full'), defaultValue: `Stop Loss: ${formatPrice(pos.sl, isFiatPair)} (${pos.slMode === 'partial' ? 'Partial' : 'Full'})` })}
                 >
                   <span className="font-semibold">SL</span>
                   <span>{formatPrice(pos.sl, isFiatPair)}</span>
@@ -319,8 +319,8 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
           <AppTooltip {...sizeTooltipProps}>
             <div className="flex flex-col gap-0.5 cursor-help w-max focus:outline-none">
               <span className="text-[10px] text-fg-muted uppercase border-b border-dashed border-fg-muted/50 w-max">{t('positions.positionSize', 'Pos Size')} / {t('positions.positionValue', 'Value')}</span>
-              <span className="font-mono text-fg text-sm">{formatCurrency(pos.size, 'crypto')} {baseCoinClean}</span>
-              <span className="text-xs text-fg-muted font-mono">≈ {formatCurrency(sizeValUsd, 'usd', 2)}</span>
+              <span className="font-mono tabular-nums text-fg text-sm">{formatCurrency(pos.size, 'crypto')} {baseCoinClean}</span>
+              <span className="text-xs text-fg-muted font-mono tabular-nums">≈ {formatCurrency(sizeValUsd, 'usd', 2)}</span>
             </div>
           </AppTooltip>
         </div>
@@ -336,8 +336,8 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
               <span className="text-[10px] text-fg-muted uppercase border-b border-dashed border-fg-muted/50 w-max cursor-help focus:outline-none">{t('positions.markPrice', 'Mark')}</span>
             </AppTooltip>
           </div>
-          <span className="font-mono text-fg text-sm">{formatPrice(pos.entryPrice, isFiatPair)}</span>
-          <span className="font-mono text-fg text-xs">{formatPrice(pos.markPrice, isFiatPair)}</span>
+          <span className="font-mono tabular-nums text-fg text-sm">{formatPrice(pos.entryPrice, isFiatPair)}</span>
+          <span className="font-mono tabular-nums text-fg text-xs">{formatPrice(pos.markPrice, isFiatPair)}</span>
         </div>
 
         {/* Margin & Liq Price */}
@@ -351,8 +351,8 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
               <span className="text-[10px] text-fg-muted uppercase border-b border-dashed border-fg-muted/50 w-max cursor-help focus:outline-none">{t('positions.margin', 'Margin')}</span>
             </AppTooltip>
           </div>
-          <span className="font-mono text-tone-orange text-sm whitespace-nowrap">{formatPrice(pos.liquidationPrice, isFiatPair)}</span>
-          <span className="font-mono text-fg text-xs">
+          <span className="font-mono tabular-nums text-tone-orange text-sm whitespace-nowrap">{formatPrice(pos.liquidationPrice, isFiatPair)}</span>
+          <span className="font-mono tabular-nums text-fg text-xs">
             {formatCcy(pos.margin)} <span className="font-sans text-[10px] text-fg-muted">{posCcy}</span>
           </span>
         </div>
@@ -362,11 +362,11 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
           <AppTooltip {...unrealizedPnlTooltipProps}>
             <span className="text-[10px] text-fg-muted uppercase border-b border-dashed border-fg-muted/50 w-max cursor-help focus:outline-none">{t('positions.unrealizedPnl', 'Unrealized PnL')} ({t('positions.roe', 'ROE')})</span>
           </AppTooltip>
-          <span className={`font-mono text-sm ${uplColor}`}>
+          <span className={`font-mono tabular-nums text-sm ${uplColor}`}>
             {pos.unrealizedPnl > 0 ? '+' : ''}{formatCcy(pos.unrealizedPnl)} <span className="font-sans text-[10px]">{posCcy}</span>
           </span>
           <AppTooltip description={t('positions.tooltips.roe')}>
-            <span className={`font-mono text-xs w-max cursor-help border-b border-dashed border-fg-muted/50 ${roeColor}`}>
+            <span className={`font-mono tabular-nums text-xs w-max cursor-help border-b border-dashed border-fg-muted/50 ${roeColor}`}>
               {inverseVals.isInverse && pos.unrealizedPnl !== undefined ? (pos.unrealizedPnl > 0 ? '+' : '') + formatCurrency(inverseVals.unrealizedPnl, 'usd', 2) + ' / ' : ''}
               {pos.roe !== undefined ? (pos.roe > 0 ? '+' : '') + formatValue(pos.roe, 2) + '%' : '--'}
             </span>
@@ -408,11 +408,11 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
           >
             <span className="text-[10px] text-fg-muted uppercase w-fit cursor-help border-b border-dashed border-fg-muted/50">{t('positions.realizedPnl', 'Realized PnL')}</span>
           </AppTooltip>
-          <span className={`font-mono text-sm ${realizedPnlColor}`}>
+          <span className={`font-mono tabular-nums text-sm ${realizedPnlColor}`}>
             {pos.realizedPnl > 0 ? '+' : ''}{formatCcy(pos.realizedPnl)} <span className="font-sans text-[10px]">{posCcy}</span>
           </span>
           {inverseVals.isInverse && pos.realizedPnl !== undefined ? (
-            <span className={`font-mono text-xs ${realizedPnlColor} opacity-80`}>
+            <span className={`font-mono tabular-nums text-xs ${realizedPnlColor} opacity-80`}>
               ≈ {pos.realizedPnl > 0 ? '+' : ''}{formatCurrency(inverseVals.realizedPnl, 'usd', 2)}
             </span>
           ) : (
@@ -427,8 +427,8 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
               <AppTooltip
                 description={
                   hedgeExposedMode === 'net'
-                    ? "Indicates the Hedge protection based on Net Equity (Net Balance [Wallet + PnL] - Position = Net Exposed Balance), considering the position's unrealized PnL. Click to view more details in Hedge Pro Dashboard."
-                    : "Indicates the Hedge protection based on Total Gross Assets (Wallet Balance - Position = Gross Exposed Balance), not considering the position's PnL. Click to view more details in Hedge Pro Dashboard."
+                    ? t('positions.hedgeNetTooltip', "Indicates the Hedge protection based on Net Equity (Net Balance [Wallet + PnL] - Position = Net Exposed Balance), considering the position's unrealized PnL. Click to view more details in Hedge Pro Dashboard.")
+                    : t('positions.hedgeGrossTooltip', "Indicates the Hedge protection based on Total Gross Assets (Wallet Balance - Position = Gross Exposed Balance), not considering the position's PnL. Click to view more details in Hedge Pro Dashboard.")
                 }
               >
                 <button
@@ -436,7 +436,7 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
                   onClick={handleNavigateToHedgePro}
                   className="text-[10px] text-fg-muted hover:text-success uppercase w-fit cursor-pointer border-b border-dashed border-fg-muted/50 hover:border-success transition-colors flex items-center gap-1 group text-left"
                 >
-                  <span>Hedge / Exposure</span>
+                  <span>{t('positions.hedgeExposureLabel', 'Hedge / Exposure')}</span>
                   <ExternalLink className="w-2.5 h-2.5 opacity-0 group-hover:opacity-100 transition-opacity text-success" />
                 </button>
               </AppTooltip>
@@ -447,7 +447,7 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
                   setHedgeExposedMode(hedgeExposedMode === 'gross' ? 'net' : 'gross');
                 }}
                 className="text-[9px] px-1 py-0.2 rounded bg-line hover:bg-line-strong text-fg-muted hover:text-fg font-mono lowercase border border-transparent hover:border-line-strong transition-colors cursor-pointer"
-                title={`Current mode: ${hedgeExposedMode}. Click to switch to ${hedgeExposedMode === 'gross' ? 'net' : 'gross'}.`}
+                title={t('positions.hedgeModeSwitchTitle', { current: hedgeExposedMode, next: hedgeExposedMode === 'gross' ? 'net' : 'gross', defaultValue: `Current mode: ${hedgeExposedMode}. Click to switch to ${hedgeExposedMode === 'gross' ? 'net' : 'gross'}.` })}
               >
                 {hedgeExposedMode}
               </button>
@@ -455,7 +455,7 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
           ) : (
             <AppTooltip description={t('positions.tooltips.hedgeExposure')}>
               <span className="text-[10px] text-fg-muted uppercase w-fit cursor-help border-b border-dashed border-fg-muted/50">
-                Hedge / Exposure
+                {t('positions.hedgeExposureLabel', 'Hedge / Exposure')}
               </span>
             </AppTooltip>
           )}
@@ -465,13 +465,13 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
               className="cursor-pointer group/hedge hover:opacity-90 transition-opacity"
               title={t('positions.tooltips.viewInHedgePro')}
             >
-              <div className="flex items-center justify-between text-[10px] font-mono leading-none">
-                <span className="text-success">{hedgeLevels.barMetrics.protectedPct.toFixed(1)}%</span>
+              <div className="flex items-center justify-between text-[10px] font-mono tabular-nums leading-none">
+                <span className="text-success">{formatValue(hedgeLevels.barMetrics.protectedPct, 1)}%</span>
                 <div className="flex items-center gap-1">
-                  <span className="text-fg">{hedgeLevels.barMetrics.exposedPct.toFixed(1)}%</span>
+                  <span className="text-fg">{formatValue(hedgeLevels.barMetrics.exposedPct, 1)}%</span>
                   {hedgeLevels.barMetrics.leveragedWidthPct > 0 && (
                     <span className="text-tone-amber font-semibold" title={t('positions.tooltips.leveragedLong')}>
-                      +{((hedgeLevels.barMetrics.leveragedOfBalancePct || 0)).toFixed(0)}%
+                      +{formatValue(hedgeLevels.barMetrics.leveragedOfBalancePct || 0, 0)}%
                     </span>
                   )}
                 </div>
@@ -484,9 +484,9 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
                   leveragedWidthPct={hedgeLevels.barMetrics.leveragedWidthPct}
                 />
               </div>
-              <div className="flex justify-between text-[9px] font-mono text-fg-muted leading-none text-opacity-80">
-                <span>{hedgeExposedMode === 'net' ? 'Net:' : 'Bal:'} {formatCcy(hedgeLevels.balanceAmount)}</span>
-                <span>Pos: {formatCcy(hedgeLevels.openPosSize)}</span>
+              <div className="flex justify-between text-[9px] font-mono tabular-nums text-fg-muted leading-none text-opacity-80">
+                <span>{hedgeExposedMode === 'net' ? t('positions.netShort', 'Net:') : t('positions.balShort', 'Bal:')} {formatCcy(hedgeLevels.balanceAmount)}</span>
+                <span>{t('positions.posShort', 'Pos:')} {formatCcy(hedgeLevels.openPosSize)}</span>
               </div>
             </div>
           ) : (
@@ -583,7 +583,7 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
                       onClick={handleNavigateToHedgePro}
                       className="text-fg-muted hover:text-success text-xs w-max border-b border-dashed border-fg-muted/50 hover:border-success cursor-pointer flex items-center gap-1.5 transition-colors group"
                     >
-                      <span>Hedge Pro Details ({hedgeExposedMode.toUpperCase()})</span>
+                      <span>{t('positions.hedgeProDetails', { mode: hedgeExposedMode.toUpperCase(), defaultValue: `Hedge Pro Details (${hedgeExposedMode.toUpperCase()})` })}</span>
                       <ExternalLink className="w-3 h-3 text-success opacity-70 group-hover:opacity-100 transition-opacity" />
                     </button>
                   </AppTooltip>
@@ -591,23 +591,23 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
                   <div className="flex flex-col gap-2.5 mt-1.5">
                     <div className="flex flex-col">
                       <span className="text-[10px] text-fg-muted">
-                        {hedgeExposedMode === 'net' ? 'Net Balance (Equity):' : 'Wallet Balance (Gross):'}
+                        {hedgeExposedMode === 'net' ? t('positions.netBalanceEquity', 'Net Balance (Equity):') : t('positions.walletBalanceGross', 'Wallet Balance (Gross):')}
                       </span>
-                      <span className="font-mono text-fg text-[13px]">
+                      <span className="font-mono tabular-nums text-fg text-[13px]">
                         {formatCcy(hedgeLevels.balanceAmount)} {posCcy} <span className="text-fg-muted text-[11px] font-sans">/ {formatCurrency(hedgeLevels.balanceUsd, 'usd', 2)}</span>
                       </span>
                     </div>
 
                     <div className="flex flex-col">
-                      <span className="text-[10px] text-success font-medium">Protected: {hedgeLevels.barMetrics.protectedPct.toFixed(1)}%</span>
-                      <span className="font-mono text-fg text-[13px]">
+                      <span className="text-[10px] text-success font-medium">{t('positions.protectedLabel', { pct: formatValue(hedgeLevels.barMetrics.protectedPct, 1), defaultValue: `Protected: ${formatValue(hedgeLevels.barMetrics.protectedPct, 1)}%` })}</span>
+                      <span className="font-mono tabular-nums text-fg text-[13px]">
                         {formatCcy(hedgeLevels.protectedAmount)} {posCcy} <span className="text-fg-muted text-[11px] font-sans">/ {formatCurrency(hedgeLevels.protectedUsd, 'usd', 2)}</span>
                       </span>
                     </div>
 
                     <div className="flex flex-col">
-                      <span className="text-[10px] text-fg font-medium">Exposed (Base): {hedgeLevels.barMetrics.exposedPct.toFixed(1)}%</span>
-                      <span className="font-mono text-fg text-[13px]">
+                      <span className="text-[10px] text-fg font-medium">{t('positions.exposedBaseLabel', { pct: formatValue(hedgeLevels.barMetrics.exposedPct, 1), defaultValue: `Exposed (Base): ${formatValue(hedgeLevels.barMetrics.exposedPct, 1)}%` })}</span>
+                      <span className="font-mono tabular-nums text-fg text-[13px]">
                         {formatCcy(hedgeLevels.markPrice > 0 ? hedgeLevels.exposedBaseUsd / hedgeLevels.markPrice : 0)} {posCcy} <span className="text-fg-muted text-[11px] font-sans">/ {formatCurrency(hedgeLevels.exposedBaseUsd, 'usd', 2)}</span>
                       </span>
                     </div>
@@ -615,9 +615,9 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
                     {!isShort && hedgeLevels.leveragedUsd > 0 && (
                       <div className="flex flex-col">
                         <span className="text-[10px] text-tone-amber font-medium">
-                          Leveraged (Long): +{(hedgeLevels.barMetrics.leveragedOfBalancePct || 0).toFixed(1)}%
+                          {t('positions.leveragedLongLabel', { pct: formatValue(hedgeLevels.barMetrics.leveragedOfBalancePct || 0, 1), defaultValue: `Leveraged (Long): +${formatValue(hedgeLevels.barMetrics.leveragedOfBalancePct || 0, 1)}%` })}
                         </span>
-                        <span className="font-mono text-fg text-[13px]">
+                        <span className="font-mono tabular-nums text-fg text-[13px]">
                           {formatCcy(hedgeLevels.openPosSize)} {posCcy} <span className="text-fg-muted text-[11px] font-sans">/ {formatCurrency(hedgeLevels.leveragedUsd, 'usd', 2)}</span>
                         </span>
                       </div>
@@ -630,8 +630,8 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
                     <AlertTriangle className="w-3.5 h-3.5 text-tone-amber shrink-0 mt-0.5" />
                     <span className="text-[9.5px] text-tone-amber font-medium leading-tight">
                       {isShort
-                        ? 'No matching coin balance found — this position has no identified coverage.'
-                        : 'Leveraged! Focus on risk management! Always have a stop in place!'}
+                        ? t('hedgePro.positions.noCoverageWarning', 'No matching coin balance found — this position has no identified coverage.')
+                        : t('hedgePro.positions.leveragedWarning', 'Leveraged! Focus on risk management! Always have a stop in place!')}
                     </span>
                   </div>
                 )}
@@ -678,9 +678,9 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
             </div>
             <div className="flex flex-col gap-1">
               <AppTooltip {...maintenanceMarginTooltipProps}>
-                <span className="text-fg-muted text-xs w-max border-b border-dashed border-fg-muted/50 cursor-help focus:outline-none">{pos.exchange === 'okx' ? 'Maint. Margin / MMR' : t('positions.maintMargin', 'Maintenance Margin')}</span>
+                <span className="text-fg-muted text-xs w-max border-b border-dashed border-fg-muted/50 cursor-help focus:outline-none">{pos.exchange === 'okx' ? t('positions.maintMarginMmr', 'Maint. Margin / MMR') : t('positions.maintMargin', 'Maintenance Margin')}</span>
               </AppTooltip>
-              <span className="font-mono text-fg">
+              <span className="font-mono tabular-nums text-fg">
                 {pos.maintenanceMargin !== undefined ? (
                   <>
                     {formatCcy(pos.maintenanceMargin)} <span className="font-sans text-[10px] text-fg-muted">{posCcy}</span>
@@ -700,11 +700,11 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
               description={
                 <div className="flex flex-col gap-2 w-full">
                   <div className="text-[12px] leading-relaxed text-fg-muted whitespace-normal border-b border-dashed border-fg-muted/50 pb-2">
-                    At the breakeven price, your total PnL will be zero if you close your remaining position. Note that the breakeven price, which includes the trading fee and funding fee, is updated every second.
+                    {t('positions.breakevenTooltip', 'At the breakeven price, your total PnL will be zero if you close your remaining position. Note that the breakeven price, which includes the trading fee and funding fee, is updated every second.')}
                   </div>
                   <div className="flex flex-col gap-1 w-full min-w-[180px] pt-1">
                     <span className="text-[12px] font-medium text-fg">{t('positions.realizedPnl', 'Realized PnL')}</span>
-                    <span className={`text-[15px] font-mono font-medium ${pos.realizedPnl >= 0 ? 'text-success' : 'text-danger'}`}>
+                    <span className={`text-[15px] font-mono tabular-nums font-medium ${pos.realizedPnl >= 0 ? 'text-success' : 'text-danger'}`}>
                       {pos.realizedPnl > 0 ? '+' : ''}{formatCcy(pos.realizedPnl)} <span className="text-[11px] font-sans text-fg-muted">{posCcy}</span>
                     </span>
                   </div>
@@ -733,8 +733,8 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
               ]}
             >
               <div className="flex flex-col gap-1 cursor-help w-max focus:outline-none">
-                <span className="text-fg-muted text-xs w-max border-b border-dashed border-fg-muted/50">Breakeven price</span>
-                <span className="font-mono text-fg">{formatPrice(pos.breakEvenPrice, isFiatPair)}</span>
+                <span className="text-fg-muted text-xs w-max border-b border-dashed border-fg-muted/50">{t('positions.breakevenPrice', 'Breakeven price')}</span>
+                <span className="font-mono tabular-nums text-fg">{formatPrice(pos.breakEvenPrice, isFiatPair)}</span>
               </div>
             </AppTooltip>
             {pos.instrumentType !== 'INVERSE' && (
@@ -747,7 +747,7 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
                     </span>
                   )}
                 </div>
-                <div className="font-mono text-xs flex items-center gap-1">
+                <div className="font-mono tabular-nums text-xs flex items-center gap-1">
                   <span className={partialTp ? 'text-success font-semibold' : 'text-fg-muted'}>
                     {partialTp ? formatPrice(partialTp, isFiatPair) : '--'}
                   </span>
@@ -762,7 +762,7 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
             {/* Linha 3 */}
             <div className="flex flex-col gap-1">
               <span className="text-fg-muted text-xs w-max border-b border-dashed border-fg-muted/50">{t('positions.roe', 'ROE')}</span>
-              <span className={`font-mono ${roeColor}`}>
+              <span className={`font-mono tabular-nums ${roeColor}`}>
                 {pos.roe !== undefined ? (pos.roe > 0 ? '+' : '') + formatValue(pos.roe, 2) + '%' : '--'}
               </span>
             </div>
@@ -770,16 +770,16 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
               <AppTooltip {...liqPriceTooltipProps}>
                 <span className="text-fg-muted text-xs w-max border-b border-dashed border-fg-muted/50 cursor-help focus:outline-none">{t('positions.liqPrice', 'Est. liq. price')}</span>
               </AppTooltip>
-              <span className="font-mono text-tone-orange">{formatPrice(pos.liquidationPrice, isFiatPair)}</span>
+              <span className="font-mono tabular-nums text-tone-orange">{formatPrice(pos.liquidationPrice, isFiatPair)}</span>
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-fg-muted text-xs w-max border-b border-dashed border-fg-muted/50">Placed/ Max close</span>
+              <span className="text-fg-muted text-xs w-max border-b border-dashed border-fg-muted/50">{t('positions.placedMaxClose', 'Placed/ Max close')}</span>
               <span className="font-mono text-fg-muted">--/--</span>
             </div>
             <div className="hidden md:block"></div> {/* Espaço vazio na coluna 4 */}
             {pos.instrumentType !== 'INVERSE' && (
               <div className="flex flex-col gap-1">
-                <span className="text-fg-muted text-xs w-max border-b border-dashed border-fg-muted/50">Trailing TP/SL/ MMR SL</span>
+                <span className="text-fg-muted text-xs w-max border-b border-dashed border-fg-muted/50">{t('positions.trailingTpSlMmr', 'Trailing TP/SL/ MMR SL')}</span>
                 <span className="font-mono text-fg-muted">--/--</span>
               </div>
             )}

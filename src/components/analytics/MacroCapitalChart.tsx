@@ -98,7 +98,7 @@ export function MacroCapitalChart({ data }: MacroCapitalChartProps) {
                       <text x={cx} y={cy - 10} fill="var(--fg-muted)" fontSize={12} textAnchor="middle" dominantBaseline="central">
                         {t('dashboardExtra.total', 'Total:')}
                       </text>
-                      <text x={cx} y={cy + 12} fill="var(--fg)" fontSize={20} fontWeight="bold" fontFamily="monospace" textAnchor="middle" dominantBaseline="central">
+                      <text x={cx} y={cy + 12} fill="var(--fg)" fontSize={20} fontWeight="bold" fontFamily="var(--font-mono)" textAnchor="middle" dominantBaseline="central">
                         {formatCurrency(totalValue, 'compact', 2)}
                       </text>
                     </g>

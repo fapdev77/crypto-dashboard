@@ -1,6 +1,7 @@
 import toast from 'react-hot-toast';
 import i18n from '../../i18n/config';
 import { LogManager } from '../LogManager';
+import { formatFullDateTime } from '../../utils/dateTimeHelper';
 
 export interface ExportReportOptions {
   title?: string;
@@ -106,19 +107,19 @@ export async function exportAiAnalysisToPdf(options: ExportReportOptions): Promi
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(14);
-    doc.text('PIKA PORTFOLIO INTELLIGENCE', margin, 12);
+    doc.text(i18n.t('ai.pdfExport.brandTitle', 'PIKA PORTFOLIO INTELLIGENCE'), margin, 12);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8);
     doc.setTextColor(142, 146, 153);
-    doc.text('Quantitative Financial Audit & Executive Report', margin, 18);
+    doc.text(i18n.t('ai.pdfExport.brandSubtitle', 'Quantitative Financial Audit & Executive Report'), margin, 18);
 
     // Metadata Right-Aligned
-    const reportDate = options.timestamp || new Date().toLocaleString('en-US');
+    const reportDate = options.timestamp || formatFullDateTime(Date.now());
     doc.setFontSize(7);
-    doc.text(`Generated: ${reportDate}`, pageWidth - margin, 12, { align: 'right' });
+    doc.text(i18n.t('ai.pdfExport.generated', { date: reportDate, defaultValue: `Generated: ${reportDate}` }), pageWidth - margin, 12, { align: 'right' });
     if (options.modelName) {
-      doc.text(`Engine: ${options.modelName}`, pageWidth - margin, 17, { align: 'right' });
+      doc.text(i18n.t('ai.pdfExport.engine', { model: options.modelName, defaultValue: `Engine: ${options.modelName}` }), pageWidth - margin, 17, { align: 'right' });
     }
 
     cursorY = 36;
@@ -127,7 +128,7 @@ export async function exportAiAnalysisToPdf(options: ExportReportOptions): Promi
     doc.setTextColor(33, 37, 41);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(12);
-    doc.text(options.title || 'Executive Analysis & Audit Diagnostics', margin, cursorY);
+    doc.text(options.title || i18n.t('ai.pdfExport.defaultTitle', 'Executive Analysis & Audit Diagnostics'), margin, cursorY);
     cursorY += 8;
 
     // Extract tables and narrative text
@@ -200,11 +201,11 @@ export async function exportAiAnalysisToPdf(options: ExportReportOptions): Promi
       doc.setFontSize(6.5);
       doc.setTextColor(140, 140, 140);
       doc.text(
-        'CONFIDENTIAL & PROPRIETARY — PIKA CAPITAL ADVISORY. FOR AUDITING & DECISION SUPPORT ONLY. NOT INVESTMENT ADVICE.',
+        i18n.t('ai.pdfExport.disclaimer', 'CONFIDENTIAL & PROPRIETARY — PIKA CAPITAL ADVISORY. FOR AUDITING & DECISION SUPPORT ONLY. NOT INVESTMENT ADVICE.'),
         margin,
         pageHeight - 8
       );
-      doc.text(`Page ${p} of ${totalPages}`, pageWidth - margin, pageHeight - 8, { align: 'right' });
+      doc.text(i18n.t('ai.pdfExport.pageOf', { page: p, total: totalPages, defaultValue: `Page ${p} of ${totalPages}` }), pageWidth - margin, pageHeight - 8, { align: 'right' });
     }
 
     // Save PDF
@@ -215,9 +216,9 @@ export async function exportAiAnalysisToPdf(options: ExportReportOptions): Promi
       id: 'pdf-export-success',
       duration: 3000,
       style: {
-        background: '#151619',
-        color: '#ffffff',
-        border: '1px solid #2F6BFF',
+        background: 'var(--surface)',
+        color: 'var(--fg)',
+        border: '1px solid var(--accent)',
         fontSize: '12px',
       },
     });

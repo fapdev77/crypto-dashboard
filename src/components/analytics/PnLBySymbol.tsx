@@ -365,12 +365,12 @@ function PnLCell({ value, maxAbs, ccy }: { value: Big, maxAbs: Big, ccy: string 
   return (
     <div className="flex flex-col items-end gap-1.5 w-full pl-4">
       <div className="flex flex-col items-end px-1">
-        <span className={`${colorTextClass} font-mono text-sm leading-tight tracking-tight`}>
+        <span className={`${colorTextClass} font-mono tabular-nums text-sm leading-tight tracking-tight`}>
           {isPrivateMode ? '••••' : `${isPositive ? '+' : ''}${formatCurrency(valNum, 'crypto', isFiatCcy ? 2 : 8)}`} <span className="text-xs ml-0.5 text-fg-muted">{displayCcy}</span>
         </span>
         {!isFiatCcy && usdValue !== null && (
           <span
-            className="text-xs text-fg-muted font-mono tracking-tight leading-none mt-0.5"
+            className="text-xs text-fg-muted font-mono tabular-nums tracking-tight leading-none mt-0.5"
             title={isPrivateMode ? '' : t('analytics.pnlSymbol.ratePerUnit', '~${{price}} per {{currency}}', { price: formatValue(tokenUsdPrice || 0, 2), currency: displayCcy })}
           >
             ≈ {isPrivateMode ? '$••••' : `${isPositive ? '+' : ''}${formatCurrency(usdValue, 'usd')}`}

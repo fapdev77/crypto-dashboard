@@ -21,6 +21,7 @@ import { useSettingsStore } from '../../../store/settingsStore';
 import { getConsolidatedMetric, feeDisplaySign } from '../../../utils/consolidatedTotals';
 import { resolveUsdRate } from '../../../utils/usdAggregation';
 import { classifyTradeSide } from '../../../utils/tradeSide';
+import { formatValue } from '../../../utils/formatters';
 
 export function ConsolidatedTransactions() {
   const { t } = useTranslation();
@@ -65,24 +66,24 @@ export function ConsolidatedTransactions() {
     setExportMenuOpen(false);
 
     const headers = [
-      'Exchange',
-      'Asset',
-      'Active Days',
-      'Initial Balance',
-      'Total Inflow',
-      'Total Outflow',
-      'Final Balance',
-      'Gain (%)',
-      'Absolute Gain (Asset)',
-      'Absolute Gain (USD)',
-      'Total Trades',
-      'Buys Count',
-      'Sells Count',
-      'Avg Trades/Day',
-      'Net Trading Flow',
-      'Total Funding Fee',
-      'Trading Fees Paid',
-      'Daily Avg ROI (%)',
+      t('transactions.exportHeaders.exchange', 'Exchange'),
+      t('transactions.exportHeaders.asset', 'Asset'),
+      t('transactions.exportHeaders.activeDays', 'Active Days'),
+      t('transactions.exportHeaders.initialBalance', 'Initial Balance'),
+      t('transactions.exportHeaders.totalInflow', 'Total Inflow'),
+      t('transactions.exportHeaders.totalOutflow', 'Total Outflow'),
+      t('transactions.exportHeaders.finalBalance', 'Final Balance'),
+      t('transactions.exportHeaders.gainPct', 'Gain (%)'),
+      t('transactions.exportHeaders.absoluteGainAsset', 'Absolute Gain (Asset)'),
+      t('transactions.exportHeaders.absoluteGainUsd', 'Absolute Gain (USD)'),
+      t('transactions.exportHeaders.totalTrades', 'Total Trades'),
+      t('transactions.exportHeaders.buysCount', 'Buys Count'),
+      t('transactions.exportHeaders.sellsCount', 'Sells Count'),
+      t('transactions.exportHeaders.avgTradesPerDay', 'Avg Trades/Day'),
+      t('transactions.exportHeaders.netTradingFlow', 'Net Trading Flow'),
+      t('transactions.exportHeaders.totalFundingFee', 'Total Funding Fee'),
+      t('transactions.exportHeaders.tradingFeesPaid', 'Trading Fees Paid'),
+      t('transactions.exportHeaders.dailyAvgRoiPct', 'Daily Avg ROI (%)'),
     ];
 
     const rows: Array<Array<string | number>> = [];
@@ -286,7 +287,7 @@ export function ConsolidatedTransactions() {
                   </span>
                 </AppTooltip>
               </div>
-              <span className="text-2xl font-bold text-fg mt-1 font-mono">{stats.totalCount.toLocaleString()}</span>
+              <span className="text-2xl font-bold text-fg mt-1 font-mono tabular-nums">{formatValue(stats.totalCount, 0)}</span>
               <div className="flex flex-wrap gap-1 mt-2">
                 {Object.entries(stats.typeBreakdown)
                   .sort((a, b) => b[1] - a[1])
@@ -298,7 +299,7 @@ export function ConsolidatedTransactions() {
                         key={type}
                         className={`text-[9px] px-1.5 py-0.5 rounded font-semibold border ${badge.textColor} ${badge.bgColor} ${badge.borderColor}`}
                       >
-                        {badge.label}: {count}
+                        {t(`transactions.badges.${type}`, badge.label)}: {formatValue(count, 0)}
                       </span>
                     );
                   })}
@@ -320,14 +321,14 @@ export function ConsolidatedTransactions() {
                       itemStyle={{ color: 'var(--fg)' }}
                       formatter={(value, name) => {
                         const badge = UNIVERSAL_BADGE_STYLE[name as UniversalTxType] || UNIVERSAL_BADGE_STYLE.OTHERS;
-                        return [value, badge.label];
+                        return [typeof value === 'number' ? formatValue(value, 0) : value, t(`transactions.badges.${name}`, badge.label)];
                       }}
                     />
                     <Pie
                       data={Object.entries(stats.typeBreakdown).map(([type, count]) => ({
                         name: type,
                         value: count,
-                        color: UNIVERSAL_HEX_COLOR_MAP[type as UniversalTxType] || '#8E9299',
+                        color: UNIVERSAL_HEX_COLOR_MAP[type as UniversalTxType] || 'var(--fg-muted)',
                       }))}
                       cx="50%"
                       cy="50%"
@@ -337,7 +338,7 @@ export function ConsolidatedTransactions() {
                       stroke="none"
                     >
                       {Object.entries(stats.typeBreakdown).map(([type], i) => (
-                        <Cell key={i} fill={UNIVERSAL_HEX_COLOR_MAP[type as UniversalTxType] || '#8E9299'} />
+                        <Cell key={i} fill={UNIVERSAL_HEX_COLOR_MAP[type as UniversalTxType] || 'var(--fg-muted)'} />
                       ))}
                     </Pie>
                   </PieChart>
@@ -360,7 +361,7 @@ export function ConsolidatedTransactions() {
               </AppTooltip>
             </div>
             <span
-              className={`text-xl font-bold font-mono ${
+              className={`text-xl font-bold font-mono tabular-nums ${
                 new Big(stats.aggregatedUsd.totalFunding).gte(0) ? 'text-success' : 'text-danger'
               }`}
             >
@@ -398,7 +399,7 @@ export function ConsolidatedTransactions() {
                 </span>
               </AppTooltip>
             </div>
-            <span className={`text-xl font-bold font-mono ${new Big(getConsolidatedMetric(stats, 'fees').grandTotal).lt(0) ? 'text-success' : 'text-danger'}`}>
+            <span className={`text-xl font-bold font-mono tabular-nums ${new Big(getConsolidatedMetric(stats, 'fees').grandTotal).lt(0) ? 'text-success' : 'text-danger'}`}>
               {(() => {
                 if (isPrivateMode) return '****';
                 const feeBig = new Big(getConsolidatedMetric(stats, 'fees').grandTotal);
@@ -434,7 +435,7 @@ export function ConsolidatedTransactions() {
               </AppTooltip>
             </div>
             <span
-              className={`text-lg font-bold font-mono ${
+              className={`text-lg font-bold font-mono tabular-nums ${
                 new Big(stats.aggregatedUsd.totalChange).gte(0) ? 'text-success' : 'text-danger'
               }`}
             >
@@ -452,7 +453,7 @@ export function ConsolidatedTransactions() {
                   </span>
                 </AppTooltip>
               </div>
-              <span className="text-[13px] font-bold text-fg mt-0.5 font-mono">
+              <span className="text-[13px] font-bold text-fg mt-0.5 font-mono tabular-nums">
                 {maskVal(stats.aggregatedUsd.finalBalance)}
               </span>
             </div>

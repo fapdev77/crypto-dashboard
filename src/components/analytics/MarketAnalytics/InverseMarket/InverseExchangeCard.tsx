@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ExchangeId, InverseAssetExchangeMetric } from '../../../../types/marketAnalytics';
 import { ExchangeIcon } from '../../../ui/ExchangeIcon';
 import { TrendingUp, TrendingDown, Clock, ShieldCheck, AlertCircle } from 'lucide-react';
-import { formatDateTime } from '../../../../utils/formatters';
+import { formatDateTime, formatValue, formatCrypto } from '../../../../utils/formatters';
 
 interface InverseExchangeCardProps {
   exchange: ExchangeId;
@@ -92,10 +92,10 @@ export const InverseExchangeCard: React.FC<InverseExchangeCardProps> = ({
       <div className="flex items-baseline justify-between border-b border-line/60 pb-2.5">
         <div>
           <div className="text-sm font-bold font-mono text-fg">
-            ${metric.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: metric.price < 1 ? 4 : 2 })}
+            ${formatValue(metric.price, metric.price < 1 ? 4 : 2)}
           </div>
           <div className="text-[10px] text-fg-muted font-mono">
-            {t('analytics.inverseMarket.card.low24h', '24h L:')} ${metric.low24h.toLocaleString(undefined, { minimumFractionDigits: 2 })} — {t('analytics.inverseMarket.card.highPrefix', 'H:')} ${metric.high24h.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            {t('analytics.inverseMarket.card.low24h', '24h L:')} ${formatValue(metric.low24h, 2)} — {t('analytics.inverseMarket.card.highPrefix', 'H:')} ${formatValue(metric.high24h, 2)}
           </div>
         </div>
         <div className="text-right">
@@ -119,7 +119,7 @@ export const InverseExchangeCard: React.FC<InverseExchangeCardProps> = ({
             {formatUsd(metric.volume24hUsd)}
           </div>
           <span className="text-[10px] text-tone-cyan/90 font-mono">
-            {metric.volume24hCoin.toLocaleString()} {t('analytics.inverseMarket.card.nativeUnit', 'native')}
+            {formatCrypto(metric.volume24hCoin, 2)} {t('analytics.inverseMarket.card.nativeUnit', 'native')}
           </span>
         </div>
 
@@ -130,7 +130,7 @@ export const InverseExchangeCard: React.FC<InverseExchangeCardProps> = ({
           </div>
           <span className="text-[10px] text-fg-muted font-mono">
             {metric.openInterestCoin
-              ? `${metric.openInterestCoin.toLocaleString(undefined, { maximumFractionDigits: 1 })} ${t('analytics.inverseMarket.card.coinsUnit', 'coins')}`
+              ? `${formatValue(metric.openInterestCoin, 1)} ${t('analytics.inverseMarket.card.coinsUnit', 'coins')}`
               : t('analytics.inverseMarket.card.liveContract', 'Live contract')}
           </span>
         </div>

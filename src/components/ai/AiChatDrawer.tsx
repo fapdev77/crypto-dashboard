@@ -373,7 +373,7 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ onNavigateToSettings
         }`}
         role="dialog"
         aria-modal="true"
-        aria-label="PIKA Assistant"
+        aria-label={t('ai.chat.assistantAriaLabel', 'PIKA Assistant')}
       >
         {/* Collapsible History Sidebar Overlay */}
         {isHistoryOpen && <AiChatHistorySidebar onClose={() => setIsHistoryOpen(false)} />}

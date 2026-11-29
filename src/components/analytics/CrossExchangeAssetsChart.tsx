@@ -4,7 +4,7 @@ import { EXCHANGE_COLORS, EXCHANGE_COLORS_LIGHT } from './MacroCapitalChart';
 import { ExchangeIcon } from '../ui/ExchangeIcon';
 import { CoinIcon } from '../ui/CoinIcon';
 import { MoreHorizontal } from 'lucide-react';
-import { formatCompactUSD } from '../../utils/formatters';
+import { formatCompactUSD, formatValue } from '../../utils/formatters';
 import { useFormatCurrency } from '../../hooks/useFormatCurrency';
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore } from '../../store/settingsStore';
@@ -60,10 +60,10 @@ const CustomBarShape = (props: any) => {
                )}
             </div>
             <span 
-              className="font-bold text-[13px] whitespace-nowrap mt-2.5"
+              className="font-bold text-[13px] whitespace-nowrap mt-2.5 tabular-nums"
               style={{ color: textColor, textShadow, opacity: isLightBackground ? 0.95 : 0.9 }}
             >
-               {meta.percent.toFixed(0)}%
+               {formatValue(meta.percent, 0)}%
             </span>
           </div>
         </foreignObject>
@@ -99,10 +99,10 @@ const CustomTooltip = ({ active, payload, formatCurrency, t, locale }: any) => {
                   <span className="text-fg-muted font-semibold text-xs tracking-wider uppercase">{asset.name}</span>
                 </div>
                 <div className="text-right flex items-center justify-end gap-3 min-w-[100px]">
-                  <span className="text-fg font-mono">
-                    {formatCurrency ? formatCurrency(asset.value, 'usd') : `$${asset.value.toLocaleString(locale || 'en-US', {minimumFractionDigits: 0, maximumFractionDigits: 2})}`}
+                  <span className="text-fg font-mono tabular-nums">
+                    {formatCurrency ? formatCurrency(asset.value, 'usd') : `$${formatValue(asset.value, 2)}`}
                   </span>
-                  <span className="text-fg-muted opacity-80 font-mono text-xs w-10 text-right">{asset.percent.toFixed(1)}%</span>
+                  <span className="text-fg-muted opacity-80 font-mono tabular-nums text-xs w-10 text-right">{formatValue(asset.percent, 1)}%</span>
                 </div>
               </div>
             );

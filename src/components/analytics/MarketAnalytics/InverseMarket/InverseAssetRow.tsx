@@ -5,6 +5,7 @@ import { CoinIcon } from '../../../ui/CoinIcon';
 import { ExchangeIcon } from '../../../ui/ExchangeIcon';
 import { Star, ChevronDown, ChevronRight, TrendingUp, TrendingDown, Zap } from 'lucide-react';
 import { InverseExchangeCard } from './InverseExchangeCard';
+import { formatValue } from '../../../../utils/formatters';
 import {
   PriceRangeTooltip,
   DualVolumeTooltip,
@@ -43,9 +44,9 @@ export const InverseAssetRow: React.FC<InverseAssetRowProps> = ({
   };
 
   const formatCoin = (val: number): string => {
-    if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(2)}M`;
-    if (val >= 1_000) return `${(val / 1_000).toFixed(1)}K`;
-    return val.toLocaleString(undefined, { maximumFractionDigits: 1 });
+    if (val >= 1_000_000) return `${formatValue(val / 1_000_000, 2)}M`;
+    if (val >= 1_000) return `${formatValue(val / 1_000, 1)}K`;
+    return formatValue(val, 1);
   };
 
   const isUp = asset.price24hPcnt >= 0;
@@ -111,10 +112,7 @@ export const InverseAssetRow: React.FC<InverseAssetRowProps> = ({
         {/* Benchmark Price */}
         <td className="py-3 px-3 text-right font-mono min-w-[110px]">
           <div className="font-bold text-fg text-xs">
-            ${asset.price.toLocaleString(undefined, {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: asset.price < 1 ? 4 : 2,
-            })}
+            ${formatValue(asset.price, asset.price < 1 ? 4 : 2)}
           </div>
           <div
             className={`text-[11px] font-semibold flex items-center justify-end gap-0.5 ${
@@ -149,9 +147,9 @@ export const InverseAssetRow: React.FC<InverseAssetRowProps> = ({
                 </span>
               </div>
               <div className="text-[10px] text-fg-muted mt-0.5">
-                <span className="text-fg/70">${asset.low24h.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+                <span className="text-fg/70">${formatValue(asset.low24h, 2)}</span>
                 <span className="mx-1 text-fg-muted/50">—</span>
-                <span className="text-fg/70">${asset.high24h.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+                <span className="text-fg/70">${formatValue(asset.high24h, 2)}</span>
               </div>
               <span className="text-[9px] text-fg-muted/80">
                 {t('analytics.inverseMarket.rangePct', { pct: rangeAmplitude, defaultValue: `Range: ${rangeAmplitude}%` })}

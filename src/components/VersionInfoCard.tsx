@@ -81,7 +81,7 @@ export function VersionInfoCard() {
           <button
             onClick={() => triggerUpdate()}
             disabled={isUpdating}
-            className="px-3 py-1.5 bg-accent hover:bg-accent-hover active:bg-accent-hover disabled:opacity-50 text-white text-xs font-medium rounded-md cursor-pointer transition-colors shrink-0 flex items-center gap-1.5 shadow-sm shadow-blue-500/20"
+            className="px-3 py-1.5 bg-accent hover:bg-accent-hover active:bg-accent-hover disabled:opacity-50 text-white text-xs font-medium rounded-md cursor-pointer transition-colors shrink-0 flex items-center gap-1.5 shadow-sm shadow-accent/20"
           >
             <RefreshCw className={`w-3 h-3 ${isUpdating ? 'animate-spin' : ''}`} />
             <span>{isUpdating ? t('common.updating', 'Updating...') : t('settings.version.updateBtn', 'Update Now')}</span>
@@ -166,7 +166,7 @@ export function VersionInfoCard() {
               <button
                 onClick={handleClearAndRecover}
                 disabled={isRecoveringDb}
-                className="px-2.5 py-1 text-xs bg-red-600 hover:bg-red-700 active:bg-red-800 disabled:opacity-50 text-white rounded font-medium transition-colors flex items-center gap-1 cursor-pointer shrink-0"
+                className="px-2.5 py-1 text-xs bg-danger hover:bg-danger/90 active:bg-danger/80 disabled:opacity-50 text-white rounded font-medium transition-colors flex items-center gap-1 cursor-pointer shrink-0"
                 title={t('settings.version.clearCacheTooltip', 'Clear Cache & Rebuild Database')}
               >
                 {isRecoveringDb && <RefreshCw className="w-3 h-3 animate-spin" />}

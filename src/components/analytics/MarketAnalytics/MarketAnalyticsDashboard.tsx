@@ -22,6 +22,7 @@ import { SimulationModeBadge } from '../../ui/SimulationModeBadge';
 import { useSymbolCatalogRefresh } from './useSymbolCatalogRefresh';
 import { MarketBreakdownStrip } from './MarketBreakdownStrip';
 import { InverseMarketDashboard } from './InverseMarket/InverseMarketDashboard';
+import { formatValue } from '../../../utils/formatters';
 import {
   PriceMetricTooltip,
   Volume24hTooltip,
@@ -152,8 +153,8 @@ export const MarketAnalyticsDashboard: React.FC = () => {
               </PriceMetricTooltip>
               <div className="text-lg font-bold font-mono text-fg">
                 {snapshot.currentPrice < 1
-                  ? `$${snapshot.currentPrice.toFixed(4)}`
-                  : `$${snapshot.currentPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                  ? `$${formatValue(snapshot.currentPrice, 4)}`
+                  : `$${formatValue(snapshot.currentPrice, 2)}`}
               </div>
               <div
                 className={`text-xs font-semibold flex items-center gap-0.5 ${

@@ -100,7 +100,7 @@ export function PositionsTicker() {
             </span>
 
             <span className="text-xs ml-2 px-1.5 py-0.5 rounded uppercase font-medium bg-elevated text-fg-muted">
-              Pos: {pos.side} {pos.leverage}x
+              {t('positions.tickerPrefix', 'Pos:')} {pos.side?.toLowerCase() === 'long' ? t('positions.sideLong', 'Long') : pos.side?.toLowerCase() === 'short' ? t('positions.sideShort', 'Short') : pos.side} {pos.leverage}x
             </span>
           </div>
 

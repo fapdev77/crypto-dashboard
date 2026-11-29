@@ -13,6 +13,7 @@ import {
 import { AppTooltip } from '../ui/Tooltip';
 import { LogManager } from '../../services/LogManager';
 import { useTranslation } from 'react-i18next';
+import { formatValue } from '../../utils/formatters';
 
 export function TransactionLogsCacheCard() {
   const { t } = useTranslation();
@@ -156,7 +157,7 @@ export function TransactionLogsCacheCard() {
           <div className="flex items-center gap-1.5 bg-line/50 px-2 py-0.5 rounded-md border border-line">
             <span className="text-fg-muted text-[10px]">{t('transactions.cache.totalTx', 'Total Tx:')}</span>
             <span className="text-success font-mono text-xs font-medium">
-              {dbCounts.total.toLocaleString()}
+              {formatValue(dbCounts.total, 0)}
             </span>
           </div>
         </div>
@@ -173,7 +174,7 @@ export function TransactionLogsCacheCard() {
               {t('transactions.cache.bybitTx', 'Bybit Tx')}
             </span>
             <span className="text-sm font-mono font-medium text-fg">
-              {dbCounts.bybit.toLocaleString()}
+              {formatValue(dbCounts.bybit, 0)}
             </span>
           </div>
           <div className="flex flex-col border-l border-line pl-2.5">
@@ -181,7 +182,7 @@ export function TransactionLogsCacheCard() {
               {t('transactions.cache.bitgetTx', 'Bitget Tx')}
             </span>
             <span className="text-sm font-mono font-medium text-fg">
-              {dbCounts.bitget.toLocaleString()}
+              {formatValue(dbCounts.bitget, 0)}
             </span>
           </div>
           <div className="flex flex-col border-l border-line pl-2.5">
@@ -189,7 +190,7 @@ export function TransactionLogsCacheCard() {
               {t('transactions.cache.okxTx', 'OKX Tx')}
             </span>
             <span className="text-sm font-mono font-medium text-fg">
-              {dbCounts.okx.toLocaleString()}
+              {formatValue(dbCounts.okx, 0)}
             </span>
           </div>
         </div>

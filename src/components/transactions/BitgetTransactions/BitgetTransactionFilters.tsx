@@ -51,42 +51,42 @@ export const bitgetTypeColorMap: Record<string, string> = {
 };
 
 export const bitgetTypeHexColorMap: Record<string, string> = {
-  TRADE: '#3B82F6',
-  ORDER_DEALT_IN: '#3B82F6',
-  ORDER_DEALT_OUT: '#3B82F6',
-  OPEN_LONG: '#3B82F6',
-  OPEN_SHORT: '#3B82F6',
-  CLOSE_LONG: '#3B82F6',
-  CLOSE_SHORT: '#3B82F6',
-  SETTLE_FEE: '#A855F7',
-  FUNDING_FEE: '#A855F7',
-  CONTRACT_MAIN_SETTLE_FEE: '#A855F7',
-  SETTLE_FEE_USER_IN: '#A855F7',
-  SETTLE_FEE_USER_OUT: '#A855F7',
-  CONTRACT_MAIN_SETTLE_FEE_USER_IN: '#A855F7',
-  CONTRACT_MAIN_SETTLE_FEE_USER_OUT: '#A855F7',
-  REALIZED_PNL: '#3B82F6',
-  LIQUIDATION: '#F43F5E',
-  DELIVERY: '#06B6D4',
-  DELIVERY_FEE: '#06B6D4',
-  BONUS: '#EAB308',
-  REWARDS: '#EAB308',
-  TRIAL_FUND: '#EAB308',
-  TRIAL_FUND_RECYCLE: '#EAB308',
-  TRANSFER: '#10B981',
-  TRANSFER_IN: '#10B981',
-  TRANSFER_OUT: '#F59E0B',
-  TRANS_FROM_EXCHANGE: '#10B981',
-  TRANS_TO_EXCHANGE: '#F59E0B',
-  CONVERT: '#64748B',
-  DEPOSIT: '#10B981',
-  WITHDRAW: '#F59E0B',
-  FEE_REFUND: '#EAB308',
-  AUTO_DEDUCTION: '#64748B',
-  INTEREST: '#F97316',
-  AIRDROP: '#EAB308',
-  BONUS_RECOLLECT: '#EAB308',
-  OTHERS: '#64748B',
+  TRADE: 'var(--tone-blue)',
+  ORDER_DEALT_IN: 'var(--tone-blue)',
+  ORDER_DEALT_OUT: 'var(--tone-blue)',
+  OPEN_LONG: 'var(--tone-blue)',
+  OPEN_SHORT: 'var(--tone-blue)',
+  CLOSE_LONG: 'var(--tone-blue)',
+  CLOSE_SHORT: 'var(--tone-blue)',
+  SETTLE_FEE: 'var(--tone-purple)',
+  FUNDING_FEE: 'var(--tone-purple)',
+  CONTRACT_MAIN_SETTLE_FEE: 'var(--tone-purple)',
+  SETTLE_FEE_USER_IN: 'var(--tone-purple)',
+  SETTLE_FEE_USER_OUT: 'var(--tone-purple)',
+  CONTRACT_MAIN_SETTLE_FEE_USER_IN: 'var(--tone-purple)',
+  CONTRACT_MAIN_SETTLE_FEE_USER_OUT: 'var(--tone-purple)',
+  REALIZED_PNL: 'var(--tone-blue)',
+  LIQUIDATION: 'var(--danger)',
+  DELIVERY: 'var(--tone-cyan)',
+  DELIVERY_FEE: 'var(--tone-cyan)',
+  BONUS: 'var(--tone-yellow)',
+  REWARDS: 'var(--tone-yellow)',
+  TRIAL_FUND: 'var(--tone-yellow)',
+  TRIAL_FUND_RECYCLE: 'var(--tone-yellow)',
+  TRANSFER: 'var(--success)',
+  TRANSFER_IN: 'var(--success)',
+  TRANSFER_OUT: 'var(--tone-amber)',
+  TRANS_FROM_EXCHANGE: 'var(--success)',
+  TRANS_TO_EXCHANGE: 'var(--tone-amber)',
+  CONVERT: 'var(--tone-slate)',
+  DEPOSIT: 'var(--success)',
+  WITHDRAW: 'var(--tone-amber)',
+  FEE_REFUND: 'var(--tone-yellow)',
+  AUTO_DEDUCTION: 'var(--tone-slate)',
+  INTEREST: 'var(--tone-orange)',
+  AIRDROP: 'var(--tone-yellow)',
+  BONUS_RECOLLECT: 'var(--tone-yellow)',
+  OTHERS: 'var(--tone-slate)',
 };
 
 const CATEGORIES = [
@@ -112,19 +112,19 @@ export function BitgetTransactionFilters({ filters, setFilters, availableCurrenc
   const { keys } = useApiKeysStore();
 
   const localizedCategories = useMemo(() => [
-    { value: 'All', label: t('transactions.filters.allCategories', 'All Categories'), tooltip: 'Show all categories.' },
-    { value: 'spot', label: t('transactions.categories.spot', 'Spot'), tooltip: 'Spot market trades and records.' },
-    { value: 'usdt-futures', label: t('transactions.categories.mix', 'USDT-Futures'), tooltip: 'USDT-margined perpetual and delivery contracts.' },
-    { value: 'coin-futures', label: t('transactions.categories.dmcbl', 'Coin-Futures'), tooltip: 'Coin-margined inverse contracts.' },
-    { value: 'usdc-futures', label: t('transactions.categories.umcbl', 'USDC-Futures'), tooltip: 'USDC-margined contracts.' },
-    { value: 'margin', label: t('transactions.categories.margin', 'Margin'), tooltip: 'Margin trading account.' },
-    { value: 'other', label: t('transactions.categories.others', 'Other'), tooltip: 'Other account activities.' }
+    { value: 'All', label: t('transactions.filters.allCategories', 'All Categories'), tooltip: t('transactions.filterTooltips.allCategories', 'Show all categories.') },
+    { value: 'spot', label: t('transactions.categories.spot', 'Spot'), tooltip: t('transactions.filterTooltips.spotBitget', 'Spot market trades and records.') },
+    { value: 'usdt-futures', label: t('transactions.categories.mix', 'USDT-Futures'), tooltip: t('transactions.filterTooltips.mix', 'USDT-margined perpetual and delivery contracts.') },
+    { value: 'coin-futures', label: t('transactions.categories.dmcbl', 'Coin-Futures'), tooltip: t('transactions.filterTooltips.dmcbl', 'Coin-margined inverse contracts.') },
+    { value: 'usdc-futures', label: t('transactions.categories.umcbl', 'USDC-Futures'), tooltip: t('transactions.filterTooltips.umcbl', 'USDC-margined contracts.') },
+    { value: 'margin', label: t('transactions.categories.margin', 'Margin'), tooltip: t('transactions.filterTooltips.marginBitget', 'Margin trading account.') },
+    { value: 'other', label: t('transactions.categories.others', 'Other'), tooltip: t('transactions.filterTooltips.otherBitget', 'Other account activities.') }
   ], [t]);
 
   const localizedTxTypes = useMemo(() => UNIVERSAL_TX_FILTER_OPTIONS.map(opt => ({
     value: opt.value,
     label: t(`transactions.types.${opt.value}`, opt.label),
-    tooltip: opt.description
+    tooltip: t(`transactions.typeDescriptions.${opt.value}`, opt.description)
   })), [t]);
   const bitgetKeys = keys.filter(k => k.exchange === 'bitget' && k.isActive);
 
@@ -133,7 +133,7 @@ export function BitgetTransactionFilters({ filters, setFilters, availableCurrenc
       search={{
         value: filters.search,
         onChange: (v) => setFilters(prev => ({ ...prev, search: v })),
-        placeholder: 'Search symbol (e.g. BTC, ETH)...'
+        placeholder: t('transactions.filters.searchPlaceholderSymbol', 'Search symbol (e.g. BTC, ETH)...')
       }}
       instrument={{
         value: filters.category,
@@ -144,8 +144,8 @@ export function BitgetTransactionFilters({ filters, setFilters, availableCurrenc
       type={{
         value: filters.type,
         onChange: (v) => setFilters(prev => ({ ...prev, type: v })),
-        options: BITGET_TX_TYPES,
-        labelAll: 'All Types',
+        options: localizedTxTypes,
+        labelAll: t('transactions.filters.allTypes', 'All Types'),
       }}
       side={{
         value: filters.currency,
@@ -157,7 +157,7 @@ export function BitgetTransactionFilters({ filters, setFilters, availableCurrenc
         value: filters.accountId,
         onChange: (v) => setFilters(prev => ({ ...prev, accountId: v })),
         options: bitgetKeys.map(k => ({ id: k.id, label: k.label || k.exchange, exchange: 'bitget', accountType: k.accountType })),
-        labelAll: 'All Bitget Accounts',
+        labelAll: t('transactions.filters.allBitgetAccounts', 'All Bitget Accounts'),
       }}
       period={{
         value: String(filters.timePeriod),

@@ -73,27 +73,27 @@ export function ClosedPositions() {
     setExportMenuOpen(false);
     
     const headers = [
-      'Symbol',
-      'Exchange',
-      'Connection Name',
-      'Side',
-      'Leverage',
-      'Size',
-      'Value (USD)',
-      'Entry Price',
-      'Exit Price',
-      'Realized PnL',
-      'Currency',
-      'Funding Fee',
-      'Trading Fee',
-      'Open Time',
-      'Closed Time'
+      t('positionsHistory.exportHeaders.symbol', 'Symbol'),
+      t('positionsHistory.exportHeaders.exchange', 'Exchange'),
+      t('positionsHistory.exportHeaders.connectionName', 'Connection Name'),
+      t('positionsHistory.exportHeaders.side', 'Side'),
+      t('positionsHistory.exportHeaders.leverage', 'Leverage'),
+      t('positionsHistory.exportHeaders.size', 'Size'),
+      t('positionsHistory.exportHeaders.valueUsd', 'Value (USD)'),
+      t('positionsHistory.exportHeaders.entryPrice', 'Entry Price'),
+      t('positionsHistory.exportHeaders.exitPrice', 'Exit Price'),
+      t('positionsHistory.exportHeaders.realizedPnl', 'Realized PnL'),
+      t('positionsHistory.exportHeaders.currency', 'Currency'),
+      t('positionsHistory.exportHeaders.fundingFee', 'Funding Fee'),
+      t('positionsHistory.exportHeaders.tradingFee', 'Trading Fee'),
+      t('positionsHistory.exportHeaders.openTime', 'Open Time'),
+      t('positionsHistory.exportHeaders.closedTime', 'Closed Time')
     ];
     
     const rows = filteredClosedPositions.map(pos => {
       const isLong = pos.side?.toLowerCase() === 'long' || pos.side?.toLowerCase() === 'buy';
       const isShort = pos.side?.toLowerCase() === 'short' || pos.side?.toLowerCase() === 'sell';
-      const sideLabel = isLong ? 'Long' : isShort ? 'Short' : pos.side || 'Net';
+      const sideLabel = isLong ? t('positions.long', 'Long') : isShort ? t('positions.short', 'Short') : pos.side || t('positions.net', 'Net');
       const leverage = (pos.raw?.leverage as string) || (pos.raw?.lever as string) || '1';
       
       const pnlCurrency = pos.ccy || pos.baseCoin || 'USDT';
@@ -358,9 +358,9 @@ export function ClosedPositions() {
                     <AppTooltip description={t('positions.tooltips.peakSizeValue', { currency: fiatCurrency })}>
                       <span className="text-[10px] text-fg-muted uppercase w-fit cursor-help border-b border-dashed border-fg-muted/50">{t('positions.positionSize', 'Pos Size')} / {t('positions.positionValue', 'Value')}</span>
                     </AppTooltip>
-                    <span className="font-mono text-fg text-sm">{displayQuantity} <span className="font-sans text-[10px] text-fg-muted">{displayUnit}</span></span>
+                    <span className="font-mono tabular-nums text-fg text-sm">{displayQuantity} <span className="font-sans text-[10px] text-fg-muted">{displayUnit}</span></span>
                     {displaySecondaryQuantity !== '--' && (
-                      <span className="text-xs text-fg-muted font-mono">≈ {displaySecondaryQuantity}</span>
+                      <span className="text-xs text-fg-muted font-mono tabular-nums">≈ {displaySecondaryQuantity}</span>
                     )}
                   </div>
 
@@ -369,8 +369,8 @@ export function ClosedPositions() {
                     <AppTooltip description={t('positions.tooltips.entryExitPrice')}>
                       <span className="text-[10px] text-fg-muted uppercase w-fit cursor-help border-b border-dashed border-fg-muted/50">{t('positions.entryPrice', 'Entry Price')} / {t('positionsHistory.closePrice', 'Exit Price')}</span>
                     </AppTooltip>
-                    <span className="font-mono text-fg text-sm truncate">{formatCurrency(pos.entryPrice, 'priceFiat', isFiatPair)}</span>
-                    <span className="font-mono text-fg text-xs truncate">{formatCurrency(pos.closePrice, 'priceFiat', isFiatPair)}</span>
+                    <span className="font-mono tabular-nums text-fg text-sm truncate">{formatCurrency(pos.entryPrice, 'priceFiat', isFiatPair)}</span>
+                    <span className="font-mono tabular-nums text-fg text-xs truncate">{formatCurrency(pos.closePrice, 'priceFiat', isFiatPair)}</span>
                   </div>
 
                   {/* Realized PnL (ROE) */}
@@ -408,13 +408,13 @@ export function ClosedPositions() {
                     >
                       <span className="text-[10px] text-fg-muted uppercase cursor-help border-b border-dashed border-fg-muted/50 w-max mb-1 focus:outline-none">{t('positions.realizedPnl', 'Realized PnL')} ({t('positions.roe', 'ROE')})</span>
                     </AppTooltip>
-                    <span className={`font-mono text-sm ${pnlClass}`}>
+                    <span className={`font-mono tabular-nums text-sm ${pnlClass}`}>
                       {pos.realizedPnl > 0 ? '+' : ''}{formatCcy(pos.realizedPnl)} <span className="font-sans text-[10px]">{pnlCurrency}</span>
                     </span>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className={`font-mono text-xs ${roiClass}`}>{roiStr}</span>
+                      <span className={`font-mono tabular-nums text-xs ${roiClass}`}>{roiStr}</span>
                       {inverseVals.isInverse && pos.realizedPnl !== undefined ? (
-                        <span className={`font-mono text-[10px] ${pnlClass} opacity-80`}>
+                        <span className={`font-mono tabular-nums text-[10px] ${pnlClass} opacity-80`}>
                           ≈ {inverseVals.realizedPnl > 0 ? '+' : ''}{formatCurrency(inverseVals.realizedPnl, 'usd', 2)}
                         </span>
                       ) : null}
@@ -426,10 +426,10 @@ export function ClosedPositions() {
                     <AppTooltip description={t('positions.tooltips.openTime')}>
                       <span className="text-[10px] text-fg-muted uppercase w-fit cursor-help border-b border-dashed border-fg-muted/50">{t('positionsHistory.openTime', 'Open Time')}</span>
                     </AppTooltip>
-                    <span className="font-mono text-fg text-sm">
+                    <span className="font-mono tabular-nums text-fg text-sm">
                       {formatDateTime(pos.createdTime).dateStr}
                     </span>
-                    <span className="font-mono text-fg-muted text-xs">
+                    <span className="font-mono tabular-nums text-fg-muted text-xs">
                       {formatDateTime(pos.createdTime).timeStr}
                     </span>
                   </div>
@@ -439,10 +439,10 @@ export function ClosedPositions() {
                     <AppTooltip description={t('positions.tooltips.closeTime')}>
                       <span className="text-[10px] text-fg-muted uppercase w-fit cursor-help border-b border-dashed border-fg-muted/50">{t('positionsHistory.closeTime', 'Closed Time')}</span>
                     </AppTooltip>
-                    <span className="font-mono text-fg text-sm">
+                    <span className="font-mono tabular-nums text-fg text-sm">
                       {formatDateTime(pos.closeUpdateTime).dateStr}
                     </span>
-                    <span className="font-mono text-fg-muted text-xs">
+                    <span className="font-mono tabular-nums text-fg-muted text-xs">
                       {formatDateTime(pos.closeUpdateTime).timeStr}
                     </span>
                   </div>

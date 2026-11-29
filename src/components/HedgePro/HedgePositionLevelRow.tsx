@@ -39,7 +39,7 @@ export function HedgePositionLevelRow({
 }: RowProps) {
   const { t } = useTranslation();
   const isLong = !level.isShort;
-  const sideLabel = level.isShort ? 'Short' : 'Long';
+  const sideLabel = level.isShort ? t('positions.short', 'Short') : t('positions.long', 'Long');
   const marginModeLabel = level.marginMode === 'isolated' ? t('hedgePro.positions.isolated') : t('hedgePro.positions.cross');
   const sideColor = isLong ? 'text-success' : 'text-danger';
   const isFiatPair = /USD|USDT|USDC|EUR|BRL/i.test(level.symbol);
@@ -116,7 +116,7 @@ export function HedgePositionLevelRow({
           </span>
         </div>
 
-        <div className="flex items-center gap-3 text-xs font-mono">
+        <div className="flex items-center gap-3 text-xs font-mono tabular-nums">
           <span className="text-fg-muted">
             {t('hedgePro.positions.entry')}{' '}
             <span className="text-fg font-medium">{formatCurrency(level.entryPrice, 'priceFiat', isFiatPair)}</span>
@@ -136,7 +136,7 @@ export function HedgePositionLevelRow({
 
       {/* Metrics Row / Card Form */}
       {variant === 'card' ? (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 border-t border-line text-xs font-mono">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 border-t border-line text-xs font-mono tabular-nums">
           <div className="flex flex-col">
             <AppTooltip description={t('hedgePro.positions.initialPositionValueTooltip')} side="top">
               <span className="text-[10px] text-fg-muted uppercase tracking-wider cursor-help border-b border-dashed border-fg-muted/50 w-fit">

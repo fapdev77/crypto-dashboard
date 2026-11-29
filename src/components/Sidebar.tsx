@@ -182,7 +182,7 @@ export function Sidebar({ activeTab, setActiveTab, isMobileMenuOpen, setIsMobile
               <div className="flex items-center gap-3">
                 <img src={logo1} alt="Logo" className="w-8 h-8 object-contain shrink-0" />
                 <span className="text-[15px] font-bold leading-tight">
-                  Portfolio Manager
+                  {t('nav.portfolioManager', 'Portfolio Manager')}
                   <span className="block text-[11px] text-fg-muted font-normal tracking-wide mt-0.5">{t('nav.cryptoMultiExchange', 'Crypto Multi-Exchange')}</span>
                 </span>
               </div>
@@ -196,7 +196,7 @@ export function Sidebar({ activeTab, setActiveTab, isMobileMenuOpen, setIsMobile
         <button
           onClick={() => setIsMobileMenuOpen?.(false)}
           className="lg:hidden p-2 text-fg-muted hover:text-fg rounded-lg hover:bg-line transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
-          aria-label="Close menu"
+          aria-label={t('nav.closeMenu', 'Close menu')}
         >
           <X className="w-5 h-5" />
         </button>
@@ -205,8 +205,8 @@ export function Sidebar({ activeTab, setActiveTab, isMobileMenuOpen, setIsMobile
         <button
           onClick={() => setIsCollapsed?.(!isCollapsed)}
           className="hidden lg:flex absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-6 bg-elevated border border-line rounded-full items-center justify-center text-fg-muted hover:text-fg hover:bg-line transition-colors z-50"
-          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={isCollapsed ? t('nav.expandSidebar', 'Expand sidebar') : t('nav.collapseSidebar', 'Collapse sidebar')}
+          title={isCollapsed ? t('nav.expandSidebar', 'Expand sidebar') : t('nav.collapseSidebar', 'Collapse sidebar')}
         >
           {isCollapsed ? <ChevronsRight className="w-4 h-4" /> : <ChevronsLeft className="w-4 h-4" />}
         </button>

@@ -38,7 +38,10 @@
     "copied": "¡Copiado!",
     "confirm": "Confirmar",
     "details": "Detalles",
-    "export": "Exportar",
+    "export": {
+      "reportSheet": "Reporte",
+      "generatedLabel": "Generado:"
+    },
     "allExchanges": "Todos los Exchanges",
     "retry": "Reintentar",
     "expandAll": "Expandir Todo",
@@ -91,7 +94,24 @@
       "tooltipManualDisabled": "La sincronización manual está desactivada durante el Modo Simulación.",
       "tooltipManualCooldown": "La sincronización manual está bloqueada temporalmente para proteger los límites de API. Espere {{seconds}}s.",
       "tooltipManualReady": "Forzar sincronización inmediata del historial de órdenes, posiciones y métricas de PnL.",
-      "simulationDesc": "La aplicación está operando en Modo Simulación con datos locales simulados. Las llamadas en tiempo real a las API están desactivadas."
+      "simulationDesc": "La aplicación está operando en Modo Simulación con datos locales simulados. Las llamadas en tiempo real a las API están desactivadas.",
+      "viewErrorDetailsAria": "Ver detalles del error de sincronización en los registros de conexión",
+      "rowStatus": "Estado",
+      "rowSignal": "Señal",
+      "restApi": "API REST",
+      "cache": "Caché",
+      "rowReason": "Motivo",
+      "rowAction": "Acción",
+      "clickToOpenLogs": "Haz clic para abrir los registros",
+      "intervalSettings": "Intervalo Configurado",
+      "intervalMinutes": "{{minutes}} min",
+      "lastCompleted": "Última Completada",
+      "nextScheduled": "Próxima Programada",
+      "syncStatusLabel": "Estado de Sincronización",
+      "globalCooldown": "Espera Global",
+      "sixtySeconds": "60 segundos",
+      "locked": "Bloqueado",
+      "ready": "Listo"
     },
     "historyLimit": {
       "title": "Límites de Historial de los Exchanges:",
@@ -224,7 +244,20 @@
     },
     "refreshExchangeRates": "Actualizar tasas de cambio",
     "hide": "Ocultar",
-    "show": "Mostrar"
+    "show": "Mostrar",
+    "timeAgo": {
+      "justNow": "ahora mismo",
+      "inSec": "en {{count}}s",
+      "secAgo": "hace {{count}}s",
+      "inMin": "en {{count}}min",
+      "minAgo": "hace {{count}}min",
+      "inHour": "en {{count}}h",
+      "hourAgo": "hace {{count}}h",
+      "inDay": "en {{count}}d",
+      "dayAgo": "hace {{count}}d"
+    },
+    "now": "Ahora",
+    "disabled": "Desactivado"
   },
   "nav": {
     "dashboard": "Panel Principal",
@@ -253,7 +286,12 @@
     "bybitTransactions": "Transacciones Bybit",
     "bitgetTransactions": "Transacciones Bitget",
     "okxTransactions": "Transacciones OKX",
-    "cryptoMultiExchange": "Cripto Multi-Exchange"
+    "cryptoMultiExchange": "Cripto Multi-Exchange",
+    "portfolioManager": "Gestor de Portafolio",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "expandSidebar": "Expandir barra lateral",
+    "collapseSidebar": "Contraer barra lateral"
   },
   "selector": {
     "title": "Idioma y Moneda",
@@ -586,7 +624,10 @@
       "rebuildingDb": "Reconstruyendo DB...",
       "prunedToast": "Se depuraron {{count}} registros más antiguos de {{days}} días",
       "verifying": "Comprobando...",
-      "verified": "Verificado"
+      "verified": "Verificado",
+      "dbBadgeTitle": "Base de Datos: {{name}} (Versión del Esquema {{version}})",
+      "quotaBadgeTitle": "Cuota de Almacenamiento del Navegador: {{usage}} MB de {{quota}} MB usados ({{pct}}%)",
+      "engineValue": "IndexedDB W3C"
     },
     "version": {
       "title": "Versión y Registro de Cambios",
@@ -648,7 +689,16 @@
       "symbolsSynced": "símbolos sincronizados",
       "syncStartToast": "Iniciando sincronización de tasas de funding...",
       "clearSyncToast": "Limpiando caché de funding e iniciando sincronización limpia...",
-      "imminentWarningToast": "🔔 ¡Liquidación de funding en menos de 1 minuto! La sincronización automática se activará a las {{time}}."
+      "imminentWarningToast": "🔔 ¡Liquidación de funding en menos de 1 minuto! La sincronización automática se activará a las {{time}}.",
+      "localLabel": "Local",
+      "exchangeTotalTimeTooltip": "Tiempo total empleado consultando datos de {{exchange}}.",
+      "exchangeSyncedTooltip": "Cantidad de símbolos sincronizados con éxito respecto al total desactualizado que requería actualización.",
+      "exchangeLatencyTooltip": "Latencia promedio (en milisegundos) por lote de solicitudes a la API.",
+      "avgLatency": "{{ms}}ms prom",
+      "syncHealthGood": "Tasa de sincronización saludable. La mayoría o todos los símbolos desactualizados se actualizaron con éxito.",
+      "syncHealthDegraded": "Tasa de sincronización degradada. Algunos símbolos fallaron o alcanzaron límites de velocidad.",
+      "syncHealthPoor": "Tasa de sincronización deficiente. Muchos símbolos fallaron, posiblemente por límites de API o errores.",
+      "legacyEntriesIndicator": "Mostrando {{count}}/3 exchanges (solo datos recientes de sincronización)"
     },
     "currencyCacheTooltip": "Define cuánto tiempo las tasas de cambio permanecen en caché en el navegador antes de volver a consultar api.frankfurter.dev (5 a 60 minutos)."
   },
@@ -838,7 +888,37 @@
       "viewInHedgePro": "Haz clic para ver en Hedge Pro",
       "leveragedLong": "Exposición long apalancada",
       "viewDetailsHedgePro": "Haz clic para ver los detalles en el Hedge Pro Dashboard"
-    }
+    },
+    "tickerPrefix": "Pos:",
+    "sideLong": "Long",
+    "sideShort": "Short",
+    "cmPerpetualInverse": "CM Perpetuo Inverso",
+    "perpetual": "Perpetuo",
+    "mmrTitle": "Ratio de Margen de Mantenimiento (MMR)",
+    "mmrTooltip": "El ratio de margen de mantenimiento (MMR) mide el riesgo de tus posiciones. Cuanto menor sea el MMR, mayor es el riesgo. Cuando alcanza o cae por debajo del 100%, tus posiciones se reducen o liquidan.",
+    "maintMarginTooltip": "La cantidad mínima de margen que debe mantenerse para conservar la posición abierta.",
+    "maintMarginMmr": "Margen Mant. / MMR",
+    "tpBadgeTitle": "Take Profit: {{price}} ({{mode}})",
+    "slBadgeTitle": "Stop Loss: {{price}} ({{mode}})",
+    "modeFull": "Total",
+    "modePartial": "Parcial",
+    "hedgeExposureLabel": "Cobertura / Exposición",
+    "hedgeNetTooltip": "Indica la protección de cobertura según el Patrimonio Neto (Saldo Neto [Billetera + PnL] - Posición = Saldo Neto Expuesto), considerando el PnL no realizado. Haz clic para ver detalles en Hedge Pro.",
+    "hedgeGrossTooltip": "Indica la protección de cobertura según los Activos Brutos Totales (Saldo de Billetera - Posición = Saldo Bruto Expuesto), sin considerar el PnL. Haz clic para ver detalles en Hedge Pro.",
+    "hedgeModeSwitchTitle": "Modo actual: {{current}}. Haz clic para cambiar a {{next}}.",
+    "hedgeProDetails": "Detalles Hedge Pro ({{mode}})",
+    "netBalanceEquity": "Saldo Neto (Patrimonio):",
+    "walletBalanceGross": "Saldo de Billetera (Bruto):",
+    "protectedLabel": "Protegido: {{pct}}%",
+    "exposedBaseLabel": "Expuesto (Base): {{pct}}%",
+    "leveragedLongLabel": "Apalancado (Long): +{{pct}}%",
+    "breakevenTooltip": "Al precio de equilibrio (breakeven), tu PnL total será cero si cierras la posición restante. Este precio incluye comisiones de trading y financiamiento y se actualiza cada segundo.",
+    "breakevenPrice": "Precio de equilibrio",
+    "placedMaxClose": "Colocado / Máx. cierre",
+    "trailingTpSlMmr": "Trailing TP/SL / MMR SL",
+    "balShort": "Saldo:",
+    "posShort": "Pos:",
+    "netShort": "Neto:"
   },
   "positionsHistory": {
     "title": "Posiciones Cerradas",
@@ -913,7 +993,24 @@
     "closePrice": "Precio de Cierre",
     "duration": "Duración",
     "closeTime": "Hora de Cierre",
-    "openTime": "Hora de Apertura"
+    "openTime": "Hora de Apertura",
+    "exportHeaders": {
+      "symbol": "Símbolo",
+      "exchange": "Exchange",
+      "connectionName": "Nombre de Conexión",
+      "side": "Lado",
+      "leverage": "Apalancamiento",
+      "size": "Tamaño",
+      "valueUsd": "Valor (USD)",
+      "entryPrice": "Precio de Entrada",
+      "exitPrice": "Precio de Salida",
+      "realizedPnl": "PnL Realizado",
+      "currency": "Moneda",
+      "fundingFee": "Comisión de Funding",
+      "tradingFee": "Comisión de Trading",
+      "openTime": "Hora de Apertura",
+      "closedTime": "Hora de Cierre"
+    }
   },
   "orders": {
     "openOrdersTitle": "Órdenes Abiertas",
@@ -1062,6 +1159,33 @@
       "filledPrice": "El precio al que se ejecutó la operación.",
       "fee": "Comisiones de negociación cobradas por esta operación.",
       "timeAndOrderId": "La marca temporal en que ocurrió esta transacción y el ID de la orden del exchange a la que pertenece."
+    },
+    "ofVolume": "del volumen",
+    "exportConfig": {
+      "title": "Informe de Historial de Operaciones",
+      "market": "Mercado",
+      "exchange": "Exchange",
+      "instrument": "Instrumento",
+      "orderType": "Tipo de Orden",
+      "direction": "Dirección",
+      "filledValue": "Valor Ejecutado",
+      "filledPrice": "Precio Ejecutado",
+      "filledQty": "Cant. Ejecutada",
+      "filledType": "Tipo de Ejecución",
+      "tradingFees": "Comisiones de Trading",
+      "transactionTime": "Fecha y Hora de Transacción",
+      "orderId": "ID de Orden",
+      "linearPerpetuals": "Perpetuos Lineales",
+      "inversePerpetuals": "Perpetuos Inversos",
+      "spot": "Spot",
+      "futures": "Futuros",
+      "option": "Opciones",
+      "buy": "Compra",
+      "sell": "Venta",
+      "openLong": "Abrir Long",
+      "closeLong": "Cerrar Long",
+      "openShort": "Abrir Short",
+      "closeShort": "Cerrar Short"
     }
   },
   "manual": {
@@ -1072,7 +1196,8 @@
     "printTooltip": "Imprimir Manual",
     "closeTooltip": "Cerrar Manual",
     "scrollToTop": "Volver al Inicio",
-    "searchingText": "Buscando \"{{query}}\". Desplácese para localizar las palabras coincidentes."
+    "searchingText": "Buscando \"{{query}}\". Desplácese para localizar las palabras coincidentes.",
+    "toggleSidebar": "Alternar Barra Lateral"
   },
   "hedgePro": {
     "dashboard": {
@@ -1247,7 +1372,8 @@
       "status": "Estado",
       "complete": "Completado",
       "inProgress": "En Progreso",
-      "rec": "reg"
+      "rec": "reg",
+      "feeRebates": "Reembolsos de comisiones"
     },
     "table": {
       "time": "Hora",
@@ -1265,7 +1391,23 @@
       "cashFlowAndChange": "Flujo y Variación",
       "cashFlowChangeTooltip": "Flujo de caja y variación neta (flujo + funding - comisión). Valores en {{currency}}.",
       "walletBalanceCol": "Saldo de Billetera",
-      "walletBalanceTooltip": "Saldo de la billetera tras esta transacción. Valor en {{currency}}."
+      "walletBalanceTooltip": "Saldo de la billetera tras esta transacción. Valor en {{currency}}.",
+      "currencySymbolPairTooltip": "Moneda ({{currency}}) y par de negociación",
+      "typeCategoryGenericTooltip": "Tipo de transacción y categoría de mercado",
+      "okxBillCategoryTooltip": "Tipo de factura y categoría de mercado",
+      "okxSideQtyTooltip": "Dirección de la operación y cantidad en cripto ({{unit}})",
+      "okxSideQtyTooltipTrade": "Dirección de la operación y cantidad en cripto ({{unit}}). Valor total estimado en USDT/USD",
+      "bitgetFilledPriceSizeTooltip": "Precio de ejecución y tamaño ({{unit}})",
+      "okxFilledPriceSizeTooltip": "Precio de ejecución y tamaño en cripto ({{unit}})",
+      "okxFilledPriceSizeTooltipTrade": "Precio de ejecución y tamaño en cripto ({{unit}}). Valor total estimado de la posición en USDT/USD",
+      "fundingFeeRateTooltip": "Liquidación de funding y comisión de trading. Valores en {{currency}}.",
+      "fundingFeeRateTooltipInverse": "Liquidación de funding y comisión de trading. Valores en {{currency}}. 1 {{currency}} ≈ {{usdPrice}}.",
+      "cashFlowChangeApproxTooltip": "Flujo de efectivo y Cambio neto. Valores en {{currency}}.",
+      "cashFlowChangeApproxTooltipInverse": "Flujo de efectivo y Cambio neto. Valores en {{currency}}. Aprox. USD: multiplicar por {{usdPrice}}.",
+      "walletBalanceSimpleTooltip": "Saldo de billetera después de esta transacción. Valor en {{currency}}.",
+      "walletBalanceSimpleTooltipInverse": "Saldo de billetera después de esta transacción. Valor en {{currency}}. Aprox. USD: multiplicar por {{usdPrice}}.",
+      "okxWalletBalanceTooltip": "Saldo de billetera después de este movimiento. Valor en {{currency}}.",
+      "okxWalletBalanceTooltipInverse": "Saldo de billetera después de este movimiento. Valor en {{currency}}. Aprox. USD: multiplicar por {{usdPrice}}."
     },
     "details": {
       "tradeId": "ID de Operación",
@@ -1292,7 +1434,26 @@
       "grandTotal": "Total General",
       "byExchange": "Desglose por Exchange",
       "txs": "transacciones",
-      "totalEq": "Total Equivalente"
+      "totalEq": "Total Equivalente",
+      "countByType": "Conteo por Tipo",
+      "totalAggregatedUsd": "Total (USD Agregado)",
+      "stablecoinsUsd": "Stablecoins (USDT, USDC, USD)",
+      "usdEquivalent": "Equivalente en USD",
+      "cryptoCurrencies": "Criptomonedas",
+      "feeCurrencyRate": "Moneda / Tarifa de Comisión",
+      "bonusExtra": "Bono / Extra",
+      "positionAction": "Acción de Posición",
+      "executionType": "Tipo de Ejecución",
+      "orderLinkRawId": "Order Link ID / ID Original",
+      "bitgetSubTypeTooltip": "Subtipo de transacción o categoría del grupo",
+      "numContractsSz": "Número de contratos (sz)",
+      "contractsCountValue": "{{count}} contratos",
+      "contractValueCtVal": "Valor del Contrato (ctVal)",
+      "totalCryptoAmount": "Cantidad Total en Cripto",
+      "totalTradeValueUsd": "Valor Total de la Operación (USD/USDT)",
+      "billRawId": "Bill ID / ID Original",
+      "realizedPnlExtra": "PnL Realizado / Extra",
+      "okxSubTypeTooltip": "Descripción del subtipo de movimiento"
     },
     "report": {
       "description": "Rendimiento operativo detallado por activo, calculando rendimientos absolutos, distribución de operaciones, impacto de funding y comisiones.",
@@ -1334,7 +1495,8 @@
       "dailyAvgRoi": "ROI Promedio Diario",
       "pctPerDay": "{{value}}%/día",
       "activeDays": "{{count}} días activos",
-      "tradesCount": "{{count}} operaciones"
+      "tradesCount": "{{count}} operaciones",
+      "stableBadge": "Estable"
     },
     "filters": {
       "searchPlaceholder": "Buscar símbolo...",
@@ -1342,7 +1504,10 @@
       "allTypes": "Todos los Tipos",
       "allCurrencies": "Todas las Monedas",
       "allAccounts": "Todas las Cuentas",
-      "allExchanges": "Todos los Exchanges"
+      "allExchanges": "Todos los Exchanges",
+      "searchPlaceholderSymbol": "Buscar símbolo (ej. BTC, ETH)...",
+      "allBitgetAccounts": "Todas las Cuentas Bitget",
+      "allOkxAccounts": "Todas las Cuentas OKX"
     },
     "types": {
       "ALL": "Todos los Tipos",
@@ -1433,6 +1598,144 @@
       "syncErrorToast": "Fallo en sincronización de transacciones: {{error}}",
       "clearSuccessToast": "Registros de transacciones borrados y resincronizados desde los exchanges",
       "clearErrorToast": "Fallo al limpiar caché de transacciones: {{error}}"
+    },
+    "badges": {
+      "ALL": "Todos",
+      "TRADE": "Operación",
+      "FUNDING_FEE": "Tasa Funding",
+      "TRANSFER_IN": "Entrada / Depósito",
+      "TRANSFER_OUT": "Salida / Retiro",
+      "LIQUIDATION": "Liquidación",
+      "INTEREST": "Intereses",
+      "REWARDS": "Bono / Premio",
+      "DELIVERY": "Entrega",
+      "OTHERS": "Otros"
+    },
+    "typeDescriptions": {
+      "ALL": "Mostrar todas las transacciones sin filtro por tipo",
+      "TRADE": "Operaciones Spot, Futuros y Margen, ejecuciones de compra/venta y liquidaciones de PnL",
+      "FUNDING_FEE": "Pagos y cobros periódicos de tasa de financiamiento",
+      "TRANSFER_IN": "Depósitos y transferencias entrantes desde otras cuentas o subcuentas",
+      "TRANSFER_OUT": "Retiros y transferencias salientes hacia otras cuentas o subcuentas",
+      "LIQUIDATION": "Liquidaciones forzadas y ejecuciones de autodesapalancamiento (ADL)",
+      "INTEREST": "Cargos por intereses de margen, préstamos, pagos y deducciones de financiamiento",
+      "REWARDS": "Fondos de prueba, bonos de trading, airdrops, cupones y reembolsos de comisiones",
+      "DELIVERY": "Entrega al vencimiento de futuros y liquidación de ejercicio de opciones",
+      "OTHERS": "Conversiones de moneda, deducciones automáticas, ajustes del sistema y varios"
+    },
+    "filterTooltips": {
+      "exchange": "Filtrar transacciones por exchange",
+      "account": "Filtrar transacciones por cuenta de clave API conectada",
+      "category": "Filtrar por mercado del contrato",
+      "type": "Filtrar por tipo universal de actividad",
+      "currency": "Filtrar por moneda/activo",
+      "allCategories": "Mostrar todas las categorías.",
+      "allCategoriesConsolidated": "Mostrar todas las categorías en todos los exchanges.",
+      "spotBitget": "Operaciones y registros del mercado Spot.",
+      "spotBybit": "Mercado al contado Spot.",
+      "spotOkx": "Operaciones y movimientos del mercado Spot.",
+      "spotConsolidated": "Operaciones al contado en mercado Spot.",
+      "linear": "Perpetuos USDT, Futuros USDT y contratos USDC, incluyendo perp y futuros USDC.",
+      "linearConsolidated": "Contratos perpetuos y futuros lineales en USDT / USDC.",
+      "inverse": "Contratos inversos perpetuos y futuros con margen en moneda.",
+      "option": "Contratos de opciones.",
+      "optionConsolidated": "Contratos de opciones de estilo europeo y americano.",
+      "marginBitget": "Cuenta de trading con margen.",
+      "marginOkx": "Actividades de trading con margen.",
+      "marginConsolidated": "Órdenes apalancadas con margen aislado y cruzado.",
+      "mix": "Contratos perpetuos y de entrega con margen en USDT.",
+      "umcbl": "Contratos con margen en USDC.",
+      "dmcbl": "Contratos inversos con margen en moneda.",
+      "swap": "Contratos de swap perpetuo.",
+      "futures": "Contratos futuros con vencimiento.",
+      "otherBitget": "Otras actividades de la cuenta.",
+      "otherOkx": "Otros movimientos de la cuenta."
+    },
+    "progress": {
+      "bitgetTooltip": "Progreso de la sincronización histórica de Bitget. Descarga progresivamente hasta 2 años de datos.",
+      "okxTooltip": "Progreso de la sincronización histórica de movimientos de OKX. Descarga progresivamente hasta 3 meses de archivo."
+    },
+    "exportHeaders": {
+      "time": "Fecha y Hora",
+      "currency": "Moneda",
+      "symbol": "Símbolo",
+      "category": "Categoría",
+      "type": "Tipo",
+      "side": "Lado",
+      "qty": "Cant.",
+      "size": "Tamaño",
+      "tradePrice": "Precio de Operación",
+      "funding": "Funding",
+      "fee": "Comisión",
+      "cashFlow": "Flujo de Efectivo",
+      "change": "Cambio",
+      "walletBalance": "Saldo de Billetera",
+      "tradeId": "ID de Operación",
+      "orderId": "ID de Orden",
+      "feeRate": "Tarifa de Comisión",
+      "bonusChange": "Cambio de Bono",
+      "amount": "Monto",
+      "balance": "Saldo",
+      "billId": "ID de Movimiento",
+      "exchange": "Exchange",
+      "asset": "Activo",
+      "activeDays": "Días Activos",
+      "initialBalance": "Saldo Inicial",
+      "totalInflow": "Entradas Totales",
+      "totalOutflow": "Salidas Totales",
+      "finalBalance": "Saldo Final",
+      "gainPct": "Ganancia (%)",
+      "absoluteGainAsset": "Ganancia Absoluta (Activo)",
+      "absoluteGainUsd": "Ganancia Absoluta (USD)",
+      "totalTrades": "Total de Operaciones",
+      "buysCount": "Cant. Compras",
+      "sellsCount": "Cant. Ventas",
+      "avgTradesPerDay": "Prom. Operaciones/Día",
+      "netTradingFlow": "Flujo Neto de Trading",
+      "totalFundingFee": "Comisión de Funding Total",
+      "tradingFeesPaid": "Comisiones de Trading Pagadas",
+      "dailyAvgRoiPct": "ROI Diario Promedio (%)"
+    },
+    "bitgetTypes": {
+      "ORDER_DEALT_IN": "Orden Ejecutada (Entrada)",
+      "ORDER_DEALT_OUT": "Orden Ejecutada (Salida)",
+      "OPEN_LONG": "Abrir Long",
+      "CLOSE_LONG": "Cerrar Long",
+      "OPEN_SHORT": "Abrir Short",
+      "CLOSE_SHORT": "Cerrar Short",
+      "CONTRACT_OPEN_LONG": "Futuros Abrir Long",
+      "CONTRACT_CLOSE_LONG": "Futuros Cerrar Long",
+      "CONTRACT_OPEN_SHORT": "Futuros Abrir Short",
+      "CONTRACT_CLOSE_SHORT": "Futuros Cerrar Short",
+      "FUTURES_OPEN_LONG": "Futuros Abrir Long",
+      "FUTURES_CLOSE_LONG": "Futuros Cerrar Long",
+      "FUTURES_OPEN_SHORT": "Futuros Abrir Short",
+      "FUTURES_CLOSE_SHORT": "Futuros Cerrar Short",
+      "CONTRACT_CLOSE_PNL_LONG": "PnL Realizado (Cierre Long)",
+      "CONTRACT_CLOSE_PNL_SHORT": "PnL Realizado (Cierre Short)",
+      "CLOSE_PNL": "PnL Realizado",
+      "REALIZED_PNL": "PnL Realizado",
+      "FUNDING_FEE": "Comisión de Funding",
+      "SETTLE_FEE": "Comisión de Liquidación",
+      "CONTRACT_MAIN_SETTLE_FEE": "Comisión de Liquidación de Contrato",
+      "SETTLE_FEE_USER_IN": "Ingreso por Liquidación",
+      "SETTLE_FEE_USER_OUT": "Pago por Liquidación",
+      "TRANSFER_IN": "Transferencia Entrante",
+      "TRANSFER_OUT": "Transferencia Saliente",
+      "TRANS_FROM_EXCHANGE": "Transferencia desde Spot",
+      "TRANS_TO_EXCHANGE": "Transferencia hacia Spot",
+      "LIQUIDATION": "Liquidación",
+      "ADL": "Desapalancamiento Automático (ADL)",
+      "BONUS": "Bono de Trading",
+      "BONUS_RECOLLECT": "Reclamo de Bono",
+      "TRIAL_FUND": "Fondo de Prueba",
+      "TRIAL_FUND_RECYCLE": "Recuperación de Fondo de Prueba",
+      "AIRDROP": "Airdrop",
+      "REBATE_REWARDS": "Reembolso de Comisión",
+      "DELIVERY": "Entrega de Futuros",
+      "DELIVERY_SETTLE": "Liquidación de Entrega",
+      "INTEREST": "Interés",
+      "MARGIN_INTEREST": "Interés de Margen"
     }
   },
   "analytics": {
@@ -2643,7 +2946,8 @@
       "vaultRequiredTitle": "Asistente PIKA IA Bloqueado",
       "vaultSetupReason": "El Asistente PIKA IA requiere una bóveda de seguridad activa antes de auditar métricas financieras o conexiones.",
       "vaultSimNote": "Puedes explorar datos simulados en el panel sin configurar claves, pero el análisis en vivo de PIKA requiere una bóveda activa.",
-      "zeroTrustProtection": "Protección Zero-Trust"
+      "zeroTrustProtection": "Protección Zero-Trust",
+      "assistantAriaLabel": "Asistente PIKA"
     },
     "markdown": {
       "tooltips": {
@@ -2752,7 +3056,10 @@
       "toolCallingTitle": "Soporte de Tool Calling (Function Calling)",
       "validationWarningDesc": "Este modelo puede estar obsoleto, aún no activado en el nivel de tu cuenta o inaccesible. Puedes guardarlo de todas formas, pero las solicitudes fallarán salvo que esté activado el respaldo automático.",
       "validationWarningTitle": "Advertencia de Accesibilidad / Validación del Modelo",
-      "zeroForUnlimited": "0 para ilimitado"
+      "zeroForUnlimited": "0 para ilimitado",
+      "namePlaceholder": "ej. Gemini 2.5 Flash",
+      "customGeminiPlaceholder": "ej. gemini-3.8-flash, gemini-flash-latest, gemini-3.1-pro-preview",
+      "modelIdPlaceholder": "ej. llama3.2:latest, anthropic/claude-3.5-sonnet, gpt-4o-mini"
     },
     "rawJson": {
       "tooltips": {
@@ -2867,6 +3174,15 @@
       "unknownModel": "Modelo Desconocido",
       "userPrompt": "Prompt del Usuario",
       "viewRawStoreData": "Ver datos brutos del store"
+    },
+    "pdfExport": {
+      "brandTitle": "PIKA PORTFOLIO INTELLIGENCE",
+      "brandSubtitle": "Auditoría Financiera Cuantitativa e Informe Ejecutivo",
+      "generated": "Generado: {{date}}",
+      "engine": "Motor: {{model}}",
+      "defaultTitle": "Análisis Ejecutivo y Diagnóstico de Auditoría",
+      "disclaimer": "CONFIDENCIAL Y PROPIETARIO — PIKA CAPITAL ADVISORY. SOLO PARA AUDITORÍA Y APOYO A DECISIONES. NO ES ASESORÍA DE INVERSIÓN.",
+      "pageOf": "Página {{page}} de {{total}}"
     }
   },
   "toasts": {

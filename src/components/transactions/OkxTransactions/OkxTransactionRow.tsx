@@ -9,7 +9,7 @@ import { useApiKeysStore } from '../../../store/apiKeysStore';
 import { usePrivacy } from '../../../context/PrivacyContext';
 import { ChevronDown, ChevronUp, Hash, FileText, Percent, Gift, Layers, DollarSign } from 'lucide-react';
 import { OKX_TX_TYPES, okxTypeColorMap } from './OkxTransactionFilters';
-import { formatDateTime } from '../../../utils/formatters';
+import { formatDateTime, formatValue } from '../../../utils/formatters';
 import { getUniversalBadge, getOkxUniversalType } from '../../../utils/transactionTypeMapper';
 import { useTranslation } from 'react-i18next';
 import { extractBaseCoin } from '../../../utils/unifiers';
@@ -45,6 +45,18 @@ export function OkxTransactionRow({ entry, isExpanded, onToggle }: Props) {
       : sideDirection === 'sell'
         ? 'text-danger'
         : 'text-fg-muted';
+
+  const getOkxSideLabel = () => {
+    const s = (entry.side || '').toLowerCase().trim();
+    if (!s || s === 'none') return '-';
+    if (s === 'buy') return t('orders.buy', 'Buy');
+    if (s === 'sell') return t('orders.sell', 'Sell');
+    if (s === 'open long' || s === 'open_long') return t('orders.openLong', 'Open Long');
+    if (s === 'close long' || s === 'close_long') return t('orders.closeLong', 'Close Long');
+    if (s === 'open short' || s === 'open_short') return t('orders.openShort', 'Open Short');
+    if (s === 'close short' || s === 'close_short') return t('orders.closeShort', 'Close Short');
+    return entry.side;
+  };
 
   const fundingNum = new Big(entry.funding || '0');
   const feeNum = new Big(entry.fee || '0');
@@ -173,18 +185,18 @@ export function OkxTransactionRow({ entry, isExpanded, onToggle }: Props) {
         <div className="flex flex-col gap-1 col-span-2 lg:col-span-1">
           <AppTooltip description={t('transactions.table.timeTooltip', 'Transaction timestamp (UTC)')}>
             <span className="text-[10px] text-fg-muted uppercase font-semibold tracking-wider border-b border-dashed border-fg-muted/30 w-max cursor-help">
-              Time
+              {t('transactions.table.time', 'Time')}
             </span>
           </AppTooltip>
           <span className="text-fg text-sm font-sans">{dateStr}</span>
-          <span className="text-[10px] text-fg-muted font-mono">{timeStr}</span>
+          <span className="text-[10px] text-fg-muted font-mono tabular-nums">{timeStr}</span>
         </div>
 
         {/* Col 2: Currency (ccy) + Contract (symbol) */}
         <div className="flex flex-col gap-1 lg:border-l border-line lg:pl-3 col-span-1">
-          <AppTooltip description={`Currency (${entry.currency || 'USDT'}) and trading pair`}>
+          <AppTooltip description={t('transactions.table.currencySymbolPairTooltip', { currency: entry.currency || 'USDT', defaultValue: `Currency (${entry.currency || 'USDT'}) and trading pair` })}>
             <span className="text-[10px] text-fg-muted uppercase font-semibold tracking-wider border-b border-dashed border-fg-muted/30 w-max cursor-help">
-              Currency & Symbol
+              {t('transactions.table.currencyAndSymbol', 'Currency & Symbol')}
             </span>
           </AppTooltip>
           <div className="flex items-center gap-2">
@@ -201,13 +213,13 @@ export function OkxTransactionRow({ entry, isExpanded, onToggle }: Props) {
 
         {/* Col 3: Type & Category */}
         <div className="flex flex-col gap-1 lg:border-l border-line lg:pl-3 col-span-1">
-          <AppTooltip description="Bill type and market category">
+          <AppTooltip description={t('transactions.table.okxBillCategoryTooltip', 'Bill type and market category')}>
             <span className="text-[10px] text-fg-muted uppercase font-semibold tracking-wider border-b border-dashed border-fg-muted/30 w-max cursor-help">
-              Type & Category
+              {t('transactions.table.typeAndCategory', 'Type & Category')}
             </span>
           </AppTooltip>
           <span className={`w-max px-2 py-0.5 text-[9px] rounded font-semibold border ${badge.textColor} ${badge.bgColor} ${badge.borderColor}`}>
-            {badge.label}
+            {t(`transactions.badges.${badge.universalType}`, badge.label)}
           </span>
           {entry.category && (
             <span className="text-[9px] text-fg/80 uppercase tracking-wider">{entry.category}</span>
@@ -216,82 +228,102 @@ export function OkxTransactionRow({ entry, isExpanded, onToggle }: Props) {
 
         {/* Col 4: Direction (side) + Quantity (qty) */}
         <div className="flex flex-col gap-1 lg:border-l border-line lg:pl-3 col-span-1">
-          <AppTooltip description={`Trade direction and quantity in crypto (${tradeDetails.baseCoin || baseCoin || entry.currency || 'coin'})${isTrade ? '. Estimated total trade value in USDT/USD' : ''}`}>
+          <AppTooltip description={
+            isTrade
+              ? t('transactions.table.okxSideQtyTooltipTrade', { unit: tradeDetails.baseCoin || baseCoin || entry.currency || 'coin', defaultValue: `Trade direction and quantity in crypto (${tradeDetails.baseCoin || baseCoin || entry.currency || 'coin'}). Estimated total trade value in USDT/USD` })
+              : t('transactions.table.okxSideQtyTooltip', { unit: tradeDetails.baseCoin || baseCoin || entry.currency || 'coin', defaultValue: `Trade direction and quantity in crypto (${tradeDetails.baseCoin || baseCoin || entry.currency || 'coin'})` })
+          }>
             <span className="text-[10px] text-fg-muted uppercase font-semibold tracking-wider border-b border-dashed border-fg-muted/30 w-max cursor-help">
-              Side & Qty
+              {t('transactions.table.sideAndQty', 'Side & Qty')}
             </span>
           </AppTooltip>
           <span className={`text-xs font-mono uppercase ${sideColor}`}>
-            {entry.side === 'None' || !entry.side ? '-' : entry.side}
+            {getOkxSideLabel()}
           </span>
-          <span className="text-[10px] font-mono text-fg/80">{fmtQty()}</span>
+          <span className="text-[10px] font-mono tabular-nums text-fg/80">{fmtQty()}</span>
           {fmtQtyUsdApprox() && (
-            <span className="text-[8px] font-mono text-fg/80">{fmtQtyUsdApprox()}</span>
+            <span className="text-[8px] font-mono tabular-nums text-fg/80">{fmtQtyUsdApprox()}</span>
           )}
         </div>
 
         {/* Col 5: Filled Price (tradePrice) + Position (size) */}
         <div className="flex flex-col gap-1 lg:border-l border-line lg:pl-3 col-span-1">
-          <AppTooltip description={`Trade execution price and crypto size (${tradeDetails.baseCoin || baseCoin || entry.currency || 'coin'})${isTrade ? '. Estimated total position value in USDT/USD' : ''}`}>
+          <AppTooltip description={
+            isTrade
+              ? t('transactions.table.okxFilledPriceSizeTooltipTrade', { unit: tradeDetails.baseCoin || baseCoin || entry.currency || 'coin', defaultValue: `Trade execution price and crypto size (${tradeDetails.baseCoin || baseCoin || entry.currency || 'coin'}). Estimated total position value in USDT/USD` })
+              : t('transactions.table.okxFilledPriceSizeTooltip', { unit: tradeDetails.baseCoin || baseCoin || entry.currency || 'coin', defaultValue: `Trade execution price and crypto size (${tradeDetails.baseCoin || baseCoin || entry.currency || 'coin'})` })
+          }>
             <span className="text-[10px] text-fg-muted uppercase font-semibold tracking-wider border-b border-dashed border-fg-muted/30 w-max cursor-help">
-              Filled Price & Size
+              {t('transactions.table.filledPriceAndSize', 'Filled Price & Size')}
             </span>
           </AppTooltip>
-          <span className="text-xs text-fg font-mono">{fmtPrice()}</span>
-          <span className="text-[10px] font-mono text-fg/80">{fmtSize()}</span>
+          <span className="text-xs text-fg font-mono tabular-nums">{fmtPrice()}</span>
+          <span className="text-[10px] font-mono tabular-nums text-fg/80">{fmtSize()}</span>
           {fmtSizeUsdApprox() && (
-            <span className="text-[8px] font-mono text-fg/80">{fmtSizeUsdApprox()}</span>
+            <span className="text-[8px] font-mono tabular-nums text-fg/80">{fmtSizeUsdApprox()}</span>
           )}
         </div>
 
         {/* Col 6: Funding + Fee */}
         <div className="flex flex-col gap-1 lg:border-l border-line lg:pl-3 col-span-1">
-          <AppTooltip description={`Funding settlement and trading fee. Values in ${isInverse ? entry.currency : 'USD'}${isInverse && usdPrice ? `. 1 ${entry.currency} ≈ ${formatCurrency(usdPrice, 'usd')}` : ''}.`}>
+          <AppTooltip description={
+            isInverse && usdPrice
+              ? t('transactions.table.fundingFeeRateTooltipInverse', { currency: entry.currency, usdPrice: formatCurrency(usdPrice, 'usd'), defaultValue: `Funding settlement and trading fee. Values in ${entry.currency}. 1 ${entry.currency} ≈ ${formatCurrency(usdPrice, 'usd')}.` })
+              : t('transactions.table.fundingFeeRateTooltip', { currency: isInverse ? entry.currency : 'USD', defaultValue: `Funding settlement and trading fee. Values in ${isInverse ? entry.currency : 'USD'}.` })
+          }>
             <span className="text-[10px] text-fg-muted uppercase font-semibold tracking-wider border-b border-dashed border-fg-muted/30 w-max cursor-help">
-              Funding & Trade Fee
+              {t('transactions.table.fundingAndTradeFee', 'Funding & Trade Fee')}
             </span>
           </AppTooltip>
-          <span className={`text-xs font-mono ${fundingNum.gte(0) ? 'text-success' : 'text-danger'}`}>
+          <span className={`text-xs font-mono tabular-nums ${fundingNum.gte(0) ? 'text-success' : 'text-danger'}`}>
             {fmtFinancial(fundingNum)}
           </span>
           {isInverse && fmtUsdApprox(fundingNum) && (
-            <span className="text-[8px] font-mono text-fg/80">{fmtUsdApprox(fundingNum)}</span>
+            <span className="text-[8px] font-mono tabular-nums text-fg/80">{fmtUsdApprox(fundingNum)}</span>
           )}
-          <span className={`text-[10px] font-mono ${feeNum.lt(0) ? 'text-danger' : feeNum.gt(0) ? 'text-success' : 'text-fg-muted'}`}>
+          <span className={`text-[10px] font-mono tabular-nums ${feeNum.lt(0) ? 'text-danger' : feeNum.gt(0) ? 'text-success' : 'text-fg-muted'}`}>
             {feeNum.gt(0) ? `+${fmtFinancial(feeNum)}` : fmtFinancial(feeNum)}
           </span>
           {isInverse && fmtUsdApprox(feeNum) && (
-            <span className="text-[8px] font-mono text-fg/80">{fmtUsdApprox(feeNum)}</span>
+            <span className="text-[8px] font-mono tabular-nums text-fg/80">{fmtUsdApprox(feeNum)}</span>
           )}
         </div>
 
         {/* Col 7: Cash Flow + Change */}
         <div className="flex flex-col gap-1 lg:border-l border-line lg:pl-3 col-span-1">
-          <AppTooltip description={`Cash flow and Net change. Values in ${isInverse ? entry.currency : 'USD'}${isInverse && usdPrice ? `. USD approx: multiply by ${formatCurrency(usdPrice, 'usd')}` : ''}.`}>
+          <AppTooltip description={
+            isInverse && usdPrice
+              ? t('transactions.table.cashFlowChangeApproxTooltipInverse', { currency: entry.currency, usdPrice: formatCurrency(usdPrice, 'usd'), defaultValue: `Cash flow and Net change. Values in ${entry.currency}. USD approx: multiply by ${formatCurrency(usdPrice, 'usd')}.` })
+              : t('transactions.table.cashFlowChangeApproxTooltip', { currency: isInverse ? entry.currency : 'USD', defaultValue: `Cash flow and Net change. Values in ${isInverse ? entry.currency : 'USD'}.` })
+          }>
             <span className="text-[10px] text-fg-muted uppercase font-semibold tracking-wider border-b border-dashed border-fg-muted/30 w-max cursor-help">
-              Cash Flow & Change
+              {t('transactions.table.cashFlowAndChange', 'Cash Flow & Change')}
             </span>
           </AppTooltip>
-          <span className={`text-xs font-mono ${cashFlowNum.gte(0) ? 'text-success' : 'text-danger'}`}>
+          <span className={`text-xs font-mono tabular-nums ${cashFlowNum.gte(0) ? 'text-success' : 'text-danger'}`}>
             {fmtFinancial(cashFlowNum)}
           </span>
           {isInverse && fmtUsdApprox(cashFlowNum) && (
-            <span className="text-[8px] font-mono text-fg/80">{fmtUsdApprox(cashFlowNum)}</span>
+            <span className="text-[8px] font-mono tabular-nums text-fg/80">{fmtUsdApprox(cashFlowNum)}</span>
           )}
-          <span className={`text-[10px] font-mono ${changeNum.gte(0) ? 'text-success' : 'text-danger'}`}>
+          <span className={`text-[10px] font-mono tabular-nums ${changeNum.gte(0) ? 'text-success' : 'text-danger'}`}>
             {fmtFinancial(changeNum)}
           </span>
           {isInverse && fmtUsdApprox(changeNum) && (
-            <span className="text-[8px] font-mono text-fg/80">{fmtUsdApprox(changeNum)}</span>
+            <span className="text-[8px] font-mono tabular-nums text-fg/80">{fmtUsdApprox(changeNum)}</span>
           )}
         </div>
 
         {/* Col 8: Wallet Balance + Expand */}
         <div className="flex flex-col gap-1 lg:border-l border-line lg:pl-3 col-span-1">
           <div className="flex items-center justify-between w-full">
-            <AppTooltip description={`Wallet balance after this bill. Value in ${isInverse ? entry.currency : 'USD'}${isInverse && usdPrice ? `. USD approx: multiply by ${formatCurrency(usdPrice, 'usd')}` : ''}.`}>
+            <AppTooltip description={
+              isInverse && usdPrice
+                ? t('transactions.table.okxWalletBalanceTooltipInverse', { currency: entry.currency, usdPrice: formatCurrency(usdPrice, 'usd'), defaultValue: `Wallet balance after this bill. Value in ${entry.currency}. USD approx: multiply by ${formatCurrency(usdPrice, 'usd')}.` })
+                : t('transactions.table.okxWalletBalanceTooltip', { currency: isInverse ? entry.currency : 'USD', defaultValue: `Wallet balance after this bill. Value in ${isInverse ? entry.currency : 'USD'}.` })
+            }>
               <span className="text-[10px] text-fg-muted uppercase font-semibold tracking-wider border-b border-dashed border-fg-muted/30 w-max cursor-help">
-                Wallet Balance
+                {t('transactions.table.walletBalanceCol', 'Wallet Balance')}
               </span>
             </AppTooltip>
             {isExpanded ? (
@@ -300,11 +332,11 @@ export function OkxTransactionRow({ entry, isExpanded, onToggle }: Props) {
               <ChevronDown className="w-4 h-4 text-fg-muted shrink-0" />
             )}
           </div>
-          <span className="text-sm font-mono text-fg font-semibold">
+          <span className="text-sm font-mono tabular-nums text-fg font-semibold">
             {fmtFinancial(balanceNum)}
           </span>
           {isInverse && fmtUsdApprox(balanceNum) && (
-            <span className="text-[9px] font-mono text-fg/80">{fmtUsdApprox(balanceNum)}</span>
+            <span className="text-[9px] font-mono tabular-nums text-fg/80">{fmtUsdApprox(balanceNum)}</span>
           )}
           <span className="text-[9px] text-fg-muted font-mono">{entry.currency || 'USDT'}</span>
         </div>
@@ -323,19 +355,19 @@ export function OkxTransactionRow({ entry, isExpanded, onToggle }: Props) {
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-1">
                     <Layers className="w-3 h-3 text-fg-muted" />
-                    <span className="text-fg-muted text-xs border-b border-dashed border-fg-muted/50 w-max">Number of contracts (sz)</span>
+                    <span className="text-fg-muted text-xs border-b border-dashed border-fg-muted/50 w-max">{t('transactions.details.numContractsSz', 'Number of contracts (sz)')}</span>
                   </div>
-                  <span className="text-fg font-mono text-xs">
-                    {isPrivateMode ? '****' : `${tradeDetails.contracts} contracts`}
+                  <span className="text-fg font-mono tabular-nums text-xs">
+                    {isPrivateMode ? '****' : t('transactions.details.contractsCountValue', { count: tradeDetails.contracts, defaultValue: `${formatValue(Number(tradeDetails.contracts), 0)} contracts` })}
                   </span>
                 </div>
 
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-1">
                     <Layers className="w-3 h-3 text-fg-muted" />
-                    <span className="text-fg-muted text-xs border-b border-dashed border-fg-muted/50 w-max">Contract Value (ctVal)</span>
+                    <span className="text-fg-muted text-xs border-b border-dashed border-fg-muted/50 w-max">{t('transactions.details.contractValueCtVal', 'Contract Value (ctVal)')}</span>
                   </div>
-                  <span className="text-fg font-mono text-xs">
+                  <span className="text-fg font-mono tabular-nums text-xs">
                     {isPrivateMode ? '****' : `${tradeDetails.ctVal} ${tradeDetails.ctType === 'inverse' ? 'USD' : (tradeDetails.baseCoin || 'BTC')}`}
                   </span>
                 </div>
@@ -343,9 +375,9 @@ export function OkxTransactionRow({ entry, isExpanded, onToggle }: Props) {
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-1">
                     <CoinIcon symbol={tradeDetails.baseCoin || 'BTC'} size={14} className="w-3.5 h-3.5 shrink-0" />
-                    <span className="text-fg-muted text-xs border-b border-dashed border-fg-muted/50 w-max">Total Crypto Amount</span>
+                    <span className="text-fg-muted text-xs border-b border-dashed border-fg-muted/50 w-max">{t('transactions.details.totalCryptoAmount', 'Total Crypto Amount')}</span>
                   </div>
-                  <span className="text-fg font-mono text-xs font-semibold text-success">
+                  <span className="text-fg font-mono tabular-nums text-xs font-semibold text-success">
                     {isPrivateMode ? '****' : `${formatCurrency(tradeDetails.cryptoQty, 'crypto', 8)} ${tradeDetails.baseCoin || 'BTC'}`}
                   </span>
                 </div>
@@ -353,9 +385,9 @@ export function OkxTransactionRow({ entry, isExpanded, onToggle }: Props) {
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-1">
                     <DollarSign className="w-3 h-3 text-fg-muted" />
-                    <span className="text-fg-muted text-xs border-b border-dashed border-fg-muted/50 w-max">Total Trade Value (USD/USDT)</span>
+                    <span className="text-fg-muted text-xs border-b border-dashed border-fg-muted/50 w-max">{t('transactions.details.totalTradeValueUsd', 'Total Trade Value (USD/USDT)')}</span>
                   </div>
-                  <span className="text-fg font-mono text-xs font-semibold text-accent">
+                  <span className="text-fg font-mono tabular-nums text-xs font-semibold text-accent">
                     {isPrivateMode ? '****' : `≈ ${formatCurrency(tradeDetails.totalValueUsd, 'usd')}`}
                   </span>
                 </div>
@@ -365,7 +397,7 @@ export function OkxTransactionRow({ entry, isExpanded, onToggle }: Props) {
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-1">
                 <Hash className="w-3 h-3 text-fg-muted" />
-                <span className="text-fg-muted text-xs border-b border-dashed border-fg-muted/50 w-max">Bill ID / Raw ID</span>
+                <span className="text-fg-muted text-xs border-b border-dashed border-fg-muted/50 w-max">{t('transactions.details.billRawId', 'Bill ID / Raw ID')}</span>
               </div>
               <span className="text-fg font-mono text-xs truncate max-w-[180px]" title={entry.billId || entry.rawId}>
                 {entry.billId || entry.rawId || '--'}
@@ -385,7 +417,7 @@ export function OkxTransactionRow({ entry, isExpanded, onToggle }: Props) {
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-1">
                 <Percent className="w-3 h-3 text-fg-muted" />
-                <span className="text-fg-muted text-xs border-b border-dashed border-fg-muted/50 w-max">Fee Currency / Rate</span>
+                <span className="text-fg-muted text-xs border-b border-dashed border-fg-muted/50 w-max">{t('transactions.details.feeCurrencyRate', 'Fee Currency / Rate')}</span>
               </div>
               <span className="text-fg font-mono text-xs">{entry.feeCurrency || entry.feeRate || '--'}</span>
             </div>
@@ -393,9 +425,9 @@ export function OkxTransactionRow({ entry, isExpanded, onToggle }: Props) {
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-1">
                 <Gift className="w-3 h-3 text-fg-muted" />
-                <span className="text-fg-muted text-xs border-b border-dashed border-fg-muted/50 w-max">Realized PnL / Extra</span>
+                <span className="text-fg-muted text-xs border-b border-dashed border-fg-muted/50 w-max">{t('transactions.details.realizedPnlExtra', 'Realized PnL / Extra')}</span>
               </div>
-              <span className="text-fg font-mono text-xs">{entry.pnl || entry.extra || '--'}</span>
+              <span className="text-fg font-mono tabular-nums text-xs">{entry.pnl || entry.extra || '--'}</span>
             </div>
 
             <div className="flex flex-col gap-1">
@@ -411,7 +443,7 @@ export function OkxTransactionRow({ entry, isExpanded, onToggle }: Props) {
             </div>
 
             <div className="flex flex-col gap-1">
-              <AppTooltip description="Bill sub-type description">
+              <AppTooltip description={t('transactions.details.okxSubTypeTooltip', 'Bill sub-type description')}>
                 <span className="text-fg-muted text-xs border-b border-dashed border-fg-muted/50 w-max cursor-help">{t('transactions.details.subType', 'Sub Type')}</span>
               </AppTooltip>
               <span className="text-fg font-mono text-xs">{entry.transSubType || entry.subType || '--'}</span>

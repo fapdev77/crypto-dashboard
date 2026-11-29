@@ -24,6 +24,7 @@ import {
 import { CurrencyService } from '../services/currency/CurrencyService';
 import { CurrencyApiDiagnostics } from './currency/CurrencyApiDiagnostics';
 import { ThemeSettingsCard } from './settings/ThemeSettingsCard';
+import { formatFullDateTime } from '../utils/formatters';
 
 export function Settings() {
   const { t } = useTranslation();
@@ -336,7 +337,7 @@ export function Settings() {
                     );
                   }}
                 />
-                <div className="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-success"></div>
+                <div className="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line-strong after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-success"></div>
               </label>
             </div>
 
@@ -366,7 +367,7 @@ export function Settings() {
                     );
                   }}
                 />
-                <div className="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-success"></div>
+                <div className="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line-strong after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-success"></div>
               </label>
             </div>
           </div>
@@ -460,7 +461,7 @@ export function Settings() {
                   <h4 className="text-fg font-medium text-sm w-fit cursor-help border-b border-dashed border-fg-muted/50">{t('settings.catalog.lastFetch', 'Last Fetch')}</h4>
                 </AppTooltip>
                 <span className="text-tone-cyan font-mono text-xs">
-                  {lastCatalogFetch ? new Date(lastCatalogFetch).toLocaleString() : t('common.never', 'Never')}
+                  {lastCatalogFetch ? formatFullDateTime(lastCatalogFetch) : t('common.never', 'Never')}
                 </span>
               </div>
               {staleExchanges.length > 0 && (

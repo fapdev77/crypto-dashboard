@@ -131,7 +131,7 @@ export function UserManualModal({ isOpen, onClose, initialLang }: UserManualModa
           <button
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
             className="p-2 text-fg-muted hover:text-fg hover:bg-line/50 rounded-lg transition-colors md:flex items-center justify-center"
-            title="Toggle Sidebar"
+            title={t('manual.toggleSidebar', 'Toggle Sidebar')}
           >
             <Menu className="w-5 h-5" />
           </button>

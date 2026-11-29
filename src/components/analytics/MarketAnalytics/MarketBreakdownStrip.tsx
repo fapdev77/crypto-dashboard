@@ -4,6 +4,7 @@ import { Layers, Activity } from 'lucide-react';
 import { useMarketAnalyticsStore } from '../../../store/marketAnalyticsStore';
 import { ExchangeIcon } from '../../ui/ExchangeIcon';
 import { SpecificMarketType, ExchangeId } from '../../../types/marketAnalytics';
+import { formatValue } from '../../../utils/formatters';
 
 export const MarketBreakdownStrip: React.FC = () => {
   const { t } = useTranslation();
@@ -28,9 +29,9 @@ export const MarketBreakdownStrip: React.FC = () => {
   };
 
   const formatPrice = (price: number): string => {
-    if (price < 0.01) return `$${price.toFixed(6)}`;
-    if (price < 1) return `$${price.toFixed(4)}`;
-    return `$${price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    if (price < 0.01) return `$${formatValue(price, 6)}`;
+    if (price < 1) return `$${formatValue(price, 4)}`;
+    return `$${formatValue(price, 2)}`;
   };
 
   const getMarketBadge = (market: SpecificMarketType) => {

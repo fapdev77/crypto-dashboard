@@ -2,6 +2,7 @@ import React from 'react';
 import { RefreshCw, Database } from 'lucide-react';
 import { AppTooltip } from '../../ui/Tooltip';
 import { useTranslation } from 'react-i18next';
+import { formatValue } from '../../../utils/formatters';
 
 interface OkxTransactionProgressProps {
   isSyncing: boolean;
@@ -17,10 +18,10 @@ export function OkxTransactionProgress({ isSyncing, progress }: OkxTransactionPr
 
   return (
     <AppTooltip
-      description="Progress of the OKX bills/transaction log backfill. Syncs up to 3 months of archive data progressively."
+      description={t('transactions.progress.okxTooltip', 'Progress of the OKX bills/transaction log backfill. Syncs up to 3 months of archive data progressively.')}
       rows={[
         { label: t('transactions.common.filtering', 'Progress'), value: `${pct}%` },
-        { label: t('transactions.common.recordsSaved', 'Records Saved'), value: records.toLocaleString() },
+        { label: t('transactions.common.recordsSaved', 'Records Saved'), value: formatValue(records, 0) },
         { label: t('transactions.common.status', 'Status'), value: pct >= 100 ? t('transactions.common.complete', 'Complete') : t('transactions.common.inProgress', 'In Progress') },
       ]}
     >
@@ -30,7 +31,7 @@ export function OkxTransactionProgress({ isSyncing, progress }: OkxTransactionPr
         <span className="font-mono">{pct}%</span>
         <span className="text-accent/70">·</span>
         <Database className="w-3 h-3 shrink-0" />
-        <span className="font-mono">{records.toLocaleString()} {t('transactions.common.rec', 'rec')}</span>
+        <span className="font-mono">{formatValue(records, 0)} {t('transactions.common.rec', 'rec')}</span>
       </div>
     </AppTooltip>
   );

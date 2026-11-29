@@ -284,7 +284,7 @@ export default function App() {
                       type="button"
                       onClick={() => setIsMobileMenuOpen(true)}
                       className="lg:hidden w-9 h-9 -ml-1.5 shrink-0 inline-flex items-center justify-center text-fg-muted hover:text-fg hover:bg-elevated-hover rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                      aria-label="Open menu"
+                      aria-label={t('nav.openMenu', 'Open menu')}
                     >
                       <Menu className="w-5 h-5" />
                     </button>

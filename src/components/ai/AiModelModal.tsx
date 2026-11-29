@@ -370,7 +370,7 @@ export const AiModelModal: React.FC<AiModelModalProps> = ({
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Gemini 2.5 Flash"
+                  placeholder={t('ai.modelModal.namePlaceholder', 'e.g. Gemini 2.5 Flash')}
                   className="w-full bg-surface border border-line rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-accent"
                   required
                 />
@@ -438,7 +438,7 @@ export const AiModelModal: React.FC<AiModelModalProps> = ({
                       type="text"
                       value={modelId}
                       onChange={(e) => setModelId(e.target.value)}
-                      placeholder="e.g. gemini-3.8-flash, gemini-flash-latest, gemini-3.1-pro-preview"
+                      placeholder={t('ai.modelModal.customGeminiPlaceholder', 'e.g. gemini-3.8-flash, gemini-flash-latest, gemini-3.1-pro-preview')}
                       className="w-full bg-surface border border-line rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-accent font-mono"
                       required
                     />
@@ -524,7 +524,7 @@ export const AiModelModal: React.FC<AiModelModalProps> = ({
                     type="text"
                     value={modelId}
                     onChange={(e) => setModelId(e.target.value)}
-                    placeholder="e.g. llama3.2:latest, anthropic/claude-3.5-sonnet, gpt-4o-mini"
+                    placeholder={t('ai.modelModal.modelIdPlaceholder', 'e.g. llama3.2:latest, anthropic/claude-3.5-sonnet, gpt-4o-mini')}
                     className="w-full bg-surface border border-line rounded-lg px-3 py-2 text-xs text-fg focus:outline-none focus:border-accent font-mono"
                     required
                   />

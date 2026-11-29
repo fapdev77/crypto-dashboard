@@ -330,8 +330,8 @@ export function OrderHistory() {
           <div className="bg-elevated rounded-lg p-4 border border-line flex items-center justify-between">
             <div className='flex flex-col'>
               <div className="flex items-center gap-2">
-                <span className="text-2xl text-fg-muted">{t('orders.stats.totalOrders', 'Total Orders')}: </span>
-                <span className="text-xl font-medium text-fg">{orders.length}</span>
+                <span className="text-[13px] text-fg-muted uppercase tracking-wider">{t('orders.stats.totalOrders', 'Total Orders')}: </span>
+                <span className="text-2xl font-medium text-fg font-mono tabular-nums">{orders.length}</span>
               </div>
               <div className="flex flex-col text-[13px] gap-0.5 font-mono mt-1">
                 <span className="text-success">{t('orders.statuses.filled', 'Filled')}: {stats.filledCount}</span>
@@ -357,7 +357,7 @@ export function OrderHistory() {
           {/* Buy vs Sell */}
           <div className="bg-elevated rounded-lg p-4 border border-line flex items-center justify-between">
             <div className='flex flex-col'>
-              <span className="text-2xl text-fg-muted">{t('orders.buy', 'Buy')} / {t('orders.sell', 'Sell')}</span>
+              <span className="text-[13px] text-fg-muted uppercase tracking-wider">{t('orders.buy', 'Buy')} / {t('orders.sell', 'Sell')}</span>
               <div className="flex text-[15px] gap-2 font-mono mt-2">
                 <span className="text-success">{stats.buyCount} {t('orders.buy', 'Buy')} ({((stats.buyCount / orders.length) * 100 || 0).toFixed(0)}%)</span>
                 <span className="text-fg-muted"> | </span>

@@ -39,31 +39,31 @@ export const typeColorMap: Record<string, string> = {
 };
 
 export const typeHexColorMap: Record<string, string> = {
-  TRADE: '#3B82F6',
-  SETTLEMENT: '#A855F7',
-  FUNDING_FEE: '#A855F7',
-  DELIVERY: '#06B6D4',
-  LIQUIDATION: '#F43F5E',
-  BONUS: '#EAB308',
-  REWARDS: '#EAB308',
-  TRANSFER: '#10B981',
-  TRANSFER_IN: '#10B981',
-  TRANSFER_OUT: '#F59E0B',
-  SPOT: '#3B82F6',
-  FEE_REFUND: '#EAB308',
-  AUTO_DEDUCTION: '#64748B',
-  INTEREST: '#F97316',
-  CURRENCY_BUY: '#3B82F6',
-  CURRENCY_SELL: '#3B82F6',
-  AIRDROP: '#EAB308',
-  TOKENS_SUBSCRIPTION: '#64748B',
-  TOKENS_REDEMPTION: '#64748B',
-  BONUS_RECOLLECT: '#EAB308',
-  BORROW: '#F97316',
-  REPAY: '#F97316',
-  ADL: '#F43F5E',
-  CONVERT: '#64748B',
-  OTHERS: '#64748B',
+  TRADE: 'var(--tone-blue)',
+  SETTLEMENT: 'var(--tone-purple)',
+  FUNDING_FEE: 'var(--tone-purple)',
+  DELIVERY: 'var(--tone-cyan)',
+  LIQUIDATION: 'var(--danger)',
+  BONUS: 'var(--tone-yellow)',
+  REWARDS: 'var(--tone-yellow)',
+  TRANSFER: 'var(--success)',
+  TRANSFER_IN: 'var(--success)',
+  TRANSFER_OUT: 'var(--tone-amber)',
+  SPOT: 'var(--tone-blue)',
+  FEE_REFUND: 'var(--tone-yellow)',
+  AUTO_DEDUCTION: 'var(--tone-slate)',
+  INTEREST: 'var(--tone-orange)',
+  CURRENCY_BUY: 'var(--tone-blue)',
+  CURRENCY_SELL: 'var(--tone-blue)',
+  AIRDROP: 'var(--tone-yellow)',
+  TOKENS_SUBSCRIPTION: 'var(--tone-slate)',
+  TOKENS_REDEMPTION: 'var(--tone-slate)',
+  BONUS_RECOLLECT: 'var(--tone-yellow)',
+  BORROW: 'var(--tone-orange)',
+  REPAY: 'var(--tone-orange)',
+  ADL: 'var(--danger)',
+  CONVERT: 'var(--tone-slate)',
+  OTHERS: 'var(--tone-slate)',
 };
 
 const CATEGORIES = [
@@ -86,17 +86,17 @@ export function BybitTransactionFilters({ filters, setFilters, availableCurrenci
   const { keys } = useApiKeysStore();
 
   const localizedCategories = useMemo(() => [
-    { value: 'All', label: t('transactions.filters.allCategories', 'All Categories'), tooltip: 'Show all categories.' },
-    { value: 'spot', label: t('transactions.categories.spot', 'Spot'), tooltip: 'Mercado a vista Spot.' },
-    { value: 'linear', label: t('transactions.categories.linear', 'Linear'), tooltip: 'USDT perpetual, USDT Futures and USDC contract, including USDC perp, USDC futures.' },
-    { value: 'inverse', label: t('transactions.categories.inverse', 'Inverse'), tooltip: 'Inverse contracts including Inverse perpetual and Inverse futures.' },
-    { value: 'option', label: t('transactions.categories.option', 'Options'), tooltip: 'Options contracts.' }
+    { value: 'All', label: t('transactions.filters.allCategories', 'All Categories'), tooltip: t('transactions.filterTooltips.allCategories', 'Show all categories.') },
+    { value: 'spot', label: t('transactions.categories.spot', 'Spot'), tooltip: t('transactions.filterTooltips.spotBybit', 'Spot cash market.') },
+    { value: 'linear', label: t('transactions.categories.linear', 'Linear'), tooltip: t('transactions.filterTooltips.linear', 'USDT perpetual, USDT Futures and USDC contracts, including USDC perp and futures.') },
+    { value: 'inverse', label: t('transactions.categories.inverse', 'Inverse'), tooltip: t('transactions.filterTooltips.inverse', 'Coin-margined inverse perpetual and futures contracts.') },
+    { value: 'option', label: t('transactions.categories.option', 'Options'), tooltip: t('transactions.filterTooltips.option', 'Options contracts.') }
   ], [t]);
 
   const localizedTxTypes = useMemo(() => UNIVERSAL_TX_FILTER_OPTIONS.map(opt => ({
     value: opt.value,
     label: t(`transactions.types.${opt.value}`, opt.label),
-    tooltip: opt.description
+    tooltip: t(`transactions.typeDescriptions.${opt.value}`, opt.description)
   })), [t]);
   const bybitKeys = keys.filter(k => k.exchange === 'bybit' && k.isActive);
 

@@ -7,6 +7,7 @@ import { getConsolidatedMetric, feeDisplaySign, ConsolidatedMetric } from '../..
 import { ExchangeIcon } from '../../ui/ExchangeIcon';
 import { useTranslation } from 'react-i18next';
 import { useFormatCurrency } from '../../../hooks/useFormatCurrency';
+import { formatValue } from '../../../utils/formatters';
 
 export type DetailsModalType = 'funding' | 'fees' | 'balance' | 'tx' | 'netchange' | null;
 
@@ -82,10 +83,10 @@ export function ConsolidatedTransactionDetailsModal({
                     return (
                       <div key={type} className="flex items-center justify-between bg-elevated p-3 rounded-lg border border-line/50">
                         <span className={`px-2 py-0.5 text-xs rounded font-semibold border ${badge.textColor} ${badge.bgColor} ${badge.borderColor}`}>
-                          {badge.label}
+                          {t(`transactions.badges.${type}`, badge.label)}
                         </span>
-                        <span className="font-mono font-medium text-fg text-sm">
-                          {count.toLocaleString()}
+                        <span className="font-mono tabular-nums font-medium text-fg text-sm">
+                          {formatValue(count, 0)}
                         </span>
                       </div>
                     );
@@ -122,8 +123,8 @@ export function ConsolidatedTransactionDetailsModal({
                       <div className="flex items-center gap-2.5">
                         <ExchangeIcon exchange={exchange} className="w-4 h-4" />
                         <span className="text-sm font-medium text-fg">{EXCHANGE_NAMES[exchange]}</span>
-                        <span className="text-[10px] text-fg-muted bg-line/50 px-1.5 py-0.5 rounded font-mono">
-                          {totalCount} {t('transactions.details.txs', 'txs')}
+                        <span className="text-[10px] text-fg-muted bg-line/50 px-1.5 py-0.5 rounded font-mono tabular-nums">
+                          {formatValue(totalCount, 0)} {t('transactions.details.txs', 'txs')}
                         </span>
                       </div>
 
