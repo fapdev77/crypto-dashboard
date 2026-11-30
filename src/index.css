@@ -57,7 +57,7 @@
   --accent: #2f6bff;
   --accent-hover: #1e56df;
   --success: #00c853;
-  --danger: #ff4444;
+  --danger: #f87171;
   --warning: #f59e0b;
 
   --tone-blue: #60a5fa;
@@ -121,7 +121,7 @@
   --accent: #2b7fff;
   --accent-hover: #1a6ae6;
   --success: #00c950;
-  --danger: #d53436;
+  --danger: #f87171;
   --warning: #f0b100;
 
   color-scheme: dark;
@@ -247,6 +247,16 @@
   color: #ffffff;
 }
 
+/* Nos temas escuros, eleva o peso padrão de textos em --danger (400 -> 500)
+   para melhorar a nitidez de traços finos em toda a aplicação sem sobrescrever
+   utilitários explícitos de peso (font-normal/font-semibold/font-bold). */
+@layer base {
+  :root:not([data-mode="light"]):not([data-theme-palette="wise-light"]):not([data-mode="wise-light"])
+    :is(.text-danger, .text-danger\/80, .text-danger\/90):not(:where(.font-semibold *, .font-bold *, .font-extrabold *)) {
+    font-weight: 500;
+  }
+}
+
 @keyframes refresh-pop {
   0% { transform: scale(0) rotate(-15deg); opacity: 0; }
   50% { transform: scale(1.35) rotate(3deg); }
@@ -265,7 +275,7 @@
 }
 
 @keyframes funding-flash-down {
-  0% { background-color: rgba(239, 68, 68, 0.35); box-shadow: 0 0 8px rgba(239, 68, 68, 0.2); }
+  0% { background-color: rgba(248, 113, 113, 0.35); box-shadow: 0 0 8px rgba(248, 113, 113, 0.2); }
   100% { background-color: transparent; box-shadow: none; }
 }
 

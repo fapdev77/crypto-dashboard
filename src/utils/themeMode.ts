@@ -42,7 +42,7 @@ export const DEFAULT_CUSTOM_TOKENS: CustomThemeTokens = {
   accent: '#2b7fff',
   accentHover: '#1a6ae6',
   success: '#00c950',
-  danger: '#d53436',
+  danger: '#f87171',
   warning: '#f0b100',
 };
 
@@ -75,7 +75,7 @@ export const THEME_PRESETS: ThemePreset[] = [
       accent: '#2b7fff',
       accentHover: '#1a6ae6',
       success: '#00c950',
-      danger: '#d53436',
+      danger: '#f87171',
       warning: '#f0b100',
     },
   },

@@ -571,7 +571,7 @@ export function TradeHistory() {
                             {mainFeeStr}
                           </span>
                           {subFeeStr && (
-                            <span className={`font-mono text-xs ${isFeeNegative ? 'text-danger/80' : 'text-success/80'} mt-0.5`}>
+                            <span className={`font-mono text-xs ${isFeeNegative ? 'text-danger/90' : 'text-success/80'} mt-0.5`}>
                               {subFeeStr}
                             </span>
                           )}

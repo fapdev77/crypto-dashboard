@@ -412,7 +412,7 @@ export function PositionCard({ pos, isExpanded, onToggle }: PositionCardProps) {
             {pos.realizedPnl > 0 ? '+' : ''}{formatCcy(pos.realizedPnl)} <span className="font-sans text-[10px]">{posCcy}</span>
           </span>
           {inverseVals.isInverse && pos.realizedPnl !== undefined ? (
-            <span className={`font-mono tabular-nums text-xs ${realizedPnlColor} opacity-80`}>
+            <span className={`font-mono tabular-nums text-xs ${realizedPnlColor}`}>
               ≈ {pos.realizedPnl > 0 ? '+' : ''}{formatCurrency(inverseVals.realizedPnl, 'usd', 2)}
             </span>
           ) : (

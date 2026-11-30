@@ -104,7 +104,7 @@ export const InverseExchangeCard: React.FC<InverseExchangeCardProps> = ({
             {metric.price24hPcnt >= 0 ? '+' : ''}{metric.price24hPcnt.toFixed(2)}%
           </div>
           {Math.abs(deviation) >= 0.01 && (
-            <span className={`text-[10px] font-mono ${isDeviationPositive ? 'text-success/80' : isDeviationNegative ? 'text-danger/80' : 'text-fg-muted'}`}>
+            <span className={`text-[10px] font-mono ${isDeviationPositive ? 'text-success/80' : isDeviationNegative ? 'text-danger/90' : 'text-fg-muted'}`}>
               {isDeviationPositive ? '+' : ''}{deviation.toFixed(2)}% {t('analytics.inverseMarket.card.vsIndex', 'vs index')}
             </span>
           )}
