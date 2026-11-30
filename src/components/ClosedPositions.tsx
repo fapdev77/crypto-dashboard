@@ -414,7 +414,7 @@ export function ClosedPositions() {
                     <div className="flex items-center gap-2 mt-0.5">
                       <span className={`font-mono tabular-nums text-xs ${roiClass}`}>{roiStr}</span>
                       {inverseVals.isInverse && pos.realizedPnl !== undefined ? (
-                        <span className={`font-mono tabular-nums text-[10px] ${pnlClass} opacity-80`}>
+                        <span className={`font-mono tabular-nums text-[10px] ${pnlClass}`}>
                           ≈ {inverseVals.realizedPnl > 0 ? '+' : ''}{formatCurrency(inverseVals.realizedPnl, 'usd', 2)}
                         </span>
                       ) : null}

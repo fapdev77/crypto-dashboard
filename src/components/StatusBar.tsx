@@ -178,7 +178,7 @@ export function StatusBar() {
                                 {statusLabel}
                               </span>
                             </div>
-                            {error && <span className="text-[10px] text-danger/80 leading-tight mt-0.5">{error}</span>}
+                            {error && <span className="text-[10px] text-danger/90 leading-tight mt-0.5">{error}</span>}
                           </div>
                         );
                       })}

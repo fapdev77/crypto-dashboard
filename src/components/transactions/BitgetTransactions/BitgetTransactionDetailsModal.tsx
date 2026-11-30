@@ -154,7 +154,7 @@ export function BitgetTransactionDetailsModal({
                               {isPrivateMode ? '****' : `${detailsModalType === 'fees' && coinBig.gt(0) ? '-' : detailsModalType === 'fees' && coinBig.lt(0) ? '+' : ''}${formatCrypto(coinBig.abs().toNumber(), 8)} ${ccy}`}
                             </span>
                             {rate > 0 && (
-                              <span className={`text-[10px] font-mono block ${valColor} opacity-80`}>
+                              <span className={`text-[10px] font-mono block ${valColor}`}>
                                 ≈ {maskVal(usdVal)}
                               </span>
                             )}
