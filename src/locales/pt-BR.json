@@ -726,6 +726,7 @@
     "exp": "Exp:",
     "macroCapitalDistribution": "Distribuição Macro de Capital",
     "crossExchangeAssetComposition": "Composição de Ativos por Corretora",
+    "crossExchangeAssets": "Ativos por Corretora",
     "composition": "Composição",
     "others": "Outros",
     "totalPositions": "Total de Posições",
