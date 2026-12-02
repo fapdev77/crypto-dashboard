@@ -278,6 +278,7 @@ export function PortfolioPerformance() {
       {/* 2. Balance Evolution (Curves) */}
       <BalanceEvolutionSection
         evolutionSeries={performanceData.evolutionSeries}
+        evolutionMeta={performanceData.evolutionMeta}
         denomination={filters.denomination}
         isPrivateMode={isPrivateMode}
       />
