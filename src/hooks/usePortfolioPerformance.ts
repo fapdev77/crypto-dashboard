@@ -24,6 +24,8 @@ import {
   type PortfolioPerformanceFilters,
   type PrimaryResultMetrics,
   type EvolutionPoint,
+  type EvolutionGranularity,
+  type EvolutionTimelineMeta,
   type OperationsResultMetrics,
   type OtherOperationalBreakdown,
   type AdvancedPerformanceMetrics,
@@ -39,6 +41,8 @@ export {
   type PortfolioPerformanceFilters,
   type PrimaryResultMetrics,
   type EvolutionPoint,
+  type EvolutionGranularity,
+  type EvolutionTimelineMeta,
   type OperationsResultMetrics,
   type OtherOperationalBreakdown,
   type AdvancedPerformanceMetrics,
@@ -211,14 +215,20 @@ export function usePortfolioPerformance(filters: PortfolioPerformanceFilters = d
   }, [unifiedEntries, filters.exchange, filters.accountId]);
 
   // Scope entries using standardized UTC date boundaries
-  const { scopedUpToEnd, periodEntries: filteredEntries } = useMemo(() => {
-    const utcRange = resolveUtcPeriodDateRange(
-      filters.timePeriod,
-      filters.customStartDate,
-      filters.customEndDate
-    );
-    return scopePerformanceEntries(unifiedEntries, filters, utcRange);
-  }, [unifiedEntries, filters]);
+  const utcRange = useMemo(
+    () =>
+      resolveUtcPeriodDateRange(
+        filters.timePeriod,
+        filters.customStartDate,
+        filters.customEndDate
+      ),
+    [filters.timePeriod, filters.customStartDate, filters.customEndDate]
+  );
+
+  const { scopedUpToEnd, periodEntries: filteredEntries } = useMemo(
+    () => scopePerformanceEntries(unifiedEntries, filters, utcRange),
+    [unifiedEntries, filters, utcRange]
+  );
 
   // Currencies without a local USD rate, grouped by the exchange they trade on
   const unpricedByExchange = useMemo(() => {
@@ -279,8 +289,9 @@ export function usePortfolioPerformance(filters: PortfolioPerformanceFilters = d
         tokenRates,
         fiatRates,
         locale: i18n.language,
+        dateRange: utcRange,
       }),
-    [scopedUpToEnd, filteredEntries, filters, tokenRates, fiatRates, i18n.language]
+    [scopedUpToEnd, filteredEntries, filters, tokenRates, fiatRates, i18n.language, utcRange]
   );
 
   // Currencies present in the active scope that still have no USD rate

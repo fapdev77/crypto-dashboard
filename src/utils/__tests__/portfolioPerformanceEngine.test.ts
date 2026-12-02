@@ -11,6 +11,8 @@ import {
   defaultPerformanceFilters,
   extractBaseAsset,
   getDenominationDecimals,
+  buildEvolutionTimelineConfig,
+  formatEvolutionXTick,
   type PortfolioPerformanceFilters,
 } from '../portfolioPerformanceEngine';
 
@@ -450,5 +452,101 @@ describe('portfolioPerformanceEngine', () => {
     const bucket00_04 = res.timeOfDay.list.find((t) => t.periodLabel === '00:00 - 03:59');
     expect(bucket20_24?.trades).toBe(1);
     expect(bucket00_04?.trades).toBe(1);
+  });
+
+  it('builds span-aware UTC evolution ticks for Today, 7D, 30D, 90D, and 1Y filters', () => {
+    // 1. Intraday (Today) -> 4h UTC ticks ending at 23:59
+    const dayStart = Date.UTC(2026, 11, 2, 0, 0, 0, 0);
+    const dayEnd = Date.UTC(2026, 11, 2, 23, 59, 59, 999);
+    const intradayMeta = buildEvolutionTimelineConfig(dayStart, dayEnd, true);
+    expect(intradayMeta.granularity).toBe('intraday');
+    expect(intradayMeta.ticks.map((ts) => formatEvolutionXTick(ts, intradayMeta, 'en-US'))).toEqual([
+      '00:00',
+      '04:00',
+      '08:00',
+      '12:00',
+      '16:00',
+      '20:00',
+      '23:59',
+    ]);
+
+    // 2. 7 Days -> 1 tick per UTC day
+    const sevenStart = Date.UTC(2026, 10, 26, 0, 0, 0, 0);
+    const sevenMeta = buildEvolutionTimelineConfig(sevenStart, dayEnd, false);
+    expect(sevenMeta.granularity).toBe('daily');
+    expect(sevenMeta.ticks).toHaveLength(7);
+    expect(sevenMeta.ticks.map((ts) => formatEvolutionXTick(ts, sevenMeta, 'en-US'))).toEqual([
+      'Nov 26',
+      'Nov 27',
+      'Nov 28',
+      'Nov 29',
+      'Nov 30',
+      'Dec 01',
+      'Dec 02',
+    ]);
+
+    // 3. 30 Days -> spaced multi-day UTC ticks
+    const thirtyStart = Date.UTC(2026, 10, 3, 0, 0, 0, 0);
+    const thirtyMeta = buildEvolutionTimelineConfig(thirtyStart, dayEnd, false);
+    expect(thirtyMeta.granularity).toBe('multiDay');
+    expect(thirtyMeta.ticks.length).toBeGreaterThanOrEqual(5);
+    expect(thirtyMeta.ticks.length).toBeLessThanOrEqual(8);
+
+    // 4. 90 Days -> 1st / 15th UTC month ticks
+    const ninetyStart = Date.UTC(2026, 8, 4, 0, 0, 0, 0);
+    const ninetyMeta = buildEvolutionTimelineConfig(ninetyStart, dayEnd, false);
+    expect(ninetyMeta.granularity).toBe('period');
+    expect(ninetyMeta.ticks.length).toBeGreaterThanOrEqual(5);
+
+    // 5. 1 Year -> monthly UTC ticks including year label
+    const yearStart = Date.UTC(2025, 11, 3, 0, 0, 0, 0);
+    const yearMeta = buildEvolutionTimelineConfig(yearStart, dayEnd, false);
+    expect(yearMeta.granularity).toBe('monthly');
+    expect(yearMeta.includesYearInTick).toBe(true);
+    expect(formatEvolutionXTick(yearMeta.ticks[0], yearMeta, 'en-US')).toMatch(/2026|2025/);
+  });
+
+  it('anchors Today evolutionSeries to 00:00 UTC baseline, stops curve at nowMs, and preserves extrema when > 80 pts', () => {
+    const dayStart = Date.UTC(2026, 11, 2, 0, 0, 0, 0);
+    const dayEnd = Date.UTC(2026, 11, 2, 23, 59, 59, 999);
+    const nowMs = Date.UTC(2026, 11, 2, 14, 0, 0, 0);
+
+    // Generate 100 intraday trades between 04:00Z and 12:00Z
+    const bybitEntries = Array.from({ length: 100 }, (_, i) => {
+      const ts = Date.UTC(2026, 11, 2, 4, 0, 0, 0) + i * 240_000;
+      const delta = i === 50 ? -50 : 2;
+      return makeBybit({
+        transactionTime: ts,
+        type: 'TRADE',
+        side: 'Buy',
+        cashFlow: String(delta),
+        fee: '0',
+        change: String(delta),
+        cashBalance: String(1000 + i),
+      });
+    });
+
+    const unified = normalizeAllPerformanceEntries({ bybitEntries, bitgetEntries: [], okxEntries: [] });
+    const filters = makeFilters({ denomination: 'USD', timePeriod: 24 * 60 * 60 * 1000 });
+    const scoped = scopePerformanceEntries(unified, filters, { startTime: dayStart, endTime: dayEnd });
+    const res = computePortfolioPerformance({
+      ...scoped,
+      filters,
+      tokenRates: {},
+      fiatRates: {},
+      locale: 'en-US',
+      dateRange: { startTime: dayStart, endTime: dayEnd },
+      nowMs,
+    });
+
+    expect(res.evolutionMeta?.granularity).toBe('intraday');
+    expect(res.evolutionMeta?.domainStart).toBe(dayStart);
+    expect(res.evolutionMeta?.domainEnd).toBe(dayEnd);
+
+    // First point anchored to 00:00Z with 0 gain; last point capped at nowMs (14:00Z), not 23:59Z
+    expect(res.evolutionSeries.length).toBeLessThanOrEqual(80);
+    expect(res.evolutionSeries[0].timestamp).toBe(dayStart);
+    expect(res.evolutionSeries[0].tradingGain).toBe(0);
+    expect(res.evolutionSeries[res.evolutionSeries.length - 1].timestamp).toBe(nowMs);
   });
 });

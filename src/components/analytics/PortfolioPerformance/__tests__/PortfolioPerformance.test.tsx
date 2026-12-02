@@ -3,12 +3,14 @@ import '@testing-library/jest-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, fireEvent } from '@testing-library/react';
 import { PrimaryResultSection } from '../PrimaryResultSection';
+import { BalanceEvolutionSection } from '../BalanceEvolutionSection';
 import { OperationsAndFeesSection } from '../OperationsAndFeesSection';
 import { AdvancedPerformanceSection } from '../AdvancedPerformanceSection';
 import { TemporalPerformanceSection } from '../TemporalPerformanceSection';
 import { PriceMilestoneSection } from '../PriceMilestoneSection';
 import { PortfolioPerformanceFilters } from '../PortfolioPerformanceFilters';
 import { PortfolioPerformance } from '../PortfolioPerformance';
+import { buildEvolutionTimelineConfig } from '../../../../utils/portfolioPerformanceEngine';
 import {
   PrimaryResultMetrics,
   OperationsResultMetrics,
@@ -340,6 +342,51 @@ describe('PortfolioPerformance Suite', () => {
 
     expect(screen.getByText('Portfolio Performance')).toBeInTheDocument();
     expect(screen.getByText('Export Report')).toBeInTheDocument();
+  });
+
+  it('renders BalanceEvolutionSection with adaptive granularity header and empty-state fallback', () => {
+    const dayStart = Date.UTC(2026, 11, 2, 0, 0, 0, 0);
+    const dayEnd = Date.UTC(2026, 11, 2, 23, 59, 59, 999);
+    const intradayMeta = buildEvolutionTimelineConfig(dayStart, dayEnd, true);
+
+    const { rerender } = renderTransactionUi(
+      <BalanceEvolutionSection
+        evolutionSeries={[
+          { timestamp: dayStart, dateStr: '00:00', tradingGain: 0, fundingGain: 0, totalGain: 0 },
+          { timestamp: dayStart + 3600_000 * 6, dateStr: '06:00', tradingGain: 0.00015, fundingGain: 0.00004, totalGain: 0.00019 },
+        ]}
+        evolutionMeta={intradayMeta}
+        denomination="BTC"
+        isPrivateMode={false}
+      />
+    );
+
+    expect(screen.getByText('Balance Evolution & Capital Trajectory')).toBeInTheDocument();
+    expect(screen.getByText('Intraday Progression · 4h Ticks (UTC)')).toBeInTheDocument();
+
+    const weekMeta = buildEvolutionTimelineConfig(Date.UTC(2026, 10, 26, 0, 0, 0), dayEnd, false);
+    rerender(
+      <BalanceEvolutionSection
+        evolutionSeries={[
+          { timestamp: Date.UTC(2026, 10, 26, 0, 0, 0), dateStr: 'Nov 26', tradingGain: 0, fundingGain: 0, totalGain: 0 },
+          { timestamp: dayEnd, dateStr: 'Dec 02', tradingGain: 120, fundingGain: 15, totalGain: 135 },
+        ]}
+        evolutionMeta={weekMeta}
+        denomination="USD"
+        isPrivateMode={false}
+      />
+    );
+    expect(screen.getByText('Daily Progression (UTC)')).toBeInTheDocument();
+
+    rerender(
+      <BalanceEvolutionSection
+        evolutionSeries={[]}
+        evolutionMeta={intradayMeta}
+        denomination="BTC"
+        isPrivateMode={false}
+      />
+    );
+    expect(screen.getAllByText('No operational activity recorded in this UTC timeframe.')).toHaveLength(2);
   });
 });
 

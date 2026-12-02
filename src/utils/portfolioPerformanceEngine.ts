@@ -13,6 +13,13 @@ import {
 import { toFeeCost } from './feeSign';
 import { isUsdPeggedStablecoin, resolveUsdRate, type FiatRatesLike } from './usdAggregation';
 import { classifyTradeSide } from './tradeSide';
+import {
+  ONE_DAY_MS,
+  formatDateOnly,
+  formatTimeUTC,
+  resolveUtcPeriodDateRange,
+  type ResolvedDateRange,
+} from './dateTimeHelper';
 
 export type ExchangeVenue = 'bybit' | 'bitget' | 'okx';
 export type OperationalBucket = 'trade' | 'funding' | 'other_op' | 'inflow' | 'outflow';
@@ -57,6 +64,16 @@ export interface EvolutionPoint {
   fundingGain: number;
   otherOpGain?: number;
   totalGain: number;
+}
+
+export type EvolutionGranularity = 'intraday' | 'daily' | 'multiDay' | 'period' | 'monthly';
+
+export interface EvolutionTimelineMeta {
+  domainStart: number;
+  domainEnd: number;
+  ticks: number[];
+  granularity: EvolutionGranularity;
+  includesYearInTick: boolean;
 }
 
 export interface OtherOperationalBreakdown {
@@ -137,6 +154,7 @@ export interface PortfolioPerformanceData {
   operations: OperationsResultMetrics;
   advancedMetrics: AdvancedPerformanceMetrics;
   evolutionSeries: EvolutionPoint[];
+  evolutionMeta?: EvolutionTimelineMeta;
   dayOfWeek: {
     list: DayOfWeekItem[];
     bestDay: { name: string; gain: number };
@@ -260,6 +278,178 @@ export const defaultEmptyPerformanceData: PortfolioPerformanceData = {
   resolvedMilestoneAsset: 'BTC',
   availableMilestoneAssets: [],
 };
+
+/**
+ * Generates adaptive UTC-0 axis domain bounds and internal tick timestamps
+ * calibrated to the active period span.
+ */
+export function buildEvolutionTimelineConfig(
+  domainStart: number,
+  domainEnd: number,
+  forceIntraday = false
+): EvolutionTimelineMeta {
+  const safeStart = Number.isFinite(domainStart) ? domainStart : Date.now();
+  const safeEnd = Number.isFinite(domainEnd) && domainEnd >= safeStart ? domainEnd : safeStart + ONE_DAY_MS - 1;
+  const spanMs = Math.max(1, safeEnd - safeStart);
+  const spanDays = spanMs / ONE_DAY_MS;
+
+  const startDate = new Date(safeStart);
+  const endDate = new Date(safeEnd);
+  const startYear = startDate.getUTCFullYear();
+  const endYear = endDate.getUTCFullYear();
+  const crossYear = startYear !== endYear;
+
+  if (forceIntraday || spanDays <= 1.05) {
+    const dayStart = Date.UTC(startYear, startDate.getUTCMonth(), startDate.getUTCDate(), 0, 0, 0, 0);
+    const dayEnd = dayStart + ONE_DAY_MS - 1;
+    const ticks = [0, 4, 8, 12, 16, 20].map((h) => dayStart + h * 3600 * 1000);
+    ticks.push(dayStart + 23 * 3600 * 1000 + 59 * 60 * 1000);
+    return {
+      domainStart: dayStart,
+      domainEnd: Math.max(dayEnd, safeEnd),
+      ticks,
+      granularity: 'intraday',
+      includesYearInTick: false,
+    };
+  }
+
+  const startDayUtc = Date.UTC(startYear, startDate.getUTCMonth(), startDate.getUTCDate(), 0, 0, 0, 0);
+  const endDayUtc = Date.UTC(endYear, endDate.getUTCMonth(), endDate.getUTCDate(), 0, 0, 0, 0);
+
+  if (spanDays <= 14.5) {
+    const stepDays = spanDays <= 8.5 ? 1 : 2;
+    const ticks: number[] = [];
+    for (let offset = 0; ; offset += stepDays) {
+      const tick = Date.UTC(startYear, startDate.getUTCMonth(), startDate.getUTCDate() + offset, 0, 0, 0, 0);
+      if (tick > safeEnd) break;
+      ticks.push(tick);
+    }
+    if (ticks.length > 0 && endDayUtc > ticks[ticks.length - 1] && endDayUtc - ticks[ticks.length - 1] >= ONE_DAY_MS) {
+      ticks.push(endDayUtc);
+    }
+    return {
+      domainStart: safeStart,
+      domainEnd: safeEnd,
+      ticks: ticks.length >= 2 ? ticks : [startDayUtc, endDayUtc],
+      granularity: 'daily',
+      includesYearInTick: crossYear,
+    };
+  }
+
+  if (spanDays <= 45.5) {
+    const stepDays = Math.max(3, Math.ceil(spanDays / 7));
+    const ticks: number[] = [];
+    for (let offset = 0; ; offset += stepDays) {
+      const tick = Date.UTC(startYear, startDate.getUTCMonth(), startDate.getUTCDate() + offset, 0, 0, 0, 0);
+      if (tick > safeEnd) break;
+      ticks.push(tick);
+    }
+    if (ticks.length > 0 && endDayUtc - ticks[ticks.length - 1] >= stepDays * 0.55 * ONE_DAY_MS) {
+      ticks.push(endDayUtc);
+    }
+    return {
+      domainStart: safeStart,
+      domainEnd: safeEnd,
+      ticks: ticks.length >= 2 ? ticks : [startDayUtc, endDayUtc],
+      granularity: 'multiDay',
+      includesYearInTick: crossYear,
+    };
+  }
+
+  if (spanDays <= 185) {
+    const ticks: number[] = [];
+    const useBiweekly = spanDays <= 105;
+    let y = startYear;
+    let m = startDate.getUTCMonth();
+    while (true) {
+      const firstOfMonth = Date.UTC(y, m, 1, 0, 0, 0, 0);
+      if (firstOfMonth > safeEnd) break;
+      if (firstOfMonth >= safeStart) ticks.push(firstOfMonth);
+      if (useBiweekly) {
+        const fifteenth = Date.UTC(y, m, 15, 0, 0, 0, 0);
+        if (fifteenth >= safeStart && fifteenth <= safeEnd) {
+          ticks.push(fifteenth);
+        }
+      }
+      m += 1;
+      if (m > 11) {
+        m = 0;
+        y += 1;
+      }
+    }
+    if (ticks.length < 2) {
+      return {
+        domainStart: safeStart,
+        domainEnd: safeEnd,
+        ticks: [startDayUtc, endDayUtc],
+        granularity: 'period',
+        includesYearInTick: crossYear,
+      };
+    }
+    return {
+      domainStart: safeStart,
+      domainEnd: safeEnd,
+      ticks,
+      granularity: 'period',
+      includesYearInTick: crossYear,
+    };
+  }
+
+  // Long range (> 185 days): monthly / multi-month UTC boundaries with year label
+  const totalMonths = (endYear - startYear) * 12 + (endDate.getUTCMonth() - startDate.getUTCMonth()) + 1;
+  const monthStep = Math.max(1, Math.ceil(totalMonths / 7));
+  const ticks: number[] = [];
+  let cursorMonthOffset = 0;
+  while (true) {
+    const tick = Date.UTC(startYear, startDate.getUTCMonth() + cursorMonthOffset, 1, 0, 0, 0, 0);
+    if (tick > safeEnd) break;
+    if (tick >= safeStart) ticks.push(tick);
+    cursorMonthOffset += monthStep;
+  }
+  if (ticks.length < 2) {
+    return {
+      domainStart: safeStart,
+      domainEnd: safeEnd,
+      ticks: startDayUtc < endDayUtc ? [startDayUtc, endDayUtc] : [startDayUtc],
+      granularity: 'monthly',
+      includesYearInTick: true,
+    };
+  }
+  return {
+    domainStart: safeStart,
+    domainEnd: safeEnd,
+    ticks,
+    granularity: 'monthly',
+    includesYearInTick: true,
+  };
+}
+
+/**
+ * Formats an axis tick timestamp in strict UTC-0 according to the active timeline granularity.
+ */
+export function formatEvolutionXTick(
+  timestamp: number,
+  meta: EvolutionTimelineMeta,
+  locale = 'en-US'
+): string {
+  if (!Number.isFinite(timestamp)) return '';
+  if (meta.granularity === 'intraday') {
+    return formatTimeUTC(timestamp, false);
+  }
+  if (meta.granularity === 'monthly') {
+    return new Date(timestamp).toLocaleDateString(locale, {
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+  }
+  return formatDateOnly(timestamp, {
+    locale,
+    monthFormat: 'short',
+    includeYear: meta.includesYearInTick,
+    timeZone: 'UTC',
+  });
+}
 
 const KNOWN_QUOTES = ['USDT', 'USDC', 'USD', 'BUSD', 'FDUSD', 'DAI', 'USDE', 'EUR', 'BRL', 'BTC', 'ETH'];
 
@@ -670,13 +860,38 @@ export function computePortfolioPerformance(params: {
   tokenRates: Record<string, number>;
   fiatRates: FiatRatesLike;
   locale?: string;
+  dateRange?: ResolvedDateRange;
+  nowMs?: number;
 }): PortfolioPerformanceData {
-  const { scopedUpToEnd, periodEntries, filters, tokenRates, fiatRates, locale } = params;
+  const { scopedUpToEnd, periodEntries, filters, tokenRates, fiatRates, locale, dateRange, nowMs } = params;
   const chartDateLocale = locale || 'en-US';
   const summaryDateLocale = locale || 'en-GB';
   const numLocale = locale || 'en-US';
+  const resolvedNowMs = nowMs ?? Date.now();
+  const effectiveRange =
+    dateRange ??
+    resolveUtcPeriodDateRange(
+      filters.timePeriod,
+      filters.customStartDate,
+      filters.customEndDate,
+      new Date(resolvedNowMs)
+    );
+  const isIntradayFilter =
+    Number(filters.timePeriod) === ONE_DAY_MS ||
+    String(filters.timePeriod).toLowerCase() === 'today' ||
+    (effectiveRange.startTime !== null &&
+      effectiveRange.endTime !== null &&
+      effectiveRange.endTime - effectiveRange.startTime <= ONE_DAY_MS);
 
   if (periodEntries.length === 0) {
+    if (effectiveRange.startTime !== null || effectiveRange.endTime !== null) {
+      const fallbackStart = effectiveRange.startTime ?? (effectiveRange.endTime! - ONE_DAY_MS + 1);
+      const fallbackEnd = effectiveRange.endTime ?? Math.max(fallbackStart + ONE_DAY_MS - 1, resolvedNowMs);
+      return {
+        ...defaultEmptyPerformanceData,
+        evolutionMeta: buildEvolutionTimelineConfig(fallbackStart, fallbackEnd, isIntradayFilter),
+      };
+    }
     return defaultEmptyPerformanceData;
   }
 
@@ -1027,13 +1242,51 @@ export function computePortfolioPerformance(params: {
 
     evolutionSeries.push({
       timestamp: e.transactionTime,
-      dateStr: d.toLocaleDateString(chartDateLocale, { month: 'short', day: 'numeric', timeZone: 'UTC' }),
+      dateStr: isIntradayFilter
+        ? formatTimeUTC(e.transactionTime, false)
+        : formatDateOnly(e.transactionTime, {
+            locale: chartDateLocale,
+            monthFormat: 'short',
+            includeYear: false,
+            timeZone: 'UTC',
+          }),
       tradingGain: Number(runningTrading.toFixed(decimals)),
       fundingGain: Number(runningFunding.toFixed(decimals)),
       otherOpGain: Number(runningOtherOp.toFixed(decimals)),
       totalGain: Number((runningTrading + runningFunding + runningOtherOp).toFixed(decimals)),
     });
   });
+
+  // Anchor curve to the start of the filtered UTC window (with 0 baseline) and extend to active horizon
+  const domainStart = effectiveRange.startTime ?? earliestTime;
+  const rawDomainEnd = effectiveRange.endTime ?? latestTime;
+  const domainEnd = Math.max(rawDomainEnd, latestTime);
+  const evolutionMeta = buildEvolutionTimelineConfig(domainStart, domainEnd, isIntradayFilter);
+
+  if (evolutionSeries.length > 0) {
+    if (effectiveRange.startTime !== null && evolutionSeries[0].timestamp > effectiveRange.startTime) {
+      evolutionSeries.unshift({
+        timestamp: effectiveRange.startTime,
+        dateStr: formatEvolutionXTick(effectiveRange.startTime, evolutionMeta, chartDateLocale),
+        tradingGain: 0,
+        fundingGain: 0,
+        otherOpGain: 0,
+        totalGain: 0,
+      });
+    }
+    if (effectiveRange.endTime !== null) {
+      const horizon = Math.min(effectiveRange.endTime, resolvedNowMs);
+      const targetCurveEnd = Math.max(latestTime, horizon);
+      const lastPoint = evolutionSeries[evolutionSeries.length - 1];
+      if (targetCurveEnd > lastPoint.timestamp) {
+        evolutionSeries.push({
+          ...lastPoint,
+          timestamp: targetCurveEnd,
+          dateStr: formatEvolutionXTick(targetCurveEnd, evolutionMeta, chartDateLocale),
+        });
+      }
+    }
+  }
 
   // ── 3. Primary Result Reconciliation ──
   const absoluteGainBig = netTradingPnl.plus(netFunding).plus(otherOpNet);
@@ -1068,8 +1321,8 @@ export function computePortfolioPerformance(params: {
     depositsInPeriod: depositsInPeriod.toFixed(decimals),
     withdrawalsInPeriod: withdrawalsInPeriod.toFixed(decimals),
     durationDays,
-    earliestDate: new Date(earliestTime).toLocaleDateString(summaryDateLocale, { timeZone: 'UTC' }),
-    latestDate: new Date(latestTime).toLocaleDateString(summaryDateLocale, { timeZone: 'UTC' }),
+    earliestDate: formatDateOnly(earliestTime, { locale: summaryDateLocale, timeZone: 'UTC' }),
+    latestDate: formatDateOnly(latestTime, { locale: summaryDateLocale, timeZone: 'UTC' }),
   };
 
   // ── 4. Operations & Fee Efficiency ──
@@ -1248,18 +1501,56 @@ export function computePortfolioPerformance(params: {
     })
     .sort((a, b) => a.milestonePrice - b.milestonePrice);
 
-  // Single-pass downsampling (max 80 points)
+  // Time-bucketed extrema-preserving downsampling (max 80 points)
   let optimizedEvolutionSeries = evolutionSeries;
   if (evolutionSeries.length > 80) {
-    const step = Math.ceil(evolutionSeries.length / 80);
-    const sampled: EvolutionPoint[] = [];
-    for (let i = 0; i < evolutionSeries.length; i += step) {
-      sampled.push(evolutionSeries[i]);
+    const firstIdx = 0;
+    const lastIdx = evolutionSeries.length - 1;
+    const minTs = evolutionSeries[firstIdx].timestamp;
+    const maxTs = evolutionSeries[lastIdx].timestamp;
+    const bucketCount = 38;
+    const selectedIndices = new Set<number>([firstIdx, lastIdx]);
+
+    if (maxTs > minTs) {
+      const bucketSpan = (maxTs - minTs) / bucketCount;
+      const buckets: Array<{ minIdx: number; maxIdx: number; minVal: number; maxVal: number } | null> = Array(bucketCount).fill(null);
+      for (let i = 1; i < lastIdx; i++) {
+        const pt = evolutionSeries[i];
+        const bIdx = Math.min(bucketCount - 1, Math.max(0, Math.floor((pt.timestamp - minTs) / bucketSpan)));
+        const bucket = buckets[bIdx];
+        if (!bucket) {
+          buckets[bIdx] = { minIdx: i, maxIdx: i, minVal: pt.totalGain, maxVal: pt.totalGain };
+        } else {
+          if (pt.totalGain < bucket.minVal) {
+            bucket.minVal = pt.totalGain;
+            bucket.minIdx = i;
+          }
+          if (pt.totalGain >= bucket.maxVal) {
+            bucket.maxVal = pt.totalGain;
+            bucket.maxIdx = i;
+          }
+        }
+      }
+      buckets.forEach((b) => {
+        if (b) {
+          selectedIndices.add(b.minIdx);
+          selectedIndices.add(b.maxIdx);
+        }
+      });
+    } else {
+      const step = Math.ceil(evolutionSeries.length / 80);
+      for (let i = 0; i < evolutionSeries.length; i += step) {
+        selectedIndices.add(i);
+      }
     }
-    if (sampled[sampled.length - 1] !== evolutionSeries[evolutionSeries.length - 1]) {
-      sampled.push(evolutionSeries[evolutionSeries.length - 1]);
+
+    optimizedEvolutionSeries = Array.from(selectedIndices)
+      .sort((a, b) => a - b)
+      .slice(0, 80)
+      .map((idx) => evolutionSeries[idx]);
+    if (optimizedEvolutionSeries[optimizedEvolutionSeries.length - 1] !== evolutionSeries[lastIdx]) {
+      optimizedEvolutionSeries[optimizedEvolutionSeries.length - 1] = evolutionSeries[lastIdx];
     }
-    optimizedEvolutionSeries = sampled;
   }
 
   return {
@@ -1267,6 +1558,7 @@ export function computePortfolioPerformance(params: {
     operations,
     advancedMetrics,
     evolutionSeries: optimizedEvolutionSeries,
+    evolutionMeta,
     dayOfWeek: {
       list: dayOfWeekList,
       bestDay,
