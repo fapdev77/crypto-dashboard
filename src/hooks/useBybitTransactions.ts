@@ -8,7 +8,7 @@ import { BybitTransactionService } from '../services/bybit/BybitTransactionServi
 import { getBybitTxLogCache } from '../services/historyCache';
 import { LogManager } from '../services/LogManager';
 import { getUsdPrices } from '../services/pricing/usdPrice';
-import { getStartOfTodayInMs, resolvePeriodDateRange } from '../utils/dateTimeHelper';
+import { resolvePeriodDateRange } from '../utils/dateTimeHelper';
 import { aggregateStatsToUsd, needsTokenRate } from '../utils/usdAggregation';
 
 export interface TxFilters {

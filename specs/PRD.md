@@ -1,9 +1,9 @@
 # Crypto Portfolio Manager — Product Requirements Document (PRD)
 
-> **Versão do Documento:** 2.57.0  
+> **Versão do Documento:** 2.58.0  
 > **Status:** Aprovado & Em Produção  
 > **Produto:** Crypto Portfolio Manager (CPM) — Multi-Exchange Terminal  
-> **Testes Automatizados:** 119 arquivos de teste, 1003 testes passando (Vitest 4.1)
+> **Testes Automatizados:** 119 arquivos de teste, 1008 testes passando (Vitest 4.1)
 
 ---
 
@@ -168,11 +168,11 @@ Extratos contínuos de Bybit, Bitget e OKX são normalizados em 10 tipos canôni
 ## 8. Requisitos Não-Funcionais
 
 - **Segurança:** Postura Zero-Trust; chaves nunca saem do navegador; Web Crypto nativo (PBKDF2 600.000 iterações + AES-GCM-256); proxy inerte com allowlist anti-SSRF.
-- **Confiabilidade:** Suíte abrangente de 119 arquivos de teste e 1003 testes unitários e de integração 100% verdes; tolerância a clock skew das exchanges.
+- **Confiabilidade:** Suíte abrangente de 119 arquivos de teste e 1008 testes unitários e de integração 100% verdes; tolerância a clock skew das exchanges.
 - **Performance:** Latência zero no carregamento inicial de telas analíticas via IndexedDB; período padrão inicial de 7 dias unificado entre transações, posições fechadas, ordens, trades, PnL por símbolo e relatórios, downsampling de séries e memoização rigorosa para prevenir renderizações desnecessárias.
 - **Precisão Matemática:** Uso universal de Big.js para aritmética de funding, hedge e saldos.
 - **Compatibilidade:** Suporte nativo a navegadores Desktop e Mobile (PWA); compatibilidade com ambientes serverless (Vercel) e instâncias Node.js (engines `>=24`).
 
 ---
 
-*Crypto Portfolio Manager — Product Requirements Document (PRD v2.57.0).*
+*Crypto Portfolio Manager — Product Requirements Document (PRD v2.58.0).*

@@ -37,7 +37,8 @@ export function TradeHistory() {
     status: 'CLOSED',
     timePeriod: DEFAULT_TIME_PERIOD_MS, // default 7 days
     accountId: 'All',
-    historyStatus: 'All'
+    historyStatus: 'All',
+    dateField: 'execution'
   });
 
   const { fetchOrders, orders, loading, isSyncing, error } = useOrderReports(filters);

@@ -1,3 +1,10 @@
+# [2.58.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.57.0...v2.58.0) (2026-12-02)
+
+
+### Features
+
+* **time:** standardize date/time filters and resolution to UTC-0 ([2a324fa](https://github.com/fapdev77/crypto-dashboard/commit/2a324fa1af9514de9bbcff4176bd007592817123))
+
 # [2.57.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.56.1...v2.57.0) (2026-11-29)
 
 

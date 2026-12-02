@@ -3,9 +3,10 @@ import { AppTooltip } from './Tooltip';
 import { Search, X, ChevronDown, Calendar, Users } from 'lucide-react';
 import { useApiKeysStore } from '../../store/apiKeysStore';
 import { ExchangeIcon } from './ExchangeIcon';
-import { getLocalizedTimePeriodOptions } from '../../utils/dateTimeHelper';
+import { formatDateOnly, getLocalizedTimePeriodOptions, parseDateStartOfDayUtc } from '../../utils/dateTimeHelper';
 import { CustomDateRangeModal } from './CustomDateRangeModal';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 
 export interface FilterBarProps {
   // Search Filter
@@ -100,22 +101,22 @@ function getStatusTooltip(status: string): string {
   return `Filter by status: ${status}`;
 }
 
-function getPeriodTooltip(label: string, value: string): string {
+function getPeriodTooltip(label: string, value: string, t: TFunction): string {
   const l = label.toLowerCase();
   const v = String(value).toLowerCase();
-  if (l === 'today' || v === 'today') return 'View records from the current calendar day (00:00:00 today)';
-  if (l.includes('7 day') || v === '7d') return 'View records from the last 7 calendar days';
-  if (l.includes('14 day') || v === '14d') return 'View records from the last 14 calendar days';
-  if (l.includes('30 day') || v === '30d') return 'View records from the last 30 calendar days';
-  if (l.includes('90 day') || v === '90d') return 'View records from the last 90 calendar days';
-  if (l.includes('120 day') || v === '120d') return 'View records from the last 120 calendar days';
-  if (l.includes('6 month') || v === '6m') return 'View records from the last 6 calendar months';
-  if (l.includes('1 year') || v === '1y') return 'View records from the last calendar year';
-  if (l === 'mtd' || v === 'mtd') return 'Month-to-Date: from the 1st of the current month to today';
-  if (l === 'ytd' || v === 'ytd') return 'Year-to-Date: from January 1st of the current year to today';
-  if (l.includes('custom') || v === 'custom') return 'Filter by custom calendar start and end date';
-  if (l === 'all' || v === 'all' || v === '0') return 'View all historical records';
-  return `Filter period: ${label}`;
+  if (l === 'today' || v === 'today') return t('common.timePeriod.today.tooltip', 'Current UTC calendar day (from 00:00:00 UTC)');
+  if (l.includes('7 day') || v === '7d') return t('common.timePeriod.7d.tooltip', 'Last 7 UTC calendar days');
+  if (l.includes('14 day') || v === '14d') return t('common.timePeriod.14d.tooltip', 'Last 14 UTC calendar days');
+  if (l.includes('30 day') || v === '30d') return t('common.timePeriod.30d.tooltip', 'Last 30 UTC calendar days');
+  if (l.includes('90 day') || v === '90d') return t('common.timePeriod.90d.tooltip', 'Last 90 UTC calendar days');
+  if (l.includes('120 day') || v === '120d') return t('common.timePeriod.120d.tooltip', 'Last 120 UTC calendar days');
+  if (l.includes('6 month') || v === '6m') return t('common.timePeriod.6m.tooltip', 'Last 6 UTC calendar months (~180 days)');
+  if (l.includes('1 year') || v === '1y') return t('common.timePeriod.1y.tooltip', 'Last 1 UTC calendar year (365 days)');
+  if (l === 'mtd' || v === 'mtd') return t('common.timePeriod.mtd.tooltip', 'Month-to-Date (UTC): from the 1st of the current UTC month to today');
+  if (l === 'ytd' || v === 'ytd') return t('common.timePeriod.ytd.tooltip', 'Year-to-Date (UTC): from January 1st of the current UTC year to today');
+  if (l.includes('custom') || v === 'custom') return t('common.timePeriod.custom.tooltip', 'Choose specific start and end calendar dates (UTC-0)');
+  if (l === 'all' || v === 'all' || v === '0') return t('common.timePeriod.all.tooltip', 'Entire transaction and performance history');
+  return label;
 }
 
 export function FilterBar({
@@ -129,7 +130,7 @@ export function FilterBar({
   type,
   statusSelect,
 }: FilterBarProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { keys } = useApiKeysStore();
   const [activeDropdown, setActiveDropdown] = useState<DropdownKey>(null);
   const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
@@ -744,7 +745,7 @@ export function FilterBar({
             ref={activeDropdown === 'period' ? activeDropdownRef : null}
             className={`relative w-full sm:w-auto ${activeDropdown === 'period' ? 'z-40' : 'z-20'}`}
           >
-            <AppTooltip description={period.tooltip || t('common.filters.periodTooltip', 'Filter by time period')} side="top">
+            <AppTooltip description={period.tooltip || t('common.filters.periodTooltip', 'Filter by UTC-0 time period')} side="top">
               <button
                 type="button"
                 onClick={() => toggleDropdown('period')}
@@ -752,14 +753,21 @@ export function FilterBar({
               >
                 <div className="flex items-center gap-2 truncate">
                   {(() => {
-                    const isCustom = String(period.value).toLowerCase() === 'custom';
+                    const periodStr = String(period.value).toLowerCase();
+                    const isCustom = periodStr === 'custom';
+                    const isAllTime = periodStr === '0' || periodStr === 'all';
+                    const formatRangeDate = (iso: string) => {
+                      const utcMs = parseDateStartOfDayUtc(iso);
+                      return utcMs !== null ? formatDateOnly(utcMs, { locale: i18n.language, timeZone: 'UTC' }) : iso;
+                    };
                     if (isCustom && period.customStartDate && period.customEndDate) {
                       return (
                         <>
                           <Calendar className="w-4 h-4 shrink-0 text-accent" />
-                          <span className="truncate text-xs text-accent font-mono">
-                            {period.customStartDate} ~ {period.customEndDate}
+                          <span className="truncate text-xs text-accent font-mono tabular-nums whitespace-nowrap">
+                            {formatRangeDate(period.customStartDate)} ~ {formatRangeDate(period.customEndDate)}
                           </span>
+                          <span className="text-[10px] text-fg-muted font-mono uppercase shrink-0">UTC</span>
                         </>
                       );
                     }
@@ -768,6 +776,9 @@ export function FilterBar({
                       <>
                         {selectedOpt?.icon || <Calendar className="w-4 h-4 shrink-0 text-fg-muted" />}
                         <span className="truncate">{selectedOpt?.label || (isCustom ? t('common.timePeriod.custom.label', 'Custom Range...') : period.value)}</span>
+                        {!isAllTime && (
+                          <span className="text-[10px] text-fg-muted font-mono uppercase shrink-0">UTC</span>
+                        )}
                       </>
                     );
                   })()}
@@ -783,7 +794,7 @@ export function FilterBar({
             {activeDropdown === 'period' && (
               <div className="absolute z-50 left-0 right-0 sm:right-auto sm:w-full min-w-full sm:min-w-[170px] mt-1 bg-elevated border border-line rounded-lg shadow-xl overflow-hidden max-h-[340px] overflow-y-auto custom-scrollbar">
                 {effectivePeriodOptions.map((opt, i) => {
-                  const tooltipDesc = opt.tooltip || getPeriodTooltip(opt.label, opt.value);
+                  const tooltipDesc = opt.tooltip || getPeriodTooltip(opt.label, opt.value, t);
                   const isSelected = String(period.value) === String(opt.value);
                   const isCustomOpt = opt.value === 'custom' || opt.isCustom;
 

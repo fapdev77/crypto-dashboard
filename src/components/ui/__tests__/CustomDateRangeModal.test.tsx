@@ -20,10 +20,11 @@ describe('CustomDateRangeModal Component', () => {
       />
     );
 
-    // Verify header and preview are rendered
+    // Verify header, locale-formatted preview dates, and UTC indicator are rendered
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText(/2026-03-01/)).toBeInTheDocument();
-    expect(screen.getByText(/2026-03-15/)).toBeInTheDocument();
+    expect(screen.getByText(/03\/01\/2026/)).toBeInTheDocument();
+    expect(screen.getByText(/03\/15\/2026/)).toBeInTheDocument();
+    expect(screen.getByText('UTC')).toBeInTheDocument();
   });
 
   it('preserves exact ISO YYYY-MM-DD date format when onApply is called', () => {

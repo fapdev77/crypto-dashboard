@@ -5,6 +5,7 @@ import { UnifiedBillRecord } from '../types';
 import { useSettingsStore } from '../store/settingsStore';
 import { BillsHistoryService } from '../services/bills/BillsHistoryService';
 import { LogManager } from '../services/LogManager';
+import { resolveUtcPeriodDateRange } from '../utils/dateTimeHelper';
 /**
  * Fetch deposit/withdrawal history (bills) for all active API keys.
  * Supports pre-defined periods (1w, 2w, 1m) or a custom date range.
@@ -24,23 +25,14 @@ export function useBillsHistory(period: '1w' | '2w' | '1m' | 'custom', customSta
   useEffect(() => {
     let isMounted = true;
     const fetchBills = async () => {
-      let start: number | undefined;
-      let end: number | undefined;
-      const now = Date.now();
-      
-      if (period === 'custom' && customStart && customEnd) {
-        start = new Date(customStart).setUTCHours(0, 0, 0, 0);
-        end = new Date(customEnd).setUTCHours(23, 59, 59, 999);
-      } else if (period === '1w') {
-        start = now - 7 * 24 * 60 * 60 * 1000;
-        end = now;
-      } else if (period === '2w') {
-        start = now - 14 * 24 * 60 * 60 * 1000;
-        end = now;
-      } else if (period === '1m') {
-        start = now - 30 * 24 * 60 * 60 * 1000;
-        end = now;
-      }
+      const periodAlias =
+        period === '1w' ? '7d' :
+        period === '2w' ? '14d' :
+        period === '1m' ? '30d' :
+        'custom';
+      const { startTime, endTime } = resolveUtcPeriodDateRange(periodAlias, customStart, customEnd);
+      const start = startTime ?? undefined;
+      const end = endTime ?? undefined;
 
       if (useMockData) {
         let sortedBills = [...mockBillsData].sort((a: any, b: any) => b.timestamp - a.timestamp) as UnifiedBillRecord[];

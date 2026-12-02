@@ -16,6 +16,8 @@ export interface FormatDateTimeOptions {
   includeYear?: boolean;
   /** Format pattern for month in locale formatting ('numeric', '2-digit', 'short', 'long'). Default: '2-digit'. */
   monthFormat?: 'numeric' | '2-digit' | 'short' | 'long';
+  /** Optional weekday format ('narrow', 'short', 'long'). */
+  weekday?: 'narrow' | 'short' | 'long';
   /** Timezone to use for formatting (e.g. 'UTC'). If omitted, uses local timezone. */
   timeZone?: string;
 }
@@ -71,6 +73,10 @@ export function formatDateTime(
     day: '2-digit',
     timeZone,
   };
+
+  if (options.weekday) {
+    dateOptions.weekday = options.weekday;
+  }
 
   if (includeYear) {
     dateOptions.year = 'numeric';
@@ -129,6 +135,23 @@ export function formatTimeOnly(
 }
 
 /**
+ * Convenience helper to format only the localized weekday label (e.g., narrow/short letter for trend strips).
+ */
+export function formatWeekday(
+  timeInput: number | string | Date | undefined | null,
+  weekday: 'narrow' | 'short' | 'long' = 'narrow',
+  timeZone?: string,
+  locale?: string
+): string {
+  if (timeInput === undefined || timeInput === null || timeInput === '') return '--';
+  const date = timeInput instanceof Date ? timeInput : new Date(typeof timeInput === 'number' ? timeInput : Number(timeInput) || timeInput);
+  if (isNaN(date.getTime())) return '--';
+  const storeLocale = useSettingsStore.getState?.()?.locale;
+  const targetLocale = locale || storeLocale || undefined;
+  return date.toLocaleDateString(targetLocale, { weekday, timeZone });
+}
+
+/**
  * Helper to format time in UTC timezone with 24-hour format.
  */
 export function formatTimeUTC(
@@ -148,7 +171,8 @@ export function formatTimeUTC(
 export function formatIsoDateTime(
   timeInput: number | string | Date | undefined | null,
   includeTime = true,
-  includeSeconds = true
+  includeSeconds = true,
+  timeZone: 'local' | 'UTC' = 'local'
 ): string {
   if (timeInput === undefined || timeInput === null || timeInput === '') {
     return '--';
@@ -170,20 +194,21 @@ export function formatIsoDateTime(
 
   if (isNaN(date.getTime())) return '--';
 
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
+  const isUtc = timeZone === 'UTC';
+  const year = isUtc ? date.getUTCFullYear() : date.getFullYear();
+  const month = String((isUtc ? date.getUTCMonth() : date.getMonth()) + 1).padStart(2, '0');
+  const day = String(isUtc ? date.getUTCDate() : date.getDate()).padStart(2, '0');
 
   if (!includeTime) {
     return `${year}-${month}-${day}`;
   }
 
-  const hours = String(date.getHours()).padStart(2, '0');
-  const minutes = String(date.getMinutes()).padStart(2, '0');
+  const hours = String(isUtc ? date.getUTCHours() : date.getHours()).padStart(2, '0');
+  const minutes = String(isUtc ? date.getUTCMinutes() : date.getMinutes()).padStart(2, '0');
   if (!includeSeconds) {
     return `${year}-${month}-${day} ${hours}:${minutes}`;
   }
-  const seconds = String(date.getSeconds()).padStart(2, '0');
+  const seconds = String(isUtc ? date.getUTCSeconds() : date.getSeconds()).padStart(2, '0');
   return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
 }
 
@@ -266,24 +291,24 @@ export function getTodayRange(): { startMs: number; endMs: number } {
 }
 
 /**
- * Calculates the start timestamp (in ms) for strict calendar periods.
+ * Calculates the start timestamp (in ms) for strict UTC-0 calendar periods (DST-immune).
  * - timePeriodMs <= 0 or undefined: returns undefined (All Time, no start boundary).
- * - 1 day (e.g., 24 * 60 * 60 * 1000 for "Today"): returns 00:00:00.000 of today.
- * - N days: returns 00:00:00.000 of (N - 1) days before today, covering exactly N calendar days ending today.
+ * - 1 day (e.g., 24 * 60 * 60 * 1000 for "Today"): returns 00:00:00.000 UTC of today.
+ * - N days: returns 00:00:00.000 UTC of (N - 1) calendar days before today, covering exactly N UTC days ending today.
  *
  * @param timePeriodMs - Duration in milliseconds (e.g., 24h, 7d, 30d) or 0 for All Time.
  * @param refDate - Optional reference date (defaults to current time).
- * @returns Start timestamp in milliseconds, or undefined if no time filter.
+ * @returns Start timestamp in milliseconds (UTC-0), or undefined if no time filter.
  */
 export function getStrictCalendarStartTime(timePeriodMs: number | undefined, refDate?: Date): number | undefined {
   if (!timePeriodMs || timePeriodMs <= 0) return undefined;
   const ONE_DAY_MS = 24 * 60 * 60 * 1000;
   const days = Math.round(timePeriodMs / ONE_DAY_MS);
-  const startToday = getStartOfTodayInMs(refDate);
+  const now = refDate || new Date();
   if (days <= 1) {
-    return startToday;
+    return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0, 0);
   }
-  return startToday - (days - 1) * ONE_DAY_MS;
+  return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - (days - 1), 0, 0, 0, 0);
 }
 
 export const ONE_DAY_MS = 24 * 60 * 60 * 1000;
@@ -315,17 +340,17 @@ export interface TimePeriodOption {
  * Today, 7D, 14D, 30D, 90D, 120D, 6M, 1Y, MTD, YTD, Custom Range, All Time.
  */
 export const TIME_PERIOD_OPTIONS: TimePeriodOption[] = [
-  { value: String(24 * 60 * 60 * 1000), label: 'Today', ms: 24 * 60 * 60 * 1000, tooltip: 'Current calendar day (from 00:00:00 today)', i18nKey: 'today' },
-  { value: String(7 * 24 * 60 * 60 * 1000), label: '7 Days', ms: 7 * 24 * 60 * 60 * 1000, tooltip: 'Last 7 calendar days', i18nKey: '7d' },
-  { value: String(14 * 24 * 60 * 60 * 1000), label: '14 Days', ms: 14 * 24 * 60 * 60 * 1000, tooltip: 'Last 14 calendar days', i18nKey: '14d' },
-  { value: String(30 * 24 * 60 * 60 * 1000), label: '30 Days', ms: 30 * 24 * 60 * 60 * 1000, tooltip: 'Last 30 calendar days', i18nKey: '30d' },
-  { value: String(90 * 24 * 60 * 60 * 1000), label: '90 Days', ms: 90 * 24 * 60 * 60 * 1000, tooltip: 'Last 90 calendar days', i18nKey: '90d' },
-  { value: String(120 * 24 * 60 * 60 * 1000), label: '120 Days', ms: 120 * 24 * 60 * 60 * 1000, tooltip: 'Last 120 calendar days', i18nKey: '120d' },
-  { value: String(180 * 24 * 60 * 60 * 1000), label: '6 Months', ms: 180 * 24 * 60 * 60 * 1000, tooltip: 'Last 6 calendar months (~180 days)', i18nKey: '6m' },
-  { value: String(365 * 24 * 60 * 60 * 1000), label: '1 Year', ms: 365 * 24 * 60 * 60 * 1000, tooltip: 'Last 1 calendar year (365 days)', i18nKey: '1y' },
-  { value: 'mtd', label: 'MTD', tooltip: 'Month-to-Date: from the 1st of the current month to today', i18nKey: 'mtd' },
-  { value: 'ytd', label: 'YTD', tooltip: 'Year-to-Date: from January 1st of the current year to today', i18nKey: 'ytd' },
-  { value: 'custom', label: 'Custom Range...', isCustom: true, tooltip: 'Choose specific start and end calendar dates', i18nKey: 'custom' },
+  { value: String(24 * 60 * 60 * 1000), label: 'Today', ms: 24 * 60 * 60 * 1000, tooltip: 'Current UTC calendar day (from 00:00:00 UTC)', i18nKey: 'today' },
+  { value: String(7 * 24 * 60 * 60 * 1000), label: '7 Days', ms: 7 * 24 * 60 * 60 * 1000, tooltip: 'Last 7 UTC calendar days', i18nKey: '7d' },
+  { value: String(14 * 24 * 60 * 60 * 1000), label: '14 Days', ms: 14 * 24 * 60 * 60 * 1000, tooltip: 'Last 14 UTC calendar days', i18nKey: '14d' },
+  { value: String(30 * 24 * 60 * 60 * 1000), label: '30 Days', ms: 30 * 24 * 60 * 60 * 1000, tooltip: 'Last 30 UTC calendar days', i18nKey: '30d' },
+  { value: String(90 * 24 * 60 * 60 * 1000), label: '90 Days', ms: 90 * 24 * 60 * 60 * 1000, tooltip: 'Last 90 UTC calendar days', i18nKey: '90d' },
+  { value: String(120 * 24 * 60 * 60 * 1000), label: '120 Days', ms: 120 * 24 * 60 * 60 * 1000, tooltip: 'Last 120 UTC calendar days', i18nKey: '120d' },
+  { value: String(180 * 24 * 60 * 60 * 1000), label: '6 Months', ms: 180 * 24 * 60 * 60 * 1000, tooltip: 'Last 6 UTC calendar months (~180 days)', i18nKey: '6m' },
+  { value: String(365 * 24 * 60 * 60 * 1000), label: '1 Year', ms: 365 * 24 * 60 * 60 * 1000, tooltip: 'Last 1 UTC calendar year (365 days)', i18nKey: '1y' },
+  { value: 'mtd', label: 'MTD', tooltip: 'Month-to-Date (UTC): from the 1st of the current UTC month to today', i18nKey: 'mtd' },
+  { value: 'ytd', label: 'YTD', tooltip: 'Year-to-Date (UTC): from January 1st of the current UTC year to today', i18nKey: 'ytd' },
+  { value: 'custom', label: 'Custom Range...', isCustom: true, tooltip: 'Choose specific start and end calendar dates (UTC-0)', i18nKey: 'custom' },
   { value: '0', label: 'All Time', ms: 0, tooltip: 'Entire transaction and performance history', i18nKey: 'all' },
 ];
 
@@ -396,11 +421,12 @@ export function parseDateEndOfDay(dateStr: string | undefined | null): number | 
 
 /**
  * Resolves any time period filter selection (ms number, 'mtd', 'ytd', 'custom', 'all')
- * into an absolute { startTime, endTime } timestamp boundaries object.
+ * into strict UTC-0 { startTime, endTime } timestamp boundaries (00:00:00.000Z to 23:59:59.999Z).
+ * Standardized across all app filters to align with crypto exchange daily UTC cutoffs.
  *
  * @param timePeriod - Duration in ms (as number or string), or preset key ('mtd', 'ytd', 'custom', '0', 'all')
- * @param customStartDate - Optional 'YYYY-MM-DD' start date for custom range
- * @param customEndDate - Optional 'YYYY-MM-DD' end date for custom range
+ * @param customStartDate - Optional 'YYYY-MM-DD' start date for custom range (UTC-0)
+ * @param customEndDate - Optional 'YYYY-MM-DD' end date for custom range (UTC-0)
  * @param refDate - Optional reference date for testing/simulations (defaults to now)
  */
 export function resolvePeriodDateRange(
@@ -409,65 +435,11 @@ export function resolvePeriodDateRange(
   customEndDate?: string,
   refDate?: Date
 ): ResolvedDateRange {
-  const periodStr = String(timePeriod ?? '0').toLowerCase().trim();
-
-  // 1. All Time
-  if (periodStr === '0' || periodStr === 'all' || periodStr === '') {
-    return { startTime: null, endTime: null };
-  }
-
-  // 2. Month-to-Date (MTD)
-  if (periodStr === 'mtd') {
-    return {
-      startTime: getStartOfMonthMs(refDate),
-      endTime: getEndOfTodayInMs(refDate),
-    };
-  }
-
-  // 3. Year-to-Date (YTD)
-  if (periodStr === 'ytd') {
-    return {
-      startTime: getStartOfYearMs(refDate),
-      endTime: getEndOfTodayInMs(refDate),
-    };
-  }
-
-  // 4. Custom Date Range (strictly when selected or when period is not specified)
-  if (periodStr === 'custom' || ((periodStr === '' || periodStr === 'undefined') && (customStartDate || customEndDate))) {
-    let startMs = parseDateStartOfDay(customStartDate);
-    let endMs = parseDateEndOfDay(customEndDate);
-
-    // If both dates are provided and start > end, swap or normalize
-    if (startMs !== null && endMs !== null && startMs > endMs) {
-      const temp = startMs;
-      startMs = parseDateStartOfDay(customEndDate);
-      endMs = parseDateEndOfDay(customStartDate);
-    }
-
-    return {
-      startTime: startMs,
-      endTime: endMs,
-    };
-  }
-
-  // 5. Numeric duration in milliseconds or shorthand alias (e.g., 24h, 7d, 'today', '30d'...)
-  const numericMs = Number(periodStr);
-  const resolvedDurationMs = (!isNaN(numericMs) && numericMs > 0)
-    ? numericMs
-    : parseDurationAliasMs(periodStr);
-  if (resolvedDurationMs !== null && resolvedDurationMs > 0) {
-    const startMs = getStrictCalendarStartTime(resolvedDurationMs, refDate) ?? null;
-    return {
-      startTime: startMs,
-      endTime: getEndOfTodayInMs(refDate),
-    };
-  }
-
-  return { startTime: null, endTime: null };
+  return resolveUtcPeriodDateRange(timePeriod, customStartDate, customEndDate, refDate);
 }
 
 /**
- * Estimates how many days back from `refDate` a time period selection reaches.
+ * Estimates how many UTC calendar days back from `refDate` a time period selection reaches.
  * Used to determine whether exchange API lookback restrictions (e.g. 90 days on OKX/Bitget)
  * apply to the active query. Returns `Infinity` for open-ended presets (`All Time`).
  */
@@ -487,22 +459,22 @@ export function estimateRequestedPeriodDays(
 
   if (periodStr === 'mtd') {
     const now = refDate || new Date();
-    return Math.max(1, now.getDate());
+    return Math.max(1, now.getUTCDate());
   }
 
   if (periodStr === 'ytd') {
-    const todayStart = getStartOfTodayInMs(refDate);
-    const yearStart = getStartOfYearMs(refDate);
+    const todayStart = getStartOfTodayUtcMs(refDate);
+    const yearStart = getStartOfYearUtcMs(refDate);
     return Math.max(1, Math.floor((todayStart - yearStart) / ONE_DAY_MS) + 1);
   }
 
   if (periodStr === 'custom') {
-    const startMs = parseDateStartOfDay(customStartDate);
-    const endMs = parseDateStartOfDay(customEndDate);
+    const startMs = parseDateStartOfDayUtc(customStartDate);
+    const endMs = parseDateStartOfDayUtc(customEndDate);
     if (startMs === null && endMs === null) return 0;
     if (startMs === null) return Infinity;
     const earliestMs = endMs !== null ? Math.min(startMs, endMs) : startMs;
-    const todayStart = getStartOfTodayInMs(refDate);
+    const todayStart = getStartOfTodayUtcMs(refDate);
     if (earliestMs > todayStart) return 1;
     return Math.max(1, Math.floor((todayStart - earliestMs) / ONE_DAY_MS) + 1);
   }
@@ -642,9 +614,7 @@ export function resolveUtcPeriodDateRange(
     ? numericMs
     : parseDurationAliasMs(periodStr);
   if (resolvedDurationMs !== null && resolvedDurationMs > 0) {
-    const days = Math.round(resolvedDurationMs / ONE_DAY_MS);
-    const startTodayUtc = getStartOfTodayUtcMs(refDate);
-    const startMs = days <= 1 ? startTodayUtc : startTodayUtc - (days - 1) * ONE_DAY_MS;
+    const startMs = getStrictCalendarStartTime(resolvedDurationMs, refDate) ?? null;
     return {
       startTime: startMs,
       endTime: getEndOfTodayUtcMs(refDate),

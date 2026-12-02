@@ -161,16 +161,16 @@ describe('FundingService', () => {
 
   describe('aggregateData (pure math)', () => {
     it('should correctly classify records into calendar-month buckets', () => {
-      const now = new Date();
+      const now = new Date(Date.UTC(2026, 9, 15, 12, 0, 0));
       const dayMs = 86_400_000;
 
-      // Build deterministic boundaries
-      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-      const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1).getTime();
-      const last3MStart = new Date(now.getFullYear(), now.getMonth() - 3, 1).getTime();
-      const last6MStart = new Date(now.getFullYear(), now.getMonth() - 6, 1).getTime();
-      const last12MStart = new Date(now.getFullYear(), now.getMonth() - 12, 1).getTime();
+      // Build deterministic UTC-0 boundaries
+      const todayStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+      const currentMonthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
+      const lastMonthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1);
+      const last3MStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1);
+      const last6MStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 6, 1);
+      const last12MStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 12, 1);
 
       const boundaries = { todayStart, currentMonthStart, lastMonthStart, last3MStart, last6MStart, last12MStart };
 
@@ -418,14 +418,18 @@ describe('FundingService', () => {
         expect(boundaries.last6MStart).toBeGreaterThan(boundaries.last12MStart);
       });
 
-      it('should use calendar-month boundaries (1st of the month)', () => {
+      it('should use UTC-0 calendar-month and day boundaries (1st of the UTC month)', () => {
         const boundaries = (FundingService as any).buildAggregationBoundaries();
         const currentMonth = new Date(boundaries.currentMonthStart);
+        const todayStart = new Date(boundaries.todayStart);
 
-        expect(currentMonth.getDate()).toBe(1);
-        expect(currentMonth.getHours()).toBe(0);
-        expect(currentMonth.getMinutes()).toBe(0);
-        expect(currentMonth.getSeconds()).toBe(0);
+        expect(currentMonth.getUTCDate()).toBe(1);
+        expect(currentMonth.getUTCHours()).toBe(0);
+        expect(currentMonth.getUTCMinutes()).toBe(0);
+        expect(currentMonth.getUTCSeconds()).toBe(0);
+        expect(todayStart.getUTCHours()).toBe(0);
+        expect(todayStart.getUTCMinutes()).toBe(0);
+        expect(todayStart.getUTCSeconds()).toBe(0);
       });
     });
   });

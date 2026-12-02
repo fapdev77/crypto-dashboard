@@ -8,7 +8,7 @@ import { useSettingsStore } from '../store/settingsStore';
 import { useSyncCoordinatorStore } from '../store/syncCoordinatorStore';
 import { OrderHistoryService } from '../services/orders/OrderHistoryService';
 import { LogManager } from '../services/LogManager';
-import { getStartOfTodayInMs, resolvePeriodDateRange } from '../utils/dateTimeHelper';
+import { resolvePeriodDateRange } from '../utils/dateTimeHelper';
 import mockOrdersData from '../mock/orders.json';
 
 /** Filter configuration for the Order Reports view. */
@@ -34,6 +34,8 @@ export interface OrderFilters {
   accountId: string;
   /** Optional fine-grained status filter for closed orders ('All' | 'FILLED' | 'CANCELLED' etc). */
   historyStatus?: string;
+  /** Which timestamp field to filter/sort CLOSED orders by: 'created' (default) or 'execution' (updatedTime || createdTime). */
+  dateField?: 'created' | 'execution';
 }
 
 /**
@@ -218,6 +220,10 @@ export function useOrderReports(filters: OrderFilters) {
       filters.customStartDate,
       filters.customEndDate
     );
+    const getEffectiveOrderTime = (order: UnifiedOrder): number =>
+      filters.dateField === 'execution'
+        ? (order.updatedTime || order.createdTime)
+        : order.createdTime;
 
     if (useMockData) {
       // Source: global in-memory cache for open orders, local state for closed
@@ -230,8 +236,9 @@ export function useOrderReports(filters: OrderFilters) {
       const filtered = rawOrders.filter(order => {
         if (filters.exchange.toLowerCase() !== 'all' && order.exchange.toLowerCase() !== filters.exchange.toLowerCase()) return false;
         if (filters.status === 'CLOSED') {
-          if (startTime !== null && order.createdTime < startTime) return false;
-          if (endTime !== null && order.createdTime > endTime) return false;
+          const orderTime = getEffectiveOrderTime(order);
+          if (startTime !== null && orderTime < startTime) return false;
+          if (endTime !== null && orderTime > endTime) return false;
         }
         if (symbolsList.length > 0 && !symbolsList.some(sym => order.symbol.toUpperCase().includes(sym))) return false;
         if (!matchesOrderType(filters.type, order.type)) return false;
@@ -242,7 +249,7 @@ export function useOrderReports(filters: OrderFilters) {
         return true;
       });
 
-      return [...filtered].sort((a, b) => b.createdTime - a.createdTime);
+      return [...filtered].sort((a, b) => getEffectiveOrderTime(b) - getEffectiveOrderTime(a));
     }
 
     const activeKeyIds = new Set(keys.filter(k => k.isActive).map(k => k.id));
@@ -263,8 +270,9 @@ export function useOrderReports(filters: OrderFilters) {
 
       if (filters.exchange.toLowerCase() !== 'all' && order.exchange.toLowerCase() !== filters.exchange.toLowerCase()) return false;
       if (filters.status === 'CLOSED') {
-        if (startTime !== null && order.createdTime < startTime) return false;
-        if (endTime !== null && order.createdTime > endTime) return false;
+        const orderTime = getEffectiveOrderTime(order);
+        if (startTime !== null && orderTime < startTime) return false;
+        if (endTime !== null && orderTime > endTime) return false;
       }
       if (symbolsList.length > 0 && !symbolsList.some(sym => order.symbol.toUpperCase().includes(sym))) return false;
       if (!matchesOrderType(filters.type, order.type)) return false;
@@ -275,7 +283,7 @@ export function useOrderReports(filters: OrderFilters) {
       return true;
     });
 
-    return [...filtered].sort((a, b) => b.createdTime - a.createdTime);
+    return [...filtered].sort((a, b) => getEffectiveOrderTime(b) - getEffectiveOrderTime(a));
   }, [cachedOpenOrders, closedRawOrders, filters, keys, useMockData]);
 
   const effectiveError = ordersSyncError || error;

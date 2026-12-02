@@ -2,7 +2,7 @@ import Big from 'big.js';
 import { ExchangeName, FundingRateSummary } from '../../types';
 import { hybridFetch } from '../../utils/proxyFetch';
 import { LogManager } from '../LogManager';
-import { getStartOfTodayInMs } from '../../utils/dateTimeHelper';
+import { getStartOfTodayUtcMs } from '../../utils/dateTimeHelper';
 import { executeWithRetry } from '../../utils/retryHelper';
 
 export interface CurrentFundingRate {
@@ -117,18 +117,18 @@ export class FundingService {
   // ── Aggregation boundaries ─────────────────────────────────────────
 
   /**
-   * Compute calendar-month boundary timestamps.
-   * Identical to the V3 script: `new Date(year, month - N, 1).getTime()`.
+   * Compute UTC-0 calendar-month boundary timestamps.
+   * Aligns with exchange settlement cutoffs (00:00:00 UTC) and the "Today (UTC)" dashboard bucket.
    */
   private static buildAggregationBoundaries(): AggregationBoundaries {
     const now = new Date();
     return {
-      todayStart: getStartOfTodayInMs(),
-      currentMonthStart: new Date(now.getFullYear(), now.getMonth(), 1).getTime(),
-      lastMonthStart: new Date(now.getFullYear(), now.getMonth() - 1, 1).getTime(),
-      last3MStart: new Date(now.getFullYear(), now.getMonth() - 3, 1).getTime(),
-      last6MStart: new Date(now.getFullYear(), now.getMonth() - 6, 1).getTime(),
-      last12MStart: new Date(now.getFullYear(), now.getMonth() - 12, 1).getTime(),
+      todayStart: getStartOfTodayUtcMs(now),
+      currentMonthStart: Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 0, 0, 0),
+      lastMonthStart: Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1, 0, 0, 0, 0),
+      last3MStart: Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 3, 1, 0, 0, 0, 0),
+      last6MStart: Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 6, 1, 0, 0, 0, 0),
+      last12MStart: Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 12, 1, 0, 0, 0, 0),
     };
   }
 

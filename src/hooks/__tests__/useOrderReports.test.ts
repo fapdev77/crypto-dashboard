@@ -171,4 +171,68 @@ describe('useOrderReports ordersSyncError integration', () => {
     expect(useSettingsStore.getState().lastSyncTime).toBeGreaterThan(4000);
     spy.mockRestore();
   });
+
+  it('filters and sorts CLOSED orders by execution time (updatedTime || createdTime) when dateField is "execution"', () => {
+    const oldCreatedExecutedToday = {
+      id: 'ord-exec-today',
+      exchangeOrderId: 'ex-1',
+      connectionId: 'conn-1',
+      exchange: 'bybit',
+      symbol: 'BTCUSDT',
+      category: 'PERP',
+      type: 'LIMIT',
+      side: 'buy',
+      price: 60000,
+      avgPrice: 60000,
+      qty: 1,
+      filledQty: 1,
+      value: 60000,
+      fees: -10,
+      feeCurrency: 'USDT',
+      status: 'FILLED',
+      // Created 15 days ago, filled today
+      createdTime: Date.now() - 15 * 24 * 60 * 60 * 1000,
+      updatedTime: Date.now() - 60_000,
+    };
+    const createdTodayExecutedEarlier = {
+      id: 'ord-created-today',
+      exchangeOrderId: 'ex-2',
+      connectionId: 'conn-1',
+      exchange: 'bybit',
+      symbol: 'ETHUSDT',
+      category: 'PERP',
+      type: 'MARKET',
+      side: 'sell',
+      price: 3000,
+      avgPrice: 3000,
+      qty: 1,
+      filledQty: 1,
+      value: 3000,
+      fees: -2,
+      feeCurrency: 'USDT',
+      status: 'FILLED',
+      createdTime: Date.now() - 2 * 60 * 60 * 1000,
+      updatedTime: Date.now() - 2 * 60 * 60 * 1000,
+    };
+
+    useSyncCoordinatorStore.getState().setCachedClosedOrders([
+      createdTodayExecutedEarlier as any,
+      oldCreatedExecutedToday as any,
+    ]);
+
+    // Default ('created') excludes the order created 15 days ago
+    const { result: createdResult } = renderHook(() =>
+      useOrderReports({ ...defaultFilters, timePeriod: 7 * 24 * 60 * 60 * 1000 })
+    );
+    expect(createdResult.current.orders.map(o => o.id)).toEqual(['ord-created-today']);
+
+    // dateField: 'execution' includes it and sorts it first because updatedTime is more recent
+    const { result: execResult } = renderHook(() =>
+      useOrderReports({ ...defaultFilters, timePeriod: 7 * 24 * 60 * 60 * 1000, dateField: 'execution' })
+    );
+    expect(execResult.current.orders.map(o => o.id)).toEqual([
+      'ord-exec-today',
+      'ord-created-today',
+    ]);
+  });
 });

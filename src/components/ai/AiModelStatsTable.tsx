@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { BarChart3 } from 'lucide-react';
 import { AiModelTelemetrySummary } from '../../types/aiTypes';
+import { formatTimeOnly } from '../../utils/dateTimeHelper';
 
 interface AiModelStatsTableProps {
   summaries: Record<string, AiModelTelemetrySummary>;
@@ -15,7 +16,7 @@ export const AiModelStatsTable: React.FC<AiModelStatsTableProps> = ({ summaries 
 
   const formatTime = (ts: number | null) => {
     if (!ts) return '-';
-    return new Date(ts).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    return formatTimeOnly(ts, { locale: i18n.language });
   };
 
   return (

@@ -48,6 +48,7 @@ import { AiAuditDetailsModal } from './AiAuditDetailsModal';
 import { AiAuditLogTable } from './AiAuditLogTable';
 import { AppTooltip } from '../ui/Tooltip';
 import toast from 'react-hot-toast';
+import { formatFullDateTime } from '../../utils/dateTimeHelper';
 
 interface AiChatDrawerProps {
   onNavigateToSettings?: () => void;
@@ -957,7 +958,7 @@ export const AiChatDrawer: React.FC<AiChatDrawerProps> = ({ onNavigateToSettings
                                     title: t('ai.chat.pdfReportTitle', 'PIKA Quantitative Portfolio Analysis'),
                                     markdownContent: msg.content,
                                     modelName: msg.usedModelName,
-                                    timestamp: new Date(msg.timestamp).toLocaleString(i18n.language),
+                                    timestamp: formatFullDateTime(msg.timestamp, { locale: i18n.language }),
                                     toolsInvoked: msg.toolsInvoked?.map((toolItem) => toolItem.name),
                                   })
                                 }

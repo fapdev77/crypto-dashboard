@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Calendar as CalendarIcon, AlertCircle, Clock, Check } from 'lucide-react';
-import { formatIsoDateTime } from '../../utils/dateTimeHelper';
+import { formatIsoDateTime, formatDateOnly, parseDateStartOfDayUtc } from '../../utils/dateTimeHelper';
 import { useTranslation } from 'react-i18next';
 
 export interface CustomDateRangeModalProps {
@@ -18,7 +18,7 @@ export function CustomDateRangeModal({
   initialStartDate = '',
   initialEndDate = '',
 }: CustomDateRangeModalProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [startDate, setStartDate] = useState(initialStartDate);
   const [endDate, setEndDate] = useState(initialEndDate);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -26,7 +26,7 @@ export function CustomDateRangeModal({
   // Sync state when modal opens or initial dates change
   useEffect(() => {
     if (isOpen) {
-      const todayStr = formatIsoDateTime(new Date(), false);
+      const todayStr = formatIsoDateTime(new Date(), false, true, 'UTC');
       const defaultStart = initialStartDate || todayStr;
       const defaultEnd = initialEndDate || todayStr;
       setStartDate(defaultStart);
@@ -71,35 +71,40 @@ export function CustomDateRangeModal({
     onClose();
   };
 
-  // Helper presets for fast selection inside the modal
+  // Helper presets for fast selection inside the modal (strict UTC-0 calendar dates)
   const applyPreset = (daysBack: number) => {
-    const end = new Date();
-    const start = new Date();
-    start.setDate(start.getDate() - (daysBack - 1));
-    setStartDate(formatIsoDateTime(start, false));
-    setEndDate(formatIsoDateTime(end, false));
+    const now = new Date();
+    const endUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const startUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - (daysBack - 1)));
+    setStartDate(formatIsoDateTime(startUtc, false, true, 'UTC'));
+    setEndDate(formatIsoDateTime(endUtc, false, true, 'UTC'));
   };
 
   const applyThisMonth = () => {
     const now = new Date();
-    const start = new Date(now.getFullYear(), now.getMonth(), 1);
-    setStartDate(formatIsoDateTime(start, false));
-    setEndDate(formatIsoDateTime(now, false));
+    const startUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+    setStartDate(formatIsoDateTime(startUtc, false, true, 'UTC'));
+    setEndDate(formatIsoDateTime(now, false, true, 'UTC'));
   };
 
   const applyLastMonth = () => {
     const now = new Date();
-    const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const end = new Date(now.getFullYear(), now.getMonth(), 0);
-    setStartDate(formatIsoDateTime(start, false));
-    setEndDate(formatIsoDateTime(end, false));
+    const startUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1));
+    const endUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0));
+    setStartDate(formatIsoDateTime(startUtc, false, true, 'UTC'));
+    setEndDate(formatIsoDateTime(endUtc, false, true, 'UTC'));
   };
 
   const applyThisYear = () => {
     const now = new Date();
-    const start = new Date(now.getFullYear(), 0, 1);
-    setStartDate(formatIsoDateTime(start, false));
-    setEndDate(formatIsoDateTime(now, false));
+    const startUtc = new Date(Date.UTC(now.getUTCFullYear(), 0, 1));
+    setStartDate(formatIsoDateTime(startUtc, false, true, 'UTC'));
+    setEndDate(formatIsoDateTime(now, false, true, 'UTC'));
+  };
+
+  const formatPreviewDate = (isoDate: string) => {
+    const utcMs = parseDateStartOfDayUtc(isoDate);
+    return utcMs !== null ? formatDateOnly(utcMs, { locale: i18n.language, timeZone: 'UTC' }) : isoDate;
   };
 
   return (
@@ -125,7 +130,7 @@ export function CustomDateRangeModal({
                 {t('common.customDateModal.title', 'Select Custom Date Range')}
               </h3>
               <p className="text-xs text-fg-muted">
-                {t('common.customDateModal.subtitle', 'Filter activity by precise calendar day boundaries')}
+                {t('common.customDateModal.subtitle', 'Filter activity by precise UTC-0 calendar day boundaries (00:00 – 23:59 UTC)')}
               </p>
             </div>
           </div>
@@ -225,8 +230,9 @@ export function CustomDateRangeModal({
         {!validationError && startDate && endDate && (
           <div className="flex items-center justify-between text-xs text-fg-muted bg-elevated/60 px-3 py-2 rounded-lg border border-line/60">
             <span>{t('common.customDateModal.selectedRange', 'Selected Range:')}</span>
-            <span className="font-mono text-fg">
-              {startDate} <span className="text-fg-muted">{t('common.customDateModal.to', 'to')}</span> {endDate}
+            <span className="font-mono tabular-nums text-fg">
+              {formatPreviewDate(startDate)} <span className="text-fg-muted">{t('common.customDateModal.to', 'to')}</span> {formatPreviewDate(endDate)}{' '}
+              <span className="text-[10px] text-fg-muted font-semibold uppercase">UTC</span>
             </span>
           </div>
         )}

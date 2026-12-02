@@ -8,6 +8,7 @@ import {
 } from '../services/historyCache';
 import { ExchangeName, FundingRateSummary } from '../types';
 import { LogManager } from '../services/LogManager';
+import { formatIsoDateTime } from '../utils/dateTimeHelper';
 
 const EXCHANGES: ExchangeName[] = ['bybit', 'okx', 'bitget'];
 
@@ -56,14 +57,7 @@ interface ExchangeSyncDetails {
 }
 
 function formatDateTime(ts: number): string {
-  const d = new Date(ts);
-  const day = String(d.getDate()).padStart(2, '0');
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const year = d.getFullYear();
-  const hours = String(d.getHours()).padStart(2, '0');
-  const minutes = String(d.getMinutes()).padStart(2, '0');
-  const seconds = String(d.getSeconds()).padStart(2, '0');
-  return `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`;
+  return `${formatIsoDateTime(ts, true, true, 'UTC')} UTC`;
 }
 
 function formatDurationHms(totalSec: number): string {
@@ -344,7 +338,7 @@ export function useFundingSync() {
 
     LogManager.info(
       'FundingSync',
-      `Auto-sync scheduled: ${new Date(nextSyncTime).toLocaleString('en-US')} ` +
+      `Auto-sync scheduled: ${formatIsoDateTime(nextSyncTime, true, true, 'UTC')} UTC ` +
       `(${(delayMs / 60_000).toFixed(0)} min after next funding)`,
     );
 
@@ -357,8 +351,8 @@ export function useFundingSync() {
       const diff = driftSec.startsWith('-') ? `${driftSec}s (early)` : `${driftSec}s (late)`;
       LogManager.info(
         'FundingSync',
-        `Auto-sync fired | scheduled: ${new Date(nextSyncTime).toLocaleString('en-US')} | ` +
-        `actual: ${new Date(actual).toLocaleString('en-US')} | diff: ${diff}`,
+        `Auto-sync fired | scheduled: ${formatIsoDateTime(nextSyncTime, true, true, 'UTC')} UTC | ` +
+        `actual: ${formatIsoDateTime(actual, true, true, 'UTC')} UTC | diff: ${diff}`,
       );
       // Use the event-based approach (same as manual sync buttons)
       useFundingStore.getState().setLastHistoryFetch(0);
@@ -578,7 +572,7 @@ export function useFundingSync() {
     const mostRecentFixed = getMostRecentFixedSyncTime(nowMs);
     let forceDueToFixedSchedule = false;
     if (lastHistoryFetchRef.current > 0 && lastHistoryFetchRef.current < mostRecentFixed) {
-      LogManager.info('FundingSync', `App opened: Last sync is older than the most recent fixed schedule (${new Date(mostRecentFixed).toLocaleString('en-US')}). Forcing sync.`);
+      LogManager.info('FundingSync', `App opened: Last sync is older than the most recent fixed schedule (${formatIsoDateTime(mostRecentFixed, true, true, 'UTC')} UTC). Forcing sync.`);
       forceDueToFixedSchedule = true;
     }
 
@@ -601,7 +595,7 @@ export function useFundingSync() {
       const nextFixedMs = getNextFixedSyncTime(Date.now());
       const delay = nextFixedMs - Date.now();
       
-      LogManager.info('FundingSync', `Independent fixed sync scheduled for: ${new Date(nextFixedMs).toLocaleString('en-US')} (in ${(delay / 60000).toFixed(1)}m)`);
+      LogManager.info('FundingSync', `Independent fixed sync scheduled for: ${formatIsoDateTime(nextFixedMs, true, true, 'UTC')} UTC (in ${(delay / 60000).toFixed(1)}m)`);
       
       fixedSyncTimerRef.current = setTimeout(() => {
         LogManager.info('FundingSync', 'Independent fixed schedule triggered');
