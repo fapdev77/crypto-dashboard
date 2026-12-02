@@ -1,3 +1,10 @@
+# [2.59.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.58.0...v2.59.0) (2026-12-02)
+
+
+### Features
+
+* **analytics:** implement adaptive UTC-0 timeline scale and span-aware ticks for portfolio evolution charts ([9863b34](https://github.com/fapdev77/crypto-dashboard/commit/9863b345d549f24c28de32c5fa24d27fee0d205a))
+
 # [2.58.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.57.0...v2.58.0) (2026-12-02)
 
 
