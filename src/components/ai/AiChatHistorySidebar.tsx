@@ -19,6 +19,12 @@ import { useAiChatStore } from '../../store/aiChatStore';
 import { AiChatSession } from '../../types/aiTypes';
 import { AppTooltip } from '../ui/Tooltip';
 import toast from 'react-hot-toast';
+import {
+  ONE_DAY_MS,
+  formatFullDateTime,
+  formatTimeOnly,
+  getStartOfTodayInMs,
+} from '../../utils/dateTimeHelper';
 
 interface AiChatHistorySidebarProps {
   onClose: () => void;
@@ -64,11 +70,9 @@ export const AiChatHistorySidebar: React.FC<AiChatHistorySidebarProps> = ({ onCl
 
   // Grouping into date categories
   const groupedSessions = useMemo(() => {
-    const now = Date.now();
-    const oneDayMs = 24 * 60 * 60 * 1000;
-    const todayStart = new Date().setHours(0, 0, 0, 0);
-    const yesterdayStart = todayStart - oneDayMs;
-    const sevenDaysAgo = todayStart - 6 * oneDayMs;
+    const todayStart = getStartOfTodayInMs();
+    const yesterdayStart = todayStart - ONE_DAY_MS;
+    const sevenDaysAgo = todayStart - 6 * ONE_DAY_MS;
 
     const pinned: AiChatSession[] = [];
     const today: AiChatSession[] = [];
@@ -121,12 +125,12 @@ export const AiChatHistorySidebar: React.FC<AiChatHistorySidebarProps> = ({ onCl
     }
 
     const header = `# PIKA Assistant Audit Export: ${session.title}\n`;
-    const meta = `*Date:* ${new Date(session.createdAt).toLocaleString(i18n.language)}\n*Messages:* ${session.messages.length}\n*Session ID:* ${session.id}\n\n---\n\n`;
+    const meta = `*Date:* ${formatFullDateTime(session.createdAt, { locale: i18n.language })}\n*Messages:* ${session.messages.length}\n*Session ID:* ${session.id}\n\n---\n\n`;
 
     const body = session.messages
       .map((m) => {
         const role = m.role === 'user' ? '👤 **User**' : '🤖 **PIKA Assistant**';
-        const time = new Date(m.timestamp).toLocaleTimeString(i18n.language);
+        const time = formatTimeOnly(m.timestamp, { locale: i18n.language });
         const tools =
           m.toolsInvoked && m.toolsInvoked.length > 0
             ? `\n\n*Diagnostics Invoked:* ${m.toolsInvoked.map((t) => `\`${t.name}\``).join(', ')}`
@@ -245,7 +249,7 @@ export const AiChatHistorySidebar: React.FC<AiChatHistorySidebarProps> = ({ onCl
                 <div className="flex items-center gap-2 text-[10px] text-fg-muted mt-0.5 font-mono">
                   <span>{t('ai.chat.msgsCount', '{{count}} msgs', { count: session.messages.length })}</span>
                   <span>•</span>
-                  <span>{new Date(session.updatedAt).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' })}</span>
+                  <span>{formatTimeOnly(session.updatedAt, { locale: i18n.language, includeSeconds: false })}</span>
                 </div>
               </div>
             )}

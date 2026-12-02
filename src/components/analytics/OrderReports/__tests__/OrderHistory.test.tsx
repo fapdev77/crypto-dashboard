@@ -8,7 +8,7 @@ import { PrivacyProvider } from '../../../../context/PrivacyContext';
 import { useOrderReports } from '../../../../hooks/useOrderReports';
 import { useApiKeysStore } from '../../../../store/apiKeysStore';
 import { useSettingsStore } from '../../../../store/settingsStore';
-import { DEFAULT_TIME_PERIOD_MS, parseDateStartOfDay, parseDateEndOfDay } from '../../../../utils/dateTimeHelper';
+import { DEFAULT_TIME_PERIOD_MS, parseDateStartOfDayUtc, parseDateEndOfDayUtc } from '../../../../utils/dateTimeHelper';
 import i18n from '../../../../i18n/config';
 
 const mockFetchBills = vi.fn().mockResolvedValue([]);
@@ -110,8 +110,8 @@ describe('OrderHistory period & funding integration', () => {
       expect(mockFetchBills).toHaveBeenCalledTimes(2);
     });
     const [, customStart, customEnd] = mockFetchBills.mock.calls[1];
-    expect(customStart).toBe(parseDateStartOfDay('2026-01-01'));
-    expect(customEnd).toBe(parseDateEndOfDay('2026-06-01'));
+    expect(customStart).toBe(parseDateStartOfDayUtc('2026-01-01'));
+    expect(customEnd).toBe(parseDateEndOfDayUtc('2026-06-01'));
 
     // Pagination refresh indicator triggers when Custom Range updates refreshKey
     expect(screen.getAllByText('Updating').length).toBeGreaterThan(0);
@@ -120,7 +120,7 @@ describe('OrderHistory period & funding integration', () => {
     expect(screen.getByRole('status')).toHaveClass('history-limit-banner');
 
     // Switch to All Time -> fetchBills receives undefined bounds (not a 7-day fallback)
-    fireEvent.click(screen.getByText(/2026-01-01 ~ 2026-06-01/));
+    fireEvent.click(screen.getByText(/01\/01\/2026 ~ 06\/01\/2026/));
     fireEvent.click(screen.getByText('All Time'));
 
     await waitFor(() => {

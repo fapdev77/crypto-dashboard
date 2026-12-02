@@ -48,7 +48,7 @@
     "collapseAll": "Recolher Tudo",
     "customDateModal": {
       "title": "Selecionar Período Personalizado",
-      "subtitle": "Filtre a atividade por limites precisos de dias do calendário",
+      "subtitle": "Filtre a atividade por limites precisos de dias do calendário UTC-0 (00:00 – 23:59 UTC)",
       "quickPresets": "Atalhos Rápidos",
       "last7Days": "Últimos 7 dias",
       "last30Days": "Últimos 30 dias",
@@ -188,54 +188,54 @@
       "allSidesTooltip": "Mostrar todos os lados da operação",
       "allTypesTooltip": "Mostrar todos os tipos de ordem / operação",
       "allStatusesTooltip": "Mostrar registros de todos os status",
-      "periodTooltip": "Filtrar por período",
+      "periodTooltip": "Filtrar por período (UTC-0)",
       "clearSearch": "Limpar busca"
     },
     "changeRefreshInterval": "Alterar o intervalo de atualização automática",
     "timePeriod": {
       "today": {
         "label": "Hoje",
-        "tooltip": "Dia de calendário atual (a partir de 00:00:00 de hoje)"
+        "tooltip": "Dia de calendário UTC atual (a partir de 00:00:00 UTC)"
       },
       "7d": {
         "label": "7 Dias",
-        "tooltip": "Últimos 7 dias de calendário"
+        "tooltip": "Últimos 7 dias de calendário (UTC-0)"
       },
       "14d": {
         "label": "14 Dias",
-        "tooltip": "Últimos 14 dias de calendário"
+        "tooltip": "Últimos 14 dias de calendário (UTC-0)"
       },
       "30d": {
         "label": "30 Dias",
-        "tooltip": "Últimos 30 dias de calendário"
+        "tooltip": "Últimos 30 dias de calendário (UTC-0)"
       },
       "90d": {
         "label": "90 Dias",
-        "tooltip": "Últimos 90 dias de calendário"
+        "tooltip": "Últimos 90 dias de calendário (UTC-0)"
       },
       "120d": {
         "label": "120 Dias",
-        "tooltip": "Últimos 120 dias de calendário"
+        "tooltip": "Últimos 120 dias de calendário (UTC-0)"
       },
       "6m": {
         "label": "6 Meses",
-        "tooltip": "Últimos 6 meses de calendário (~180 dias)"
+        "tooltip": "Últimos 6 meses de calendário UTC (~180 dias)"
       },
       "1y": {
         "label": "1 Ano",
-        "tooltip": "Último ano de calendário (365 dias)"
+        "tooltip": "Último 1 ano de calendário UTC (365 dias)"
       },
       "mtd": {
         "label": "MTD",
-        "tooltip": "Mês em curso: do dia 1 do mês atual até hoje"
+        "tooltip": "Mês em curso (UTC): do dia 1 do mês UTC atual até hoje"
       },
       "ytd": {
         "label": "YTD",
-        "tooltip": "Ano em curso: de 1º de janeiro do ano atual até hoje"
+        "tooltip": "Ano em curso (UTC): de 1º de janeiro do ano UTC atual até hoje"
       },
       "custom": {
         "label": "Intervalo personalizado...",
-        "tooltip": "Escolha datas de início e fim específicas"
+        "tooltip": "Escolha datas de início e fim específicas (UTC-0)"
       },
       "all": {
         "label": "Todo o período",

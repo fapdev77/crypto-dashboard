@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useMarketSentiment } from '../../hooks/useMarketSentiment';
+import { formatWeekday, formatDateOnly } from '../../utils/dateTimeHelper';
 
 export const MarketSentiment: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -278,8 +279,13 @@ export const MarketSentiment: React.FC = () => {
                   const date = new Date(item.timestamp * 1000);
                   const dayLabel = isCurrentDay
                     ? t('sentiment.today', 'Today')
-                    : date.toLocaleDateString(i18n.language, { weekday: 'narrow' });
-                  const fullDateStr = date.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric', year: 'numeric' });
+                    : formatWeekday(date, 'narrow', 'UTC', i18n.language);
+                  const fullDateStr = formatDateOnly(date, {
+                    locale: i18n.language,
+                    monthFormat: 'short',
+                    includeYear: true,
+                    timeZone: 'UTC',
+                  });
                   const translatedClass = getLevelLabel(item.valueClassification);
 
                   return (

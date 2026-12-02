@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { EvolutionPoint } from '../../../hooks/usePortfolioPerformance';
 import { TrendingUp, Activity } from 'lucide-react';
+import { formatDateOnly } from '../../../utils/dateTimeHelper';
 
 interface Props {
   series?: EvolutionPoint[];
@@ -34,10 +35,10 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
     return (
       <div className="bg-elevated border border-line p-3 rounded-lg shadow-xl text-xs space-y-1.5 font-mono tabular-nums">
         <div className="font-semibold text-fg border-b border-line pb-1">
-          {new Date(data.timestamp).toLocaleDateString(i18n.language, {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
+          {formatDateOnly(data.timestamp, {
+            locale: i18n.language,
+            monthFormat: 'short',
+            includeYear: true,
             timeZone: 'UTC',
           })}{' '}
           <span className="text-[10px] text-fg-muted">(UTC)</span>

@@ -10,6 +10,7 @@ import {
 } from '../../services/currency/currencyTypes';
 import { AppTooltip } from '../ui/Tooltip';
 import { FlagIcon } from '../ui/FlagIcon';
+import { formatTimeOnly } from '../../utils/dateTimeHelper';
 
 export function CurrencyRatesWidget() {
   const { t, i18n } = useTranslation();
@@ -53,7 +54,7 @@ export function CurrencyRatesWidget() {
   };
 
   const formattedTime = fiatRatesLastUpdated
-    ? new Date(fiatRatesLastUpdated).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    ? formatTimeOnly(fiatRatesLastUpdated, { locale: i18n.language })
     : '--:--:--';
 
   const statusBadge = () => {

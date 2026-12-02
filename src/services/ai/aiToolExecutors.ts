@@ -9,6 +9,12 @@ import { DB_NAME, DB_VERSION } from '../historyCache';
 import { getUsdPricesForVenues, type PriceExchange } from '../pricing/usdPrice';
 import { toFeeCost, type FeeSource } from '../../utils/feeSign';
 import { needsTokenRate, resolveUsdRate } from '../../utils/usdAggregation';
+import {
+  formatFullDateTime,
+  parseDateEndOfDayUtc,
+  parseDateStartOfDayUtc,
+  resolveUtcPeriodDateRange,
+} from '../../utils/dateTimeHelper';
 import Big from 'big.js';
 import {
   FundingRateSummary,
@@ -610,9 +616,22 @@ export const aiToolExecutors = {
     // Determine precise temporal window
     let startMs: number;
     let endMs: number = now.getTime();
-    let resolvedPeriod = period || (days ? `${days}d` : 'today_utc');
+    let resolvedPeriod = period || ((startDate || endDate) ? 'custom' : (days ? `${days}d` : 'today_utc'));
 
-    if (resolvedPeriod === 'today_utc') {
+    if (startDate || endDate) {
+      resolvedPeriod = 'custom';
+      const d = days || 7;
+      if (startDate && endDate) {
+        const range = resolveUtcPeriodDateRange('custom', startDate, endDate, now);
+        startMs = range.startTime ?? (resolveUtcPeriodDateRange(`${d}d`, undefined, undefined, now).startTime ?? (now.getTime() - d * 24 * 60 * 60 * 1000));
+        endMs = range.endTime ?? now.getTime();
+      } else if (startDate) {
+        startMs = parseDateStartOfDayUtc(startDate) ?? (resolveUtcPeriodDateRange(`${d}d`, undefined, undefined, now).startTime ?? (now.getTime() - d * 24 * 60 * 60 * 1000));
+      } else {
+        endMs = parseDateEndOfDayUtc(endDate) ?? now.getTime();
+        startMs = resolveUtcPeriodDateRange(`${d}d`, undefined, undefined, new Date(endMs)).startTime ?? (endMs - d * 24 * 60 * 60 * 1000);
+      }
+    } else if (resolvedPeriod === 'today_utc') {
       const utcMidnight = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0, 0));
       startMs = utcMidnight.getTime();
     } else if (resolvedPeriod === 'today_local') {
@@ -626,14 +645,17 @@ export const aiToolExecutors = {
       const yLocal = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 0, 0, 0, 0);
       startMs = yLocal.getTime();
       endMs = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 23, 59, 59, 999).getTime();
-    } else if (startDate) {
-      startMs = new Date(startDate).getTime();
-      if (endDate) {
-        endMs = new Date(endDate).getTime();
-      }
     } else {
-      const d = days || 7;
-      startMs = now.getTime() - d * 24 * 60 * 60 * 1000;
+      const targetPeriod = period || (days ? `${days}d` : '7d');
+      const range = resolveUtcPeriodDateRange(targetPeriod, undefined, undefined, now);
+      if (range.startTime !== null) {
+        startMs = range.startTime;
+        endMs = range.endTime ?? now.getTime();
+      } else {
+        const d = days || 7;
+        const fallbackRange = resolveUtcPeriodDateRange(`${d}d`, undefined, undefined, now);
+        startMs = fallbackRange.startTime ?? (now.getTime() - d * 24 * 60 * 60 * 1000);
+      }
     }
 
     // 1. Query actual historical funding fee transactions from IndexedDB
@@ -730,7 +752,7 @@ export const aiToolExecutors = {
                   const sItem: SettlementAuditItem = {
                     timestamp: time,
                     timeIsoUtc: new Date(time).toISOString(),
-                    timeLocal: new Date(time).toLocaleString(),
+                    timeLocal: formatFullDateTime(time),
                     exchange: 'bybit',
                     symbol: sym || 'UNKNOWN',
                     type: isPositive ? 'RECEIVED' : 'PAID',
@@ -808,7 +830,7 @@ export const aiToolExecutors = {
                   const sItem: SettlementAuditItem = {
                     timestamp: time,
                     timeIsoUtc: new Date(time).toISOString(),
-                    timeLocal: new Date(time).toLocaleString(),
+                    timeLocal: formatFullDateTime(time),
                     exchange: 'okx',
                     symbol: sym || 'UNKNOWN',
                     type: isPositive ? 'RECEIVED' : 'PAID',
@@ -883,7 +905,7 @@ export const aiToolExecutors = {
                   const sItem: SettlementAuditItem = {
                     timestamp: time,
                     timeIsoUtc: new Date(time).toISOString(),
-                    timeLocal: new Date(time).toLocaleString(),
+                    timeLocal: formatFullDateTime(time),
                     exchange: 'bitget',
                     symbol: sym || 'UNKNOWN',
                     type: isPositive ? 'RECEIVED' : 'PAID',
@@ -983,8 +1005,8 @@ export const aiToolExecutors = {
       periodEndTimestamp: endMs,
       periodStartIsoUtc: new Date(startMs).toISOString(),
       periodEndIsoUtc: new Date(endMs).toISOString(),
-      periodStartLocal: new Date(startMs).toLocaleString(),
-      periodEndLocal: new Date(endMs).toLocaleString(),
+      periodStartLocal: formatFullDateTime(startMs),
+      periodEndLocal: formatFullDateTime(endMs),
       totalFundingReceivedUsd: privacyActive ? '[OBFUSCATED - Privacy Mode Active]' : Number(totalFundingReceivedBig.toString()),
       totalFundingPaidUsd: privacyActive ? '[OBFUSCATED - Privacy Mode Active]' : Number(totalFundingPaidBig.toString()),
       netFundingUsd: privacyActive ? '[OBFUSCATED - Privacy Mode Active]' : Number(netFundingTotalBig.toString()),
@@ -1246,7 +1268,8 @@ export const aiToolExecutors = {
    */
   async aiGetTradingFeesHistory(args: { days: number; exchange?: string }) {
     const { days = 7, exchange } = args;
-    const cutoffTime = Date.now() - days * 24 * 60 * 60 * 1000;
+    const utcRange = days > 0 ? resolveUtcPeriodDateRange(`${days}d`) : { startTime: 0, endTime: null };
+    const cutoffTime = utcRange.startTime ?? (Date.now() - days * 24 * 60 * 60 * 1000);
     const privacyActive = isPrivacyModeActive();
 
     let totalTransactionsCount = 0;
@@ -1339,7 +1362,8 @@ export const aiToolExecutors = {
    */
   async aiGetClosedPositionsSummary(args: { days: number; symbol?: string }) {
     const { days = 7, symbol } = args;
-    const cutoffTime = Date.now() - days * 24 * 60 * 60 * 1000;
+    const utcRange = days > 0 ? resolveUtcPeriodDateRange(`${days}d`) : { startTime: 0, endTime: null };
+    const cutoffTime = utcRange.startTime ?? (Date.now() - days * 24 * 60 * 60 * 1000);
     const privacyActive = isPrivacyModeActive();
 
     let totalRealizedPnl = Big(0);

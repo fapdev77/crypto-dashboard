@@ -6,6 +6,7 @@ import { aiAuditLogger } from '../../services/ai/aiAuditLogger';
 import { AiAuditDetailsModal } from './AiAuditDetailsModal';
 import { AppTooltip } from '../ui/Tooltip';
 import toast from 'react-hot-toast';
+import { formatTimeOnly } from '../../utils/dateTimeHelper';
 
 export const AiAuditLogTable: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -70,7 +71,7 @@ export const AiAuditLogTable: React.FC = () => {
   };
 
   const formatTime = (ts: number) => {
-    return new Date(ts).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    return formatTimeOnly(ts, { locale: i18n.language });
   };
 
   return (

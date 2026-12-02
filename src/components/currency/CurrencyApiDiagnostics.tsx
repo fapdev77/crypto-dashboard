@@ -4,6 +4,7 @@ import { Activity, RefreshCw, CheckCircle2, AlertCircle, Clock, Zap } from 'luci
 import toast from 'react-hot-toast';
 import { useSettingsStore } from '../../store/settingsStore';
 import { CurrencyService } from '../../services/currency/CurrencyService';
+import { formatTimeOnly } from '../../utils/dateTimeHelper';
 
 export function CurrencyApiDiagnostics() {
   const { t, i18n } = useTranslation();
@@ -67,7 +68,7 @@ export function CurrencyApiDiagnostics() {
 
   const formatTimestamp = (ts: number | null) => {
     if (!ts) return t('currencyDiagnostics.never', 'Never');
-    return new Date(ts).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    return formatTimeOnly(ts, { locale: i18n.language });
   };
 
   return (

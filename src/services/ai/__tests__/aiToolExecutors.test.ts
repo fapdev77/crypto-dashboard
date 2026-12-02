@@ -414,6 +414,23 @@ describe('aiToolExecutors', () => {
       const todayLocalRes = await aiToolExecutors.aiGetFundingFeesHistory({ period: 'today_local' });
       expect(todayLocalRes.period).toBe('today_local');
       expect(todayLocalRes.periodStartTimestamp).toBeDefined();
+
+      // Regression test: single-day custom startDate === endDate must span 00:00:00.000Z to 23:59:59.999Z
+      const singleDayRes = await aiToolExecutors.aiGetFundingFeesHistory({
+        startDate: '2026-10-15',
+        endDate: '2026-10-15',
+      });
+      expect(singleDayRes.periodStartIsoUtc).toBe('2026-10-15T00:00:00.000Z');
+      expect(singleDayRes.periodEndIsoUtc).toBe('2026-10-15T23:59:59.999Z');
+      expect(singleDayRes.periodEndTimestamp - singleDayRes.periodStartTimestamp).toBe(24 * 60 * 60 * 1000 - 1);
+
+      // Inverted dates must swap safely
+      const invertedRes = await aiToolExecutors.aiGetFundingFeesHistory({
+        startDate: '2026-10-20',
+        endDate: '2026-10-10',
+      });
+      expect(invertedRes.periodStartIsoUtc).toBe('2026-10-10T00:00:00.000Z');
+      expect(invertedRes.periodEndIsoUtc).toBe('2026-10-20T23:59:59.999Z');
     });
 
     it('aiGetMarketFundingRates supports cross-exchange coin comparisons and ranking modes', async () => {

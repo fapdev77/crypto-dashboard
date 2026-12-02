@@ -15,7 +15,7 @@ import { AppTooltip } from '../../ui/Tooltip';
 import { Pagination } from '../../ui/Pagination';
 import { usePagination } from '../../../hooks/usePagination';
 import { detectQtyIsCoin } from '../../../utils/inverseUtils';
-import { DEFAULT_TIME_PERIOD_MS, resolvePeriodDateRange } from '../../../utils/dateTimeHelper';
+import { DEFAULT_TIME_PERIOD_MS, formatFullDateTime, resolvePeriodDateRange } from '../../../utils/dateTimeHelper';
 import { useTranslation } from 'react-i18next';
 import { getUsdPrice, PriceExchange } from '../../../services/pricing/usdPrice';
 import { MissingRatesNotice, missingRatesNote } from '../../transactions/MissingRatesNotice';
@@ -261,8 +261,7 @@ export function OrderHistory() {
         ? (o.positionSide === 'long' ? t('orders.openLong', 'Open Long') : o.positionSide === 'short' ? t('orders.closeShort', 'Close Short') : t('orders.buy', 'Buy'))
         : (o.positionSide === 'short' ? t('orders.openShort', 'Open Short') : o.positionSide === 'long' ? t('orders.closeLong', 'Close Long') : t('orders.sell', 'Sell'));
 
-      const d = new Date(o.createdTime);
-      const timeStr = d.toLocaleDateString(i18n.language) + ' ' + d.toLocaleTimeString(i18n.language);
+      const timeStr = formatFullDateTime(o.createdTime);
 
       return [o.symbol, o.exchange, o.connectionId, o.category, o.type, sideText, o.price, o.qty, o.filledQty, o.status, timeStr];
     });

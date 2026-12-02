@@ -19,6 +19,7 @@ import {
 import { AiAuditLogEntry, AiRawDebugData } from '../../types/aiTypes';
 import { AiRawJsonViewer } from './AiRawJsonViewer';
 import toast from 'react-hot-toast';
+import { formatFullDateTime } from '../../utils/dateTimeHelper';
 
 interface AiAuditDetailsModalProps {
   log: AiAuditLogEntry | null;
@@ -58,13 +59,9 @@ export const AiAuditDetailsModal: React.FC<AiAuditDetailsModalProps> = ({
   const toolsExecution = debugData?.toolsExecution || [];
 
   const formatTime = (ts: number) => {
-    return new Date(ts).toLocaleString(i18n.language, {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
+    return formatFullDateTime(ts, {
+      locale: i18n.language,
+      monthFormat: 'short',
     });
   };
 

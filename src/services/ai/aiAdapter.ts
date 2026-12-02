@@ -12,6 +12,7 @@ import {
   AiRawDebugToolExecution,
 } from '../../types/aiTypes';
 import { LogManager } from '../LogManager';
+import { formatFullDateTime } from '../../utils/dateTimeHelper';
 
 export interface SendMessageOptions {
   userMessage: string;
@@ -126,7 +127,7 @@ export function isModelKnownIncompatibleWithTools(model: AiModelConfig): boolean
 export function buildEffectiveSystemPrompt(baseSystemPrompt: string, userMessage: string): string {
   const now = new Date();
   const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
-  const temporalInfo = `\n\n[TEMPORAL AUDIT CONTEXT]:\n- Current Date/Time (UTC): ${now.toISOString()}\n- Current Date/Time (Local - ${userTz}): ${now.toLocaleString()} (Offset: ${now.getTimezoneOffset()} min)\n- Exchange Daily Settlement Convention: Daily funding settlements are evaluated on UTC days starting at 00:00:00 UTC (with standard cycles at 00:00, 08:00, 16:00 UTC).`;
+  const temporalInfo = `\n\n[TEMPORAL AUDIT CONTEXT]:\n- Current Date/Time (UTC): ${now.toISOString()}\n- Current Date/Time (Local - ${userTz}): ${formatFullDateTime(now)} (Offset: ${now.getTimezoneOffset()} min)\n- Exchange Daily Settlement Convention: Daily funding settlements are evaluated on UTC days starting at 00:00:00 UTC (with standard cycles at 00:00, 08:00, 16:00 UTC).`;
 
   const isFinancial = isOperationalFinancialQuery(userMessage);
   let prompt = `${baseSystemPrompt}${temporalInfo}`;

@@ -92,8 +92,9 @@ describe('FilterBar period selector', () => {
     expect(onCustomSpy).toHaveBeenCalledWith('2026-04-01', '2026-04-15');
     expect(onPeriodSpy).toHaveBeenCalledWith('custom');
 
-    const activeTrigger = screen.getByRole('button', { name: /2026-04-01 ~ 2026-04-15/i });
+    const activeTrigger = screen.getByRole('button', { name: /04\/01\/2026 ~ 04\/15\/2026/i });
     expect(activeTrigger).toBeInTheDocument();
+    expect(activeTrigger).toHaveTextContent('UTC');
     expect(activeTrigger.innerHTML).toContain('text-accent');
     expect(activeTrigger.innerHTML).not.toContain('text-blue-400');
 
@@ -116,7 +117,7 @@ describe('FilterBar period selector', () => {
     fireEvent.change(screen.getByLabelText(/Data Final/i), { target: { value: '2026-04-15' } });
     fireEvent.click(screen.getByRole('button', { name: /Aplicar Período/i }));
 
-    fireEvent.click(screen.getByRole('button', { name: /2026-04-01 ~ 2026-04-15/i }));
+    fireEvent.click(screen.getByRole('button', { name: /01\/04\/2026 ~ 15\/04\/2026/i }));
     expect(screen.getByText('Editar')).toBeInTheDocument();
   });
 });
