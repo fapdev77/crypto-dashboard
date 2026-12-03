@@ -1759,6 +1759,8 @@
     "portfolio": {
       "title": "Portfolio Performance",
       "subtitle": "Institutional evolution, cash flow, funding & volatility analytics",
+      "noticeSubtitle": "Information on asset evolution, cash flow, funding, trading fees and volatility",
+      "noticeClosedOnly": "Analyzed data refers to completed and consolidated transactions; open position PnL is not considered.",
       "consolidatedUsd": "Consolidated (USD)",
       "consolidatedUsdTooltip": "Convert all performance metrics into USD equivalent",
       "nativeAsset": "{{asset}} Native",

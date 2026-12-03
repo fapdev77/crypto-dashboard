@@ -1759,6 +1759,8 @@
     "portfolio": {
       "title": "Desempenho do Portfólio",
       "subtitle": "Evolução institucional, fluxo de caixa, funding e análise de volatilidade",
+      "noticeSubtitle": "Informativo de evolução patrimonial, fluxo de caixa, funding e trading fees e volatilidade",
+      "noticeClosedOnly": "Os dados analisados são referentes às transações já realizadas e consolidadas, PnL de posições abertas não são consideradas.",
       "consolidatedUsd": "Consolidado (USD)",
       "consolidatedUsdTooltip": "Converte todas as métricas de desempenho em equivalente USD",
       "nativeAsset": "{{asset}} Nativo",
