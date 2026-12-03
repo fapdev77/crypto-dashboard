@@ -1,6 +1,6 @@
 # Technical Specifications & Architecture Design
 
-> **Document Version:** 2.59.0  
+> **Document Version:** 2.60.0  
 > **Status:** Production-Ready & Verified  
 > **Test Coverage:** 119 test files, 1011 passing tests (Vitest 4.1)
 
@@ -340,4 +340,4 @@ Contagens de testes e de chaves i18n **não** são propagadas pelo release: elas
 
 ---
 
-*Crypto Portfolio Manager — Institutional Multi-Exchange Architecture & Zero-Trust Engineering (v2.59.0).*
+*Crypto Portfolio Manager — Institutional Multi-Exchange Architecture & Zero-Trust Engineering (v2.60.0).*

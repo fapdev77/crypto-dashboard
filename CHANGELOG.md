@@ -1,3 +1,10 @@
+# [2.60.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.59.0...v2.60.0) (2026-12-03)
+
+
+### Features
+
+* update i18n key count in documentation ([8c2fb3c](https://github.com/fapdev77/crypto-dashboard/commit/8c2fb3c992a80aa783736e00fe96096525b97cbc))
+
 # [2.59.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.58.0...v2.59.0) (2026-12-02)
 
 
