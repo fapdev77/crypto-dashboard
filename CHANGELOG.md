@@ -1,3 +1,10 @@
+## [2.60.1](https://github.com/fapdev77/crypto-dashboard/compare/v2.60.0...v2.60.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* update intraday performance domain bounds ([5bf1386](https://github.com/fapdev77/crypto-dashboard/commit/5bf13867025e6471559272b3bb3545ff392e5958))
+
 # [2.60.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.59.0...v2.60.0) (2026-12-03)
 
 
