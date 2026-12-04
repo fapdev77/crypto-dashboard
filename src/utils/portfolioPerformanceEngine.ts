@@ -302,11 +302,21 @@ export function buildEvolutionTimelineConfig(
   if (forceIntraday || spanDays <= 1.05) {
     const dayStart = Date.UTC(startYear, startDate.getUTCMonth(), startDate.getUTCDate(), 0, 0, 0, 0);
     const dayEnd = dayStart + ONE_DAY_MS - 1;
-    const ticks = [0, 4, 8, 12, 16, 20].map((h) => dayStart + h * 3600 * 1000);
-    ticks.push(dayStart + 23 * 3600 * 1000 + 59 * 60 * 1000);
+    const effectiveEnd = Math.min(dayEnd, safeEnd);
+    const baseTicks = [0, 4, 8, 12, 16, 20].map((h) => dayStart + h * 3600 * 1000);
+    if (effectiveEnd >= dayStart + 23 * 3600 * 1000) {
+      baseTicks.push(dayStart + 23 * 3600 * 1000 + 59 * 60 * 1000);
+    }
+    const ticks = baseTicks.filter((t) => t <= effectiveEnd);
+    if (ticks.length === 0 || ticks[0] > dayStart) {
+      ticks.unshift(dayStart);
+    }
+    if (ticks[ticks.length - 1] < effectiveEnd && effectiveEnd - ticks[ticks.length - 1] > 3600 * 1000) {
+      ticks.push(effectiveEnd);
+    }
     return {
       domainStart: dayStart,
-      domainEnd: Math.max(dayEnd, safeEnd),
+      domainEnd: effectiveEnd,
       ticks,
       granularity: 'intraday',
       includesYearInTick: false,
@@ -1260,7 +1270,14 @@ export function computePortfolioPerformance(params: {
   // Anchor curve to the start of the filtered UTC window (with 0 baseline) and extend to active horizon
   const domainStart = effectiveRange.startTime ?? earliestTime;
   const rawDomainEnd = effectiveRange.endTime ?? latestTime;
-  const domainEnd = Math.max(rawDomainEnd, latestTime);
+  const refDate = new Date(resolvedNowMs);
+  const todayStartUtc = Date.UTC(refDate.getUTCFullYear(), refDate.getUTCMonth(), refDate.getUTCDate(), 0, 0, 0, 0);
+  const todayEndUtc = Date.UTC(refDate.getUTCFullYear(), refDate.getUTCMonth(), refDate.getUTCDate(), 23, 59, 59, 999);
+
+  let domainEnd = Math.max(rawDomainEnd, latestTime);
+  if (isIntradayFilter && domainStart === todayStartUtc && rawDomainEnd === todayEndUtc) {
+    domainEnd = Math.min(todayEndUtc, Math.max(resolvedNowMs, latestTime));
+  }
   const evolutionMeta = buildEvolutionTimelineConfig(domainStart, domainEnd, isIntradayFilter);
 
   if (evolutionSeries.length > 0) {
