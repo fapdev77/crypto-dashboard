@@ -1759,6 +1759,8 @@
     "portfolio": {
       "title": "Rendimiento del Portafolio",
       "subtitle": "Evolución institucional, flujo de caja, funding y análisis de volatilidad",
+      "noticeSubtitle": "Informativo de evolución patrimonial, flujo de caja, funding, tarifas de trading y volatilidad",
+      "noticeClosedOnly": "Los datos analizados se refieren a transacciones ya realizadas y consolidadas; el PnL de posiciones abiertas no se considera.",
       "consolidatedUsd": "Consolidado (USD)",
       "consolidatedUsdTooltip": "Convierte todas las métricas de rendimiento en equivalente USD",
       "nativeAsset": "{{asset}} Nativo",

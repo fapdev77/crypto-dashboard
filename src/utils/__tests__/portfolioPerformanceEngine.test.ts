@@ -541,7 +541,7 @@ describe('portfolioPerformanceEngine', () => {
 
     expect(res.evolutionMeta?.granularity).toBe('intraday');
     expect(res.evolutionMeta?.domainStart).toBe(dayStart);
-    expect(res.evolutionMeta?.domainEnd).toBe(dayEnd);
+    expect(res.evolutionMeta?.domainEnd).toBe(nowMs);
 
     // First point anchored to 00:00Z with 0 gain; last point capped at nowMs (14:00Z), not 23:59Z
     expect(res.evolutionSeries.length).toBeLessThanOrEqual(80);

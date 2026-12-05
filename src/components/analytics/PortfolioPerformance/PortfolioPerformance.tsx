@@ -5,6 +5,7 @@ import {
   Download,
   ChevronDown,
   Loader2,
+  AlertCircle,
 } from 'lucide-react';
 import {
   usePortfolioPerformance,
@@ -207,9 +208,6 @@ export function PortfolioPerformance() {
                 {t('analytics.common.calculatingUsd', 'Calculating USD asset valuations...')}
               </span>
             )}
-            <span className="text-[11px] text-fg-muted">
-              {t('analytics.portfolio.subtitle', 'Institutional evolution, cash flow, funding & volatility analytics')}
-            </span>
           </div>
         </div>
 
@@ -253,6 +251,18 @@ export function PortfolioPerformance() {
               </button>
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Informational Warning Notices below sync controls */}
+      <div className="bg-surface border border-line rounded-xl p-3.5 space-y-2 text-xs text-fg-muted font-sans shadow-sm">
+        <div className="flex items-start gap-2.5">
+          <AlertCircle className="w-4 h-4 text-warning shrink-0 mt-0.5" />
+          <span className="text-fg">{t('analytics.portfolio.noticeSubtitle', 'Informativo de evolução patrimonial, fluxo de caixa, funding e trading fees e volatilidade')}</span>
+        </div>
+        <div className="flex items-start gap-2.5">
+          <AlertCircle className="w-4 h-4 text-warning shrink-0 mt-0.5" />
+          <span className="text-fg">{t('analytics.portfolio.noticeClosedOnly', 'Os dados analisados são referentes às transações já realizadas e consolidadas, PnL de posições abertas não são consideradas.')}</span>
         </div>
       </div>
 
