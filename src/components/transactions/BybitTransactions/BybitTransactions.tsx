@@ -8,6 +8,7 @@ import { usePrivacy } from '../../../context/PrivacyContext';
 import { usePagination } from '../../../hooks/usePagination';
 import { Pagination } from '../../ui/Pagination';
 import { StatusAndSyncBadge } from '../../ui/StatusAndSyncBadge';
+import { SyncErrorBanner } from '../../ui/SyncErrorBanner';
 import { AppTooltip } from '../../ui/Tooltip';
 import { BybitTransactionRow } from './BybitTransactionRow';
 import { BybitTransactionFilters } from './BybitTransactionFilters';
@@ -155,6 +156,9 @@ export function BybitTransactions() {
           )}
         </div>
       </div>
+
+      {/* Sync Error Summary Banner */}
+      <SyncErrorBanner error={error} />
 
       {/* Filters */}
       <BybitTransactionFilters filters={filters} setFilters={setFilters} availableCurrencies={availableCurrencies} />
@@ -315,12 +319,7 @@ export function BybitTransactions() {
         <MissingRatesNotice currencies={stats.missingRates} />
       )}
 
-      {/* Error */}
-      {error && (
-        <div className="p-4 bg-danger/10 border border-danger/30 text-danger rounded text-sm">
-          {error}
-        </div>
-      )}
+
 
       {/* Loading */}
       {isLoading && filteredEntries.length === 0 && (
