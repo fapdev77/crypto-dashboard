@@ -1,3 +1,10 @@
+# [2.61.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.60.1...v2.61.0) (2026-12-10)
+
+
+### Features
+
+* **transactions:** add SyncErrorBanner to exchange views ([04a49ed](https://github.com/fapdev77/crypto-dashboard/commit/04a49ed5a940ff465c61efde7b488fe5d1b36e15))
+
 ## [2.60.1](https://github.com/fapdev77/crypto-dashboard/compare/v2.60.0...v2.60.1) (2026-12-04)
 
 
