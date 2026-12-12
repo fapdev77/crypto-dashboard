@@ -6,6 +6,7 @@ import { useConsolidatedTransactions, ConsolidatedTxFilters, defaultConsolidated
 import { useFormatCurrency } from '../../../hooks/useFormatCurrency';
 import { usePrivacy } from '../../../context/PrivacyContext';
 import { StatusAndSyncBadge } from '../../ui/StatusAndSyncBadge';
+import { SyncErrorBanner } from '../../ui/SyncErrorBanner';
 import { AppTooltip } from '../../ui/Tooltip';
 import { ConsolidatedTransactionFilters } from './ConsolidatedTransactionFilters';
 import { ConsolidatedNetChangeReport } from './ConsolidatedNetChangeReport';
@@ -263,6 +264,9 @@ export function ConsolidatedTransactions() {
         </div>
       </div>
 
+      {/* Sync Error Summary Banner */}
+      <SyncErrorBanner error={error} />
+
       {/* Filter Bar */}
       <ConsolidatedTransactionFilters
         filters={filters}
@@ -466,12 +470,7 @@ export function ConsolidatedTransactions() {
         <MissingRatesNotice currencies={stats.missingRates} />
       )}
 
-      {/* Error Notice */}
-      {error && (
-        <div className="p-4 bg-danger/10 border border-danger/30 text-danger rounded-lg text-sm">
-          {error}
-        </div>
-      )}
+
 
       {/* Main Consolidated Net Change Report */}
       <ConsolidatedNetChangeReport
