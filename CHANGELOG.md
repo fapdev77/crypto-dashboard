@@ -1,3 +1,10 @@
+## [2.61.1](https://github.com/fapdev77/crypto-dashboard/compare/v2.61.0...v2.61.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **hooks:** isolate key toggling effects in sync and polling hooks ([a206ec0](https://github.com/fapdev77/crypto-dashboard/commit/a206ec0b243c35ed0017d5397fcc8f71c5879cb4))
+
 # [2.61.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.60.1...v2.61.0) (2026-12-10)
 
 
