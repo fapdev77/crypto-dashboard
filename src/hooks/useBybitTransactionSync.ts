@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { useApiKeysStore } from '../store/apiKeysStore';
+import { useEffect, useMemo, useRef } from 'react';
+import { ApiCredentials, useApiKeysStore } from '../store/apiKeysStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { useSyncCoordinatorStore } from '../store/syncCoordinatorStore';
 import { BybitTransactionService } from '../services/bybit/BybitTransactionService';
@@ -30,17 +30,40 @@ export function useBybitTransactionSync() {
     setBybitTxSyncError,
   } = useSyncCoordinatorStore();
 
+  const activeBybitIdsSignature = useMemo(
+    () =>
+      keys
+        .filter(k => k.exchange === 'bybit' && k.isActive)
+        .map(k => k.id)
+        .sort()
+        .join(','),
+    [keys]
+  );
+  const prevActiveBybitIdsRef = useRef<Set<string> | null>(null);
+
   useEffect(() => {
-    const bybitKeys = keys.filter(k => k.exchange === 'bybit' && k.isActive);
-    if (useMockData || bybitKeys.length === 0) return;
+    if (useMockData) {
+      prevActiveBybitIdsRef.current = null;
+      return;
+    }
+
+    const bybitKeys = useApiKeysStore.getState().keys.filter(k => k.exchange === 'bybit' && k.isActive);
+    if (bybitKeys.length === 0) {
+      prevActiveBybitIdsRef.current = new Set();
+      return;
+    }
+
+    const prevIds = prevActiveBybitIdsRef.current;
+    prevActiveBybitIdsRef.current = new Set(bybitKeys.map(k => k.id));
 
     const service = new BybitTransactionService();
 
-    const initialSync = async () => {
-      // Skip if synced recently (avoid re-sync on Fast Refresh / HMR)
+    const syncKeys = async (targetKeys: ApiCredentials[], respectInterval: boolean) => {
+      if (targetKeys.length === 0) return;
+
       const now = Date.now();
       const intervalMs = (historyCacheInterval || 5) * 60 * 1000;
-      if (now - bybitTxLastSyncTime < intervalMs && bybitTxLastSyncTime > 0) return;
+      if (respectInterval && now - bybitTxLastSyncTime < intervalMs && bybitTxLastSyncTime > 0) return;
 
       setIsBybitTxSyncing(true);
       setBybitTxProgress({ pct: 0, records: 0 });
@@ -51,11 +74,8 @@ export function useBybitTransactionSync() {
         let isIncremental = false;
 
         const syncErrors: string[] = [];
-        for (const key of bybitKeys) {
+        for (const key of targetKeys) {
           try {
-            // Check if cache already exists in IndexedDB
-            // If yes: incremental sync from latest cached timestamp
-            // If no: full progressive deep sync (backfill up to 2 years)
             const meta = await getBybitTxLogMeta(key.id);
             if (meta && meta.latestTransactionTime > 0) {
               isIncremental = true;
@@ -76,9 +96,10 @@ export function useBybitTransactionSync() {
         }
         const fetchEndTime = Date.now();
 
-        // Reload full cache after sync
+        // Reload full cache after sync for all active Bybit keys
+        const activeBybitKeys = useApiKeysStore.getState().keys.filter(k => k.exchange === 'bybit' && k.isActive);
         const allEntries: any[] = [];
-        for (const key of bybitKeys) {
+        for (const key of activeBybitKeys) {
           const cached = await getBybitTxLogCache(key.id);
           allEntries.push(...cached);
         }
@@ -90,7 +111,6 @@ export function useBybitTransactionSync() {
         const writeElapsed = writeEndTime - fetchEndTime;
         const totalSec = (writeEndTime - startTime) / 1000;
 
-        // Update metadata
         const allTimes = allEntries.map((e: any) => e.transactionTime);
         if (allTimes.length > 0) {
           setBybitTxLatestTransactionTime(Math.max(...allTimes));
@@ -101,7 +121,7 @@ export function useBybitTransactionSync() {
 
         if (syncErrors.length > 0) {
           setBybitTxSyncError(syncErrors.join('; '));
-        } else {
+        } else if (targetKeys.length === activeBybitKeys.length) {
           setBybitTxSyncError(null);
         }
 
@@ -123,11 +143,31 @@ export function useBybitTransactionSync() {
       }
     };
 
-    // On mount: smart sync — incremental if cache exists, deep sync if not
-    initialSync();
+    const reloadCacheOnly = async () => {
+      const allEntries: any[] = [];
+      for (const key of bybitKeys) {
+        const cached = await getBybitTxLogCache(key.id);
+        allEntries.push(...cached);
+      }
+      allEntries.sort((a, b) => b.transactionTime - a.transactionTime);
+      setCachedTxLog(allEntries as any);
+      setBybitTxTotalRecords(allEntries.length);
+    };
+
+    if (prevIds === null) {
+      syncKeys(bybitKeys, true);
+    } else {
+      const newlyActivated = bybitKeys.filter(k => !prevIds.has(k.id));
+      if (newlyActivated.length > 0) {
+        syncKeys(newlyActivated, false);
+      } else {
+        reloadCacheOnly();
+      }
+    }
 
     const handleClearEvent = () => {
-      initialSync();
+      const activeBybitKeys = useApiKeysStore.getState().keys.filter(k => k.exchange === 'bybit' && k.isActive);
+      syncKeys(activeBybitKeys, true);
     };
     window.addEventListener('transactions-cache-cleared', handleClearEvent);
     window.addEventListener('history-cache-cleared', handleClearEvent);
@@ -138,13 +178,16 @@ export function useBybitTransactionSync() {
       const store = useSyncCoordinatorStore.getState();
       if (store.isBybitTxSyncing) return;
 
+      const activeBybitKeys = useApiKeysStore.getState().keys.filter(k => k.exchange === 'bybit' && k.isActive);
+      if (activeBybitKeys.length === 0) return;
+
       setIsBybitTxSyncing(true);
       try {
         const startTime = Date.now();
         let totalNewRecords = 0;
 
         const syncErrors: string[] = [];
-        for (const key of bybitKeys) {
+        for (const key of activeBybitKeys) {
           try {
             const meta = await getBybitTxLogMeta(key.id);
             if (meta && meta.latestTransactionTime > 0) {
@@ -157,9 +200,8 @@ export function useBybitTransactionSync() {
         }
         const fetchEndTime = Date.now();
 
-        // Reload cache
         const allEntries: any[] = [];
-        for (const key of bybitKeys) {
+        for (const key of activeBybitKeys) {
           const cached = await getBybitTxLogCache(key.id);
           allEntries.push(...cached);
         }
@@ -203,5 +245,5 @@ export function useBybitTransactionSync() {
       window.removeEventListener('history-cache-cleared', handleClearEvent);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keys, useMockData, historyCacheInterval]);
+  }, [activeBybitIdsSignature, useMockData, historyCacheInterval]);
 }

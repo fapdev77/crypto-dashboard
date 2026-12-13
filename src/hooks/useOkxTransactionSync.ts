@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { useApiKeysStore } from '../store/apiKeysStore';
+import { useEffect, useMemo, useRef } from 'react';
+import { ApiCredentials, useApiKeysStore } from '../store/apiKeysStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { useSyncCoordinatorStore } from '../store/syncCoordinatorStore';
 import { OkxTransactionService } from '../services/okx/OkxTransactionService';
@@ -24,17 +24,40 @@ export function useOkxTransactionSync() {
     setCachedOkxTxLog,
   } = useSyncCoordinatorStore();
 
+  const activeOkxIdsSignature = useMemo(
+    () =>
+      keys
+        .filter(k => k.exchange === 'okx' && k.isActive)
+        .map(k => k.id)
+        .sort()
+        .join(','),
+    [keys]
+  );
+  const prevActiveOkxIdsRef = useRef<Set<string> | null>(null);
+
   useEffect(() => {
-    const okxKeys = keys.filter(k => k.exchange === 'okx' && k.isActive);
-    if (useMockData || okxKeys.length === 0) return;
+    if (useMockData) {
+      prevActiveOkxIdsRef.current = null;
+      return;
+    }
+
+    const okxKeys = useApiKeysStore.getState().keys.filter(k => k.exchange === 'okx' && k.isActive);
+    if (okxKeys.length === 0) {
+      prevActiveOkxIdsRef.current = new Set();
+      return;
+    }
+
+    const prevIds = prevActiveOkxIdsRef.current;
+    prevActiveOkxIdsRef.current = new Set(okxKeys.map(k => k.id));
 
     const service = new OkxTransactionService();
 
-    const initialSync = async () => {
-      // Skip if synced recently (avoid re-sync on Fast Refresh / HMR)
+    const syncKeys = async (targetKeys: ApiCredentials[], respectInterval: boolean) => {
+      if (targetKeys.length === 0) return;
+
       const now = Date.now();
       const intervalMs = (historyCacheInterval || 5) * 60 * 1000;
-      if (now - okxTxLastSyncTime < intervalMs && okxTxLastSyncTime > 0) return;
+      if (respectInterval && now - okxTxLastSyncTime < intervalMs && okxTxLastSyncTime > 0) return;
 
       setIsOkxTxSyncing(true);
       setOkxTxProgress({ pct: 0, records: 0 });
@@ -45,7 +68,7 @@ export function useOkxTransactionSync() {
         let isIncremental = false;
 
         const syncErrors: string[] = [];
-        for (const key of okxKeys) {
+        for (const key of targetKeys) {
           try {
             const meta = await getOkxTxLogMeta(key.id);
             if (meta && meta.latestTransactionTime > 0) {
@@ -67,9 +90,9 @@ export function useOkxTransactionSync() {
         }
         const fetchEndTime = Date.now();
 
-        // Reload full cache after sync
+        const activeOkxKeys = useApiKeysStore.getState().keys.filter(k => k.exchange === 'okx' && k.isActive);
         const allEntries: any[] = [];
-        for (const key of okxKeys) {
+        for (const key of activeOkxKeys) {
           const cached = await getOkxTxLogCache(key.id);
           allEntries.push(...cached);
         }
@@ -81,7 +104,6 @@ export function useOkxTransactionSync() {
         const writeElapsed = writeEndTime - fetchEndTime;
         const totalSec = (writeEndTime - startTime) / 1000;
 
-        // Update metadata
         const allTimes = allEntries.map((e: any) => e.transactionTime);
         if (allTimes.length > 0) {
           setOkxTxLatestTransactionTime(Math.max(...allTimes));
@@ -92,7 +114,7 @@ export function useOkxTransactionSync() {
 
         if (syncErrors.length > 0) {
           useSyncCoordinatorStore.getState().setOkxTxSyncError(syncErrors.join('; '));
-        } else {
+        } else if (targetKeys.length === activeOkxKeys.length) {
           useSyncCoordinatorStore.getState().setOkxTxSyncError(null);
         }
 
@@ -114,10 +136,31 @@ export function useOkxTransactionSync() {
       }
     };
 
-    initialSync();
+    const reloadCacheOnly = async () => {
+      const allEntries: any[] = [];
+      for (const key of okxKeys) {
+        const cached = await getOkxTxLogCache(key.id);
+        allEntries.push(...cached);
+      }
+      allEntries.sort((a, b) => b.transactionTime - a.transactionTime);
+      setCachedOkxTxLog(allEntries as any);
+      setOkxTxTotalRecords(allEntries.length);
+    };
+
+    if (prevIds === null) {
+      syncKeys(okxKeys, true);
+    } else {
+      const newlyActivated = okxKeys.filter(k => !prevIds.has(k.id));
+      if (newlyActivated.length > 0) {
+        syncKeys(newlyActivated, false);
+      } else {
+        reloadCacheOnly();
+      }
+    }
 
     const handleClearEvent = () => {
-      initialSync();
+      const activeOkxKeys = useApiKeysStore.getState().keys.filter(k => k.exchange === 'okx' && k.isActive);
+      syncKeys(activeOkxKeys, true);
     };
     window.addEventListener('transactions-cache-cleared', handleClearEvent);
     window.addEventListener('history-cache-cleared', handleClearEvent);
@@ -173,5 +216,6 @@ export function useOkxTransactionSync() {
       window.removeEventListener('transactions-cache-cleared', handleClearEvent);
       window.removeEventListener('history-cache-cleared', handleClearEvent);
     };
-  }, [keys, useMockData, historyCacheInterval]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeOkxIdsSignature, useMockData, historyCacheInterval]);
 }
