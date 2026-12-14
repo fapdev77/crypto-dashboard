@@ -6,6 +6,8 @@ import {
   buildEvolutionTimelineConfig,
   formatEvolutionXTick,
   getDenominationDecimals,
+  formatDenominationValue,
+  formatChartAxisTick,
 } from '../../../utils/portfolioPerformanceEngine';
 import { TrendingUp, Activity } from 'lucide-react';
 import { formatFullDateTime } from '../../../utils/dateTimeHelper';
@@ -16,6 +18,65 @@ interface Props {
   evolutionMeta?: EvolutionTimelineMeta;
   denomination: string;
   isPrivateMode: boolean;
+}
+
+export interface BalanceEvolutionTooltipProps {
+  active?: boolean;
+  payload?: readonly { payload?: EvolutionPoint }[];
+  denomination: string;
+  isPrivateMode: boolean;
+  locale: string;
+  t: (key: string, defaultValue: string) => string;
+}
+
+export function BalanceEvolutionTooltip({
+  active,
+  payload,
+  denomination,
+  isPrivateMode,
+  locale,
+  t,
+}: BalanceEvolutionTooltipProps) {
+  if (!active || !payload || !payload.length || !payload[0].payload) return null;
+  const data = payload[0].payload;
+  const otherOpGain = data.otherOpGain ?? 0;
+  const formatGain = (val: number) =>
+    isPrivateMode
+      ? '****'
+      : `${formatDenominationValue(val, denomination, { showPlus: true })} ${denomination}`;
+
+  return (
+    <div className="bg-elevated border border-line p-3 rounded-lg shadow-xl text-xs space-y-1.5">
+      <div className="font-semibold text-fg border-b border-line pb-1 font-mono tabular-nums">
+        {formatFullDateTime(data.timestamp, {
+          locale,
+          monthFormat: 'short',
+          includeYear: true,
+          includeSeconds: false,
+          timeZone: 'UTC',
+        })}{' '}
+        <span className="text-[10px] text-fg-muted font-sans font-normal">(UTC)</span>
+      </div>
+      <div className="flex items-center justify-between gap-5 text-tone-amber">
+        <span>{t('analytics.portfolio.evolution.tradingGainLabel', 'Trading Gain')}:</span>
+        <span className="font-mono tabular-nums text-right">{formatGain(data.tradingGain)}</span>
+      </div>
+      <div className="flex items-center justify-between gap-5 text-success">
+        <span>{t('analytics.portfolio.evolution.fundingGainLabel', 'Funding Gain')}:</span>
+        <span className="font-mono tabular-nums text-right">{formatGain(data.fundingGain)}</span>
+      </div>
+      {otherOpGain !== 0 && (
+        <div className="flex items-center justify-between gap-5 text-tone-cyan">
+          <span>{t('analytics.portfolio.evolution.otherOpsLabel', 'Other Ops')}:</span>
+          <span className="font-mono tabular-nums text-right">{formatGain(otherOpGain)}</span>
+        </div>
+      )}
+      <div className="flex items-center justify-between gap-5 text-fg font-bold pt-1 border-t border-line/60">
+        <span>{t('analytics.portfolio.evolution.totalCombinedLabel', 'Total Combined')}:</span>
+        <span className="font-mono tabular-nums text-right">{formatGain(data.totalGain)}</span>
+      </div>
+    </div>
+  );
 }
 
 export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSection({
@@ -54,21 +115,10 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
     }
   }, [resolvedMeta?.granularity, t]);
 
-  const formatYAxisTick = (rawValue: unknown): string => {
-    if (isPrivateMode) return '****';
-    const num = Number(rawValue);
-    if (!Number.isFinite(num)) return '';
-    if (num === 0) return '0';
-    const abs = Math.abs(num);
-    if (abs >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`;
-    if (abs >= 10_000) return `${(num / 1_000).toFixed(1)}k`;
-    if (abs >= 1) {
-      return num.toFixed(decimals === 2 ? 2 : 4).replace(/\.?0+$/, '');
-    }
-    return num.toFixed(decimals).replace(/\.?0+$/, '');
-  };
+  const formatYAxisTick = (rawValue: unknown): string =>
+    formatChartAxisTick(rawValue, denomination, isPrivateMode);
 
-  const yAxisWidth = isPrivateMode ? 46 : (decimals === 2 ? 58 : 74);
+  const yAxisWidth = isPrivateMode ? 46 : (decimals === 2 ? 62 : 84);
 
   const customTooltip = ({
     active,
@@ -76,43 +126,16 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
   }: {
     active?: boolean;
     payload?: readonly { payload?: EvolutionPoint }[];
-  }) => {
-    if (!active || !payload || !payload.length || !payload[0].payload) return null;
-    const data = payload[0].payload;
-    const otherOpGain = data.otherOpGain ?? 0;
-    return (
-      <div className="bg-elevated border border-line p-3 rounded-lg shadow-xl text-xs space-y-1.5 font-mono tabular-nums">
-        <div className="font-semibold text-fg border-b border-line pb-1">
-          {formatFullDateTime(data.timestamp, {
-            locale: i18n.language,
-            monthFormat: 'short',
-            includeYear: true,
-            includeSeconds: false,
-            timeZone: 'UTC',
-          })}{' '}
-          <span className="text-[10px] text-fg-muted">(UTC)</span>
-        </div>
-        <div className="flex justify-between gap-4 text-tone-amber">
-          <span>{t('analytics.portfolio.evolution.tradingGainLabel', 'Trading Gain')}:</span>
-          <span>{isPrivateMode ? '****' : `${data.tradingGain > 0 ? '+' : ''}${data.tradingGain} ${denomination}`}</span>
-        </div>
-        <div className="flex justify-between gap-4 text-success">
-          <span>{t('analytics.portfolio.evolution.fundingGainLabel', 'Funding Gain')}:</span>
-          <span>{isPrivateMode ? '****' : `${data.fundingGain > 0 ? '+' : ''}${data.fundingGain} ${denomination}`}</span>
-        </div>
-        {otherOpGain !== 0 && (
-          <div className="flex justify-between gap-4 text-tone-cyan">
-            <span>{t('analytics.portfolio.evolution.otherOpsLabel', 'Other Ops')}:</span>
-            <span>{isPrivateMode ? '****' : `${otherOpGain > 0 ? '+' : ''}${otherOpGain} ${denomination}`}</span>
-          </div>
-        )}
-        <div className="flex justify-between gap-4 text-fg font-bold pt-1 border-t border-line/60">
-          <span>{t('analytics.portfolio.evolution.totalCombinedLabel', 'Total Combined')}:</span>
-          <span>{isPrivateMode ? '****' : `${data.totalGain > 0 ? '+' : ''}${data.totalGain} ${denomination}`}</span>
-        </div>
-      </div>
-    );
-  };
+  }) => (
+    <BalanceEvolutionTooltip
+      active={active}
+      payload={payload}
+      denomination={denomination}
+      isPrivateMode={isPrivateMode}
+      locale={i18n.language}
+      t={t}
+    />
+  );
 
   const renderXAxis = () => {
     if (!resolvedMeta) {

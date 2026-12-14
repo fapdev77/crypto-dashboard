@@ -469,6 +469,39 @@ export function getDenominationDecimals(denomination: string): number {
   return 8;
 }
 
+export function formatDenominationValue(
+  val: number,
+  denomination: string,
+  options: { showPlus?: boolean } = {}
+): string {
+  const decimals = getDenominationDecimals(denomination);
+  const eps = Math.pow(10, -decimals) / 2;
+  const safeVal = !Number.isFinite(val) || Math.abs(val) < eps ? 0 : val;
+  const sign = safeVal > 0 && options.showPlus ? '+' : safeVal < 0 ? '-' : '';
+  return `${sign}${Math.abs(safeVal).toFixed(decimals)}`;
+}
+
+export function formatChartAxisTick(
+  rawValue: unknown,
+  denomination: string,
+  isPrivateMode = false
+): string {
+  if (isPrivateMode) return '****';
+  const num = Number(rawValue);
+  if (!Number.isFinite(num)) return '';
+  const decimals = getDenominationDecimals(denomination);
+  const eps = Math.pow(10, -decimals) / 2;
+  if (Math.abs(num) < eps) return '0';
+  const abs = Math.abs(num);
+  if (abs >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`;
+  if (abs >= 10_000) return `${(num / 1_000).toFixed(1)}k`;
+  const fixed = abs >= 1
+    ? num.toFixed(decimals === 2 ? 2 : 4)
+    : num.toFixed(decimals);
+  const trimmed = fixed.replace(/\.?0+$/, '');
+  return trimmed === '' || trimmed === '-' ? '0' : trimmed;
+}
+
 export function getDefaultMilestoneStepForAsset(asset: string): number {
   const code = (asset || '').toUpperCase().trim();
   if (code === 'BTC') return 2500;

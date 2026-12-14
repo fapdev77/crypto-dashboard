@@ -3,14 +3,18 @@ import '@testing-library/jest-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, fireEvent } from '@testing-library/react';
 import { PrimaryResultSection } from '../PrimaryResultSection';
-import { BalanceEvolutionSection } from '../BalanceEvolutionSection';
+import { BalanceEvolutionSection, BalanceEvolutionTooltip } from '../BalanceEvolutionSection';
 import { OperationsAndFeesSection } from '../OperationsAndFeesSection';
 import { AdvancedPerformanceSection } from '../AdvancedPerformanceSection';
 import { TemporalPerformanceSection } from '../TemporalPerformanceSection';
 import { PriceMilestoneSection } from '../PriceMilestoneSection';
 import { PortfolioPerformanceFilters } from '../PortfolioPerformanceFilters';
 import { PortfolioPerformance } from '../PortfolioPerformance';
-import { buildEvolutionTimelineConfig } from '../../../../utils/portfolioPerformanceEngine';
+import {
+  buildEvolutionTimelineConfig,
+  formatDenominationValue,
+  formatChartAxisTick,
+} from '../../../../utils/portfolioPerformanceEngine';
 import {
   PrimaryResultMetrics,
   OperationsResultMetrics,
@@ -387,6 +391,45 @@ describe('PortfolioPerformance Suite', () => {
       />
     );
     expect(screen.getAllByText('No operational activity recorded in this UTC timeframe.')).toHaveLength(2);
+  });
+
+  it('formats tiny crypto values in BalanceEvolutionTooltip and chart axes without scientific notation', () => {
+    expect(formatDenominationValue(-7e-8, 'BTC', { showPlus: true })).toBe('-0.00000007');
+    expect(formatDenominationValue(-4.4e-7, 'BTC', { showPlus: true })).toBe('-0.00000044');
+    expect(formatDenominationValue(-5.1e-7, 'BTC', { showPlus: true })).toBe('-0.00000051');
+    expect(formatDenominationValue(-1e-12, 'BTC', { showPlus: true })).toBe('0.00000000');
+    expect(formatDenominationValue(0.00015, 'BTC', { showPlus: true })).toBe('+0.00015000');
+    expect(formatChartAxisTick(-6e-8, 'BTC', false)).toBe('-0.00000006');
+    expect(formatChartAxisTick(-1e-12, 'BTC', false)).toBe('0');
+    expect(formatChartAxisTick(15000, 'USD', false)).toBe('15.0k');
+
+    const ts = Date.UTC(2026, 11, 14, 1, 49, 0);
+    renderTransactionUi(
+      <BalanceEvolutionTooltip
+        active={true}
+        payload={[
+          {
+            payload: {
+              timestamp: ts,
+              dateStr: '01:49',
+              tradingGain: -7e-8,
+              fundingGain: -4.4e-7,
+              otherOpGain: 0,
+              totalGain: -5.1e-7,
+            },
+          },
+        ]}
+        denomination="BTC"
+        isPrivateMode={false}
+        locale="en-US"
+        t={(_k, def) => def}
+      />
+    );
+
+    expect(screen.getByText('-0.00000007 BTC')).toBeInTheDocument();
+    expect(screen.getByText('-0.00000044 BTC')).toBeInTheDocument();
+    expect(screen.getByText('-0.00000051 BTC')).toBeInTheDocument();
+    expect(screen.queryByText(/e-/i)).not.toBeInTheDocument();
   });
 });
 

@@ -55,7 +55,7 @@ export const PrimaryResultSection = React.memo(function PrimaryResultSection({ m
           <div className="flex items-center gap-2 mt-2 text-sm text-fg-muted font-mono tabular-nums">
             <span>{t('analytics.portfolio.primary.absoluteGain', 'Absolute Gain')}:</span>
             <span className={`font-bold ${isPositive ? 'text-success' : 'text-danger'}`}>
-              {maskVal(`${isPositive ? '+' : ''}${metrics.absoluteGain} ${denomination}`)}
+              {maskVal(`${parseFloat(metrics.absoluteGain) > 0 && !metrics.absoluteGain.startsWith('-') ? '+' : ''}${metrics.absoluteGain} ${denomination}`)}
             </span>
             {denomination !== 'USD' && (
               <span className="text-xs text-fg-muted">

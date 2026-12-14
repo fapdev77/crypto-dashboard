@@ -16,7 +16,11 @@ import {
   Cell,
 } from 'recharts';
 
-import { getDenominationDecimals } from '../../../utils/portfolioPerformanceEngine';
+import {
+  getDenominationDecimals,
+  formatDenominationValue,
+  formatChartAxisTick,
+} from '../../../utils/portfolioPerformanceEngine';
 
 interface Props {
   dayOfWeek: {
@@ -42,6 +46,7 @@ export const TemporalPerformanceSection = React.memo(function TemporalPerformanc
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'dayOfWeek' | 'timeOfDay'>('dayOfWeek');
   const decimals = getDenominationDecimals(denomination);
+  const yAxisWidth = isPrivateMode ? 46 : (decimals === 2 ? 62 : 84);
 
   const maskVal = (val: string | number) => {
     if (isPrivateMode) return '****';
@@ -50,8 +55,7 @@ export const TemporalPerformanceSection = React.memo(function TemporalPerformanc
 
   const formatGain = (val: number) => {
     if (isPrivateMode) return '****';
-    const sign = val > 0 ? '+' : '';
-    return `${sign}${val.toFixed(decimals)} ${denomination}`;
+    return `${formatDenominationValue(val, denomination, { showPlus: true })} ${denomination}`;
   };
 
   const localizeDay = (name: string) =>
@@ -151,40 +155,50 @@ export const TemporalPerformanceSection = React.memo(function TemporalPerformanc
                       axisLine={{ stroke: 'var(--line)' }}
                     />
                     <YAxis
+                      width={yAxisWidth}
                       stroke="var(--fg-muted)"
                       fontSize={10}
                       tickLine={false}
                       axisLine={{ stroke: 'var(--line)' }}
-                      tickFormatter={(val) => isPrivateMode ? '****' : String(val)}
+                      tickFormatter={(val) => formatChartAxisTick(val, denomination, isPrivateMode)}
                     />
                     <RechartsTooltip
                       content={({ active, payload }) => {
                         if (active && payload && payload.length) {
                           const data = payload[0].payload as DayOfWeekItem;
+                          const otherOpGain = data.otherOpGain ?? 0;
                           return (
-                            <div className="bg-elevated border border-line p-3 rounded-lg shadow-xl text-xs space-y-1 font-mono tabular-nums">
+                            <div className="bg-elevated border border-line p-3 rounded-lg shadow-xl text-xs space-y-1">
                               <p className="font-bold font-sans text-fg border-b border-line pb-1">
                                 {localizeDay(data.dayName)} (UTC)
                               </p>
                               <div className="flex justify-between gap-4 text-fg-muted">
                                 <span>{t('analytics.portfolio.temporal.operationsLabel', 'Operations')}:</span>
-                                <span className="text-fg">{maskVal(data.trades)}</span>
+                                <span className="font-mono tabular-nums text-fg">{maskVal(data.trades)}</span>
                               </div>
                               <div className="flex justify-between gap-4 text-fg-muted">
                                 <span>{t('analytics.portfolio.temporal.tradingResult', 'Trading Result')}:</span>
-                                <span className={data.tradingGain >= 0 ? 'text-success' : 'text-danger'}>
+                                <span className={`font-mono tabular-nums ${data.tradingGain >= 0 ? 'text-success' : 'text-danger'}`}>
                                   {formatGain(data.tradingGain)}
                                 </span>
                               </div>
                               <div className="flex justify-between gap-4 text-fg-muted">
                                 <span>{t('analytics.portfolio.temporal.fundingResult', 'Funding Result')}:</span>
-                                <span className={data.fundingGain >= 0 ? 'text-success' : 'text-danger'}>
+                                <span className={`font-mono tabular-nums ${data.fundingGain >= 0 ? 'text-success' : 'text-danger'}`}>
                                   {formatGain(data.fundingGain)}
                                 </span>
                               </div>
+                              {otherOpGain !== 0 && (
+                                <div className="flex justify-between gap-4 text-fg-muted">
+                                  <span>{t('analytics.portfolio.evolution.otherOpsLabel', 'Other Ops')}:</span>
+                                  <span className={`font-mono tabular-nums ${otherOpGain >= 0 ? 'text-success' : 'text-danger'}`}>
+                                    {formatGain(otherOpGain)}
+                                  </span>
+                                </div>
+                              )}
                               <div className="flex justify-between gap-4 text-fg-muted pt-1 border-t border-line">
                                 <span className="font-bold text-fg">{t('analytics.portfolio.temporal.totalResult', 'Total Result')}:</span>
-                                <span className={`font-bold ${data.totalGain >= 0 ? 'text-success' : 'text-danger'}`}>
+                                <span className={`font-mono tabular-nums font-bold ${data.totalGain >= 0 ? 'text-success' : 'text-danger'}`}>
                                   {formatGain(data.totalGain)}
                                 </span>
                               </div>
@@ -264,7 +278,7 @@ export const TemporalPerformanceSection = React.memo(function TemporalPerformanc
                   <div className="text-lg font-bold text-fg">
                     {timeOfDay.bestTime.period}
                   </div>
-                  <div className="text-xs font-mono font-bold text-success mt-1">
+                  <div className="text-xs font-mono tabular-nums font-bold text-success mt-1">
                     {formatGain(timeOfDay.bestTime.gain)}
                   </div>
                 </div>
@@ -281,7 +295,7 @@ export const TemporalPerformanceSection = React.memo(function TemporalPerformanc
                   <div className="text-lg font-bold text-fg">
                     {timeOfDay.worstTime.period}
                   </div>
-                  <div className="text-xs font-mono font-bold text-danger mt-1">
+                  <div className="text-xs font-mono tabular-nums font-bold text-danger mt-1">
                     {formatGain(timeOfDay.worstTime.gain)}
                   </div>
                 </div>
@@ -308,16 +322,18 @@ export const TemporalPerformanceSection = React.memo(function TemporalPerformanc
                       axisLine={{ stroke: 'var(--line)' }}
                     />
                     <YAxis
+                      width={yAxisWidth}
                       stroke="var(--fg-muted)"
                       fontSize={10}
                       tickLine={false}
                       axisLine={{ stroke: 'var(--line)' }}
-                      tickFormatter={(val) => isPrivateMode ? '****' : String(val)}
+                      tickFormatter={(val) => formatChartAxisTick(val, denomination, isPrivateMode)}
                     />
                     <RechartsTooltip
                       content={({ active, payload }) => {
                         if (active && payload && payload.length) {
                           const data = payload[0].payload as TimeOfDayItem;
+                          const otherOpGain = data.otherOpGain ?? 0;
                           return (
                             <div className="bg-elevated border border-line p-3 rounded-lg shadow-xl text-xs space-y-1">
                               <p className="font-bold text-fg border-b border-line pb-1">
@@ -325,23 +341,31 @@ export const TemporalPerformanceSection = React.memo(function TemporalPerformanc
                               </p>
                               <div className="flex justify-between gap-4 text-fg-muted">
                                 <span>{t('analytics.portfolio.temporal.operationsLabel', 'Operations')}:</span>
-                                <span className="font-mono text-fg">{maskVal(data.trades)}</span>
+                                <span className="font-mono tabular-nums text-fg">{maskVal(data.trades)}</span>
                               </div>
                               <div className="flex justify-between gap-4 text-fg-muted">
                                 <span>{t('analytics.portfolio.temporal.tradingResult', 'Trading Result')}:</span>
-                                <span className={`font-mono ${data.tradingGain >= 0 ? 'text-success' : 'text-danger'}`}>
+                                <span className={`font-mono tabular-nums ${data.tradingGain >= 0 ? 'text-success' : 'text-danger'}`}>
                                   {formatGain(data.tradingGain)}
                                 </span>
                               </div>
                               <div className="flex justify-between gap-4 text-fg-muted">
                                 <span>{t('analytics.portfolio.temporal.fundingResult', 'Funding Result')}:</span>
-                                <span className={`font-mono ${data.fundingGain >= 0 ? 'text-success' : 'text-danger'}`}>
+                                <span className={`font-mono tabular-nums ${data.fundingGain >= 0 ? 'text-success' : 'text-danger'}`}>
                                   {formatGain(data.fundingGain)}
                                 </span>
                               </div>
+                              {otherOpGain !== 0 && (
+                                <div className="flex justify-between gap-4 text-fg-muted">
+                                  <span>{t('analytics.portfolio.evolution.otherOpsLabel', 'Other Ops')}:</span>
+                                  <span className={`font-mono tabular-nums ${otherOpGain >= 0 ? 'text-success' : 'text-danger'}`}>
+                                    {formatGain(otherOpGain)}
+                                  </span>
+                                </div>
+                              )}
                               <div className="flex justify-between gap-4 text-fg-muted pt-1 border-t border-line">
                                 <span className="font-bold text-fg">{t('analytics.portfolio.temporal.totalResult', 'Total Result')}:</span>
-                                <span className={`font-mono font-bold ${data.totalGain >= 0 ? 'text-success' : 'text-danger'}`}>
+                                <span className={`font-mono tabular-nums font-bold ${data.totalGain >= 0 ? 'text-success' : 'text-danger'}`}>
                                   {formatGain(data.totalGain)}
                                 </span>
                               </div>
