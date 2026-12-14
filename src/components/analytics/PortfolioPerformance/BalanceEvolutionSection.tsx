@@ -1,7 +1,25 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
-import { EvolutionPoint, EvolutionTimelineMeta } from '../../../hooks/usePortfolioPerformance';
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  LineChart,
+  Line,
+  ComposedChart,
+  Bar,
+  Cell,
+  ReferenceLine,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from 'recharts';
+import {
+  EvolutionPoint,
+  EvolutionTimelineMeta,
+  DailyPerformancePoint,
+} from '../../../hooks/usePortfolioPerformance';
 import {
   buildEvolutionTimelineConfig,
   formatEvolutionXTick,
@@ -9,41 +27,51 @@ import {
   formatDenominationValue,
   formatChartAxisTick,
 } from '../../../utils/portfolioPerformanceEngine';
-import { TrendingUp, Activity } from 'lucide-react';
+import { TrendingUp, Activity, Scale, BarChart3 } from 'lucide-react';
 import { formatFullDateTime } from '../../../utils/dateTimeHelper';
+
+export type FeeComparisonMode = 'all' | 'funding' | 'tradingFee' | 'netFees';
 
 interface Props {
   series?: EvolutionPoint[];
   evolutionSeries?: EvolutionPoint[];
   evolutionMeta?: EvolutionTimelineMeta;
+  dailySeries?: DailyPerformancePoint[];
   denomination: string;
   isPrivateMode: boolean;
 }
 
-export interface BalanceEvolutionTooltipProps {
+type TranslateFn = (key: string, defaultValue: string) => string;
+
+export interface TradingEvolutionTooltipProps {
   active?: boolean;
   payload?: readonly { payload?: EvolutionPoint }[];
   denomination: string;
   isPrivateMode: boolean;
   locale: string;
-  t: (key: string, defaultValue: string) => string;
+  t: TranslateFn;
 }
 
-export function BalanceEvolutionTooltip({
+export function TradingEvolutionTooltip({
   active,
   payload,
   denomination,
   isPrivateMode,
   locale,
   t,
-}: BalanceEvolutionTooltipProps) {
+}: TradingEvolutionTooltipProps) {
   if (!active || !payload || !payload.length || !payload[0].payload) return null;
   const data = payload[0].payload;
-  const otherOpGain = data.otherOpGain ?? 0;
+  const grossTrading = data.grossTradingGain ?? data.tradingGain;
+  const tradingFee = data.tradingFee ?? 0;
+
   const formatGain = (val: number) =>
     isPrivateMode
       ? '****'
       : `${formatDenominationValue(val, denomination, { showPlus: true })} ${denomination}`;
+
+  const feeTone =
+    tradingFee < 0 ? 'text-danger' : tradingFee > 0 ? 'text-success' : 'text-fg-muted';
 
   return (
     <div className="bg-elevated border border-line p-3 rounded-lg shadow-xl text-xs space-y-1.5">
@@ -57,23 +85,162 @@ export function BalanceEvolutionTooltip({
         })}{' '}
         <span className="text-[10px] text-fg-muted font-sans font-normal">(UTC)</span>
       </div>
-      <div className="flex items-center justify-between gap-5 text-tone-amber">
-        <span>{t('analytics.portfolio.evolution.tradingGainLabel', 'Trading Gain')}:</span>
+      <div className="flex items-center justify-between gap-5 text-fg-muted">
+        <span>{t('analytics.portfolio.evolution.grossTradingPnlLabel', 'Gross Trade PnL')}:</span>
+        <span className="font-mono tabular-nums text-right text-fg">{formatGain(grossTrading)}</span>
+      </div>
+      <div className="flex items-center justify-between gap-5 text-fg-muted">
+        <span>{t('analytics.portfolio.evolution.tradingFeeLabel', 'Trading Fee')}:</span>
+        <span className={`font-mono tabular-nums text-right ${feeTone}`}>{formatGain(tradingFee)}</span>
+      </div>
+      <div className="flex items-center justify-between gap-5 text-tone-amber font-bold pt-1 border-t border-line/60">
+        <span>{t('analytics.portfolio.evolution.netTradingPnlLabel', 'Net Trading PnL')}:</span>
         <span className="font-mono tabular-nums text-right">{formatGain(data.tradingGain)}</span>
       </div>
-      <div className="flex items-center justify-between gap-5 text-success">
-        <span>{t('analytics.portfolio.evolution.fundingGainLabel', 'Funding Gain')}:</span>
-        <span className="font-mono tabular-nums text-right">{formatGain(data.fundingGain)}</span>
+    </div>
+  );
+}
+
+export interface FeesComparisonTooltipProps {
+  active?: boolean;
+  payload?: readonly { payload?: EvolutionPoint }[];
+  denomination: string;
+  isPrivateMode: boolean;
+  locale: string;
+  mode: FeeComparisonMode;
+  t: TranslateFn;
+}
+
+export function FeesComparisonTooltip({
+  active,
+  payload,
+  denomination,
+  isPrivateMode,
+  locale,
+  mode,
+  t,
+}: FeesComparisonTooltipProps) {
+  if (!active || !payload || !payload.length || !payload[0].payload) return null;
+  const data = payload[0].payload;
+  const fundingFee = data.fundingGain;
+  const tradingFee = data.tradingFee ?? 0;
+  const netFees = data.netFees ?? fundingFee + tradingFee;
+
+  const formatGain = (val: number) =>
+    isPrivateMode
+      ? '****'
+      : `${formatDenominationValue(val, denomination, { showPlus: true })} ${denomination}`;
+
+  const showFunding = mode === 'all' || mode === 'funding';
+  const showTradingFee = mode === 'all' || mode === 'tradingFee';
+  const showNetFees = mode === 'all' || mode === 'netFees';
+
+  return (
+    <div className="bg-elevated border border-line p-3 rounded-lg shadow-xl text-xs space-y-1.5">
+      <div className="font-semibold text-fg border-b border-line pb-1 font-mono tabular-nums">
+        {formatFullDateTime(data.timestamp, {
+          locale,
+          monthFormat: 'short',
+          includeYear: true,
+          includeSeconds: false,
+          timeZone: 'UTC',
+        })}{' '}
+        <span className="text-[10px] text-fg-muted font-sans font-normal">(UTC)</span>
       </div>
-      {otherOpGain !== 0 && (
-        <div className="flex items-center justify-between gap-5 text-tone-cyan">
-          <span>{t('analytics.portfolio.evolution.otherOpsLabel', 'Other Ops')}:</span>
-          <span className="font-mono tabular-nums text-right">{formatGain(otherOpGain)}</span>
+      {showFunding && (
+        <div className="flex items-center justify-between gap-5 text-success">
+          <span>{t('analytics.portfolio.evolution.fundingFeeLabel', 'Funding Fee')}:</span>
+          <span className="font-mono tabular-nums text-right">{formatGain(fundingFee)}</span>
         </div>
       )}
-      <div className="flex items-center justify-between gap-5 text-fg font-bold pt-1 border-t border-line/60">
-        <span>{t('analytics.portfolio.evolution.totalCombinedLabel', 'Total Combined')}:</span>
-        <span className="font-mono tabular-nums text-right">{formatGain(data.totalGain)}</span>
+      {showTradingFee && (
+        <div className="flex items-center justify-between gap-5 text-danger">
+          <span>{t('analytics.portfolio.evolution.tradingFeeLabel', 'Trading Fee')}:</span>
+          <span className="font-mono tabular-nums text-right">{formatGain(tradingFee)}</span>
+        </div>
+      )}
+      {showNetFees && (
+        <div
+          className={`flex items-center justify-between gap-5 text-fg font-bold ${
+            mode === 'all' ? 'pt-1 border-t border-line/60' : ''
+          }`}
+        >
+          <span className="text-tone-cyan">
+            {t('analytics.portfolio.evolution.netFeesImpactLabel', 'Net Fees Impact')}:
+          </span>
+          <span className={`font-mono tabular-nums text-right ${netFees >= 0 ? 'text-success' : 'text-danger'}`}>
+            {formatGain(netFees)}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export interface CapitalTrajectoryTooltipProps {
+  active?: boolean;
+  payload?: readonly { payload?: DailyPerformancePoint }[];
+  denomination: string;
+  isPrivateMode: boolean;
+  t: TranslateFn;
+}
+
+export function CapitalTrajectoryTooltip({
+  active,
+  payload,
+  denomination,
+  isPrivateMode,
+  t,
+}: CapitalTrajectoryTooltipProps) {
+  if (!active || !payload || !payload.length || !payload[0].payload) return null;
+  const data = payload[0].payload;
+
+  const formatGain = (val: number) =>
+    isPrivateMode
+      ? '****'
+      : `${formatDenominationValue(val, denomination, { showPlus: true })} ${denomination}`;
+
+  return (
+    <div className="bg-elevated border border-line p-3 rounded-lg shadow-xl text-xs space-y-1.5">
+      <div className="flex items-center justify-between gap-4 border-b border-line pb-1">
+        <span className="font-semibold text-fg font-mono tabular-nums">
+          {data.dateKey} <span className="text-[10px] text-fg-muted font-sans font-normal">(UTC)</span>
+        </span>
+        <span className="text-[11px] text-fg-muted font-mono tabular-nums">
+          {isPrivateMode ? '****' : `${data.trades} ${t('analytics.portfolio.evolution.dailyTradesLabel', 'Trades')}`}
+        </span>
+      </div>
+      <div className="flex items-center justify-between gap-5">
+        <span className="text-fg-muted">{t('analytics.portfolio.evolution.dailyPnlLabel', 'Daily Net PnL')}:</span>
+        <span className={`font-mono tabular-nums font-bold ${data.dailyTotal >= 0 ? 'text-success' : 'text-danger'}`}>
+          {formatGain(data.dailyTotal)}
+        </span>
+      </div>
+      <div className="flex items-center justify-between gap-5 text-fg-muted">
+        <span>{t('analytics.portfolio.evolution.tradingGainLabel', 'Trading Gain')}:</span>
+        <span className="font-mono tabular-nums text-tone-amber">{formatGain(data.tradingGain)}</span>
+      </div>
+      <div className="flex items-center justify-between gap-5 text-fg-muted">
+        <span>{t('analytics.portfolio.evolution.fundingFeeLabel', 'Funding Fee')}:</span>
+        <span className={`font-mono tabular-nums ${data.fundingGain >= 0 ? 'text-success' : 'text-danger'}`}>
+          {formatGain(data.fundingGain)}
+        </span>
+      </div>
+      {data.otherOpGain !== 0 && (
+        <div className="flex items-center justify-between gap-5 text-fg-muted">
+          <span>{t('analytics.portfolio.evolution.otherOpsLabel', 'Other Ops')}:</span>
+          <span className="font-mono tabular-nums text-tone-cyan">{formatGain(data.otherOpGain)}</span>
+        </div>
+      )}
+      <div className="flex items-center justify-between gap-5 pt-1 border-t border-line/60 font-bold text-fg">
+        <span>{t('analytics.portfolio.evolution.cumulativeTrajectoryLabel', 'Cumulative Trajectory')}:</span>
+        <span className="font-mono tabular-nums text-accent">{formatGain(data.cumulativeTotal)}</span>
+      </div>
+      <div className="flex items-center justify-between gap-5 text-fg-muted">
+        <span>{t('analytics.portfolio.evolution.drawdownLabel', 'Drawdown from Peak')}:</span>
+        <span className={`font-mono tabular-nums ${data.drawdown < 0 ? 'text-danger' : 'text-fg-muted'}`}>
+          {formatGain(data.drawdown)}
+        </span>
       </div>
     </div>
   );
@@ -83,12 +250,28 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
   series: propSeries,
   evolutionSeries,
   evolutionMeta,
+  dailySeries = [],
   denomination,
   isPrivateMode,
 }: Props) {
   const { t, i18n } = useTranslation();
-  const series = propSeries || evolutionSeries || [];
+  const [feeViewMode, setFeeViewMode] = useState<FeeComparisonMode>('all');
+
   const decimals = getDenominationDecimals(denomination);
+  const rawSeries = propSeries || evolutionSeries || [];
+  const series = useMemo(
+    () =>
+      rawSeries.map((pt) => {
+        const tradingFee = pt.tradingFee ?? 0;
+        return {
+          ...pt,
+          grossTradingGain: pt.grossTradingGain ?? pt.tradingGain,
+          tradingFee,
+          netFees: pt.netFees ?? Number((pt.fundingGain + tradingFee).toFixed(decimals)),
+        };
+      }),
+    [rawSeries, decimals]
+  );
 
   const resolvedMeta = useMemo<EvolutionTimelineMeta | null>(() => {
     if (evolutionMeta) return evolutionMeta;
@@ -120,23 +303,6 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
 
   const yAxisWidth = isPrivateMode ? 46 : (decimals === 2 ? 62 : 84);
 
-  const customTooltip = ({
-    active,
-    payload,
-  }: {
-    active?: boolean;
-    payload?: readonly { payload?: EvolutionPoint }[];
-  }) => (
-    <BalanceEvolutionTooltip
-      active={active}
-      payload={payload}
-      denomination={denomination}
-      isPrivateMode={isPrivateMode}
-      locale={i18n.language}
-      t={t}
-    />
-  );
-
   const renderXAxis = () => {
     if (!resolvedMeta) {
       return <XAxis dataKey="dateStr" stroke="var(--fg-muted)" fontSize={10} tickLine={false} />;
@@ -163,6 +329,10 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
     'No operational activity recorded in this UTC timeframe.'
   );
 
+  const showFundingLine = feeViewMode === 'all' || feeViewMode === 'funding';
+  const showTradingFeeLine = feeViewMode === 'all' || feeViewMode === 'tradingFee';
+  const showNetFeesLine = feeViewMode === 'all' || feeViewMode === 'netFees';
+
   return (
     <div className="space-y-4">
       {/* Header */}
@@ -174,12 +344,90 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
         <span className="text-xs text-fg-muted font-mono tabular-nums">{progressionLabel}</span>
       </div>
 
+      {/* Chart 1: Total Capital Trajectory & Daily PnL (UTC) */}
+      <div className="bg-surface border border-line rounded-xl p-4 flex flex-col justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span className="text-xs font-semibold text-fg uppercase tracking-wider flex items-center gap-1.5">
+            <BarChart3 className="w-3.5 h-3.5 text-accent shrink-0" />
+            {t('analytics.portfolio.evolution.capitalTrajectoryTitle', 'Total Capital Trajectory & Daily PnL ({{denom}})', { denom: denomination })}
+          </span>
+          <div className="flex items-center gap-4 text-[11px] text-fg-muted">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span className="w-2.5 h-2.5 rounded-xs bg-success/75 inline-block" aria-hidden="true" />
+              <span>{t('analytics.portfolio.evolution.dailyPnlLabel', 'Daily Net PnL')}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span className="w-2.5 h-0.5 bg-accent inline-block" aria-hidden="true" />
+              <span>{t('analytics.portfolio.evolution.cumulativeTrajectoryLabel', 'Cumulative Trajectory')}</span>
+            </span>
+          </div>
+        </div>
+
+        <div className="h-60 w-full">
+          {dailySeries.length === 0 ? (
+            <div className="h-full w-full flex items-center justify-center text-xs text-fg-muted text-center px-4">
+              {emptyMessage}
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={dailySeries} margin={{ top: 10, right: 12, left: 4, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
+                <XAxis
+                  dataKey="dateLabel"
+                  minTickGap={18}
+                  stroke="var(--fg-muted)"
+                  fontSize={10}
+                  tickLine={false}
+                />
+                <YAxis
+                  width={yAxisWidth}
+                  stroke="var(--fg-muted)"
+                  fontSize={10}
+                  tickLine={false}
+                  tickFormatter={formatYAxisTick}
+                />
+                <ReferenceLine y={0} stroke="var(--line-strong)" strokeDasharray="3 3" />
+                <Tooltip
+                  content={({ active, payload }) => (
+                    <CapitalTrajectoryTooltip
+                      active={active}
+                      payload={payload as readonly { payload?: DailyPerformancePoint }[]}
+                      denomination={denomination}
+                      isPrivateMode={isPrivateMode}
+                      t={t}
+                    />
+                  )}
+                />
+                <Bar dataKey="dailyTotal" radius={[3, 3, 0, 0]} maxBarSize={28} isAnimationActive={false}>
+                  {dailySeries.map((entry, idx) => (
+                    <Cell
+                      key={`daily-${entry.dateKey}-${idx}`}
+                      fill={entry.dailyTotal >= 0 ? 'var(--success)' : 'var(--danger)'}
+                      fillOpacity={0.72}
+                    />
+                  ))}
+                </Bar>
+                <Line
+                  type="monotone"
+                  dataKey="cumulativeTotal"
+                  stroke="var(--accent)"
+                  strokeWidth={2.25}
+                  dot={dailySeries.length <= 2 ? { r: 3 } : false}
+                  activeDot={{ r: 4 }}
+                  isAnimationActive={false}
+                />
+              </ComposedChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Chart 1: Trading Gains Evolution */}
+        {/* Chart 2: Trading Gains Evolution */}
         <div className="bg-surface border border-line rounded-xl p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between gap-2 mb-3 min-h-[30px]">
             <span className="text-xs font-semibold text-fg uppercase tracking-wider flex items-center gap-1.5">
-              <Activity className="w-3.5 h-3.5 text-tone-amber" />
+              <Activity className="w-3.5 h-3.5 text-tone-amber shrink-0" />
               {t('analytics.portfolio.evolution.tradingEvolutionTitle', 'Trading Gains Evolution ({{denom}})', { denom: denomination })}
             </span>
           </div>
@@ -207,7 +455,19 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
                     tickLine={false}
                     tickFormatter={formatYAxisTick}
                   />
-                  <Tooltip content={customTooltip} />
+                  <ReferenceLine y={0} stroke="var(--line-strong)" strokeDasharray="3 3" />
+                  <Tooltip
+                    content={({ active, payload }) => (
+                      <TradingEvolutionTooltip
+                        active={active}
+                        payload={payload as readonly { payload?: EvolutionPoint }[]}
+                        denomination={denomination}
+                        isPrivateMode={isPrivateMode}
+                        locale={i18n.language}
+                        t={t}
+                      />
+                    )}
+                  />
                   <Area
                     type="monotone"
                     dataKey="tradingGain"
@@ -223,13 +483,69 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
           </div>
         </div>
 
-        {/* Chart 2: Funding Gains Evolution */}
+        {/* Chart 3: Funding vs. Trading Fees Comparison */}
         <div className="bg-surface border border-line rounded-xl p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold text-fg uppercase tracking-wider flex items-center gap-1.5">
-              <TrendingUp className="w-3.5 h-3.5 text-success" />
-              {t('analytics.portfolio.evolution.fundingEvolutionTitle', 'Funding Gains Evolution ({{denom}})', { denom: denomination })}
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3 min-h-[30px]">
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className="text-xs font-semibold text-fg uppercase tracking-wider flex items-center gap-1.5">
+                <Scale className="w-3.5 h-3.5 text-success shrink-0" />
+                {t('analytics.portfolio.evolution.feesComparisonTitle', 'Funding vs. Trading Fees ({{denom}})', { denom: denomination })}
+              </span>
+              <div className="flex items-center gap-3 flex-wrap text-[11px] text-fg-muted">
+                {showFundingLine && (
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <span className="w-2.5 h-0.5 bg-success inline-block" aria-hidden="true" />
+                    <span>{t('analytics.portfolio.evolution.fundingFeeLabel', 'Funding Fee')}</span>
+                  </span>
+                )}
+                {showTradingFeeLine && (
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <span className="w-2.5 h-0.5 bg-danger inline-block" aria-hidden="true" />
+                    <span>{t('analytics.portfolio.evolution.tradingFeeLabel', 'Trading Fee')}</span>
+                  </span>
+                )}
+                {showNetFeesLine && (
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <span
+                      className={`w-3 border-t-2 border-tone-cyan inline-block ${
+                        feeViewMode === 'all' ? 'border-dashed' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>{t('analytics.portfolio.evolution.netFeesLabel', 'Net Fees')}</span>
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div
+              role="group"
+              aria-label={t('analytics.portfolio.evolution.feeModeAriaLabel', 'Fee series visibility')}
+              className="flex flex-wrap items-center gap-0.5 bg-elevated p-0.5 rounded-lg border border-line shrink-0 max-w-full"
+            >
+              {(
+                [
+                  { id: 'all', label: t('analytics.portfolio.evolution.feeModeAll', 'All') },
+                  { id: 'funding', label: t('analytics.portfolio.evolution.feeModeFunding', 'Funding Fee') },
+                  { id: 'tradingFee', label: t('analytics.portfolio.evolution.feeModeTradingFee', 'Trading Fee') },
+                  { id: 'netFees', label: t('analytics.portfolio.evolution.feeModeNetFees', 'Net Fees') },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  aria-pressed={feeViewMode === opt.id}
+                  onClick={() => setFeeViewMode(opt.id)}
+                  className={`px-2 py-1 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    feeViewMode === opt.id
+                      ? 'bg-accent text-fg shadow-sm'
+                      : 'text-fg-muted hover:text-fg hover:bg-line/40'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="h-56 w-full">
@@ -239,13 +555,7 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={series} margin={{ top: 10, right: 12, left: 4, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="fundingGainGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="var(--success)" stopOpacity={0.4} />
-                      <stop offset="95%" stopColor="var(--success)" stopOpacity={0.0} />
-                    </linearGradient>
-                  </defs>
+                <LineChart data={series} margin={{ top: 10, right: 12, left: 4, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
                   {renderXAxis()}
                   <YAxis
@@ -255,17 +565,55 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
                     tickLine={false}
                     tickFormatter={formatYAxisTick}
                   />
-                  <Tooltip content={customTooltip} />
-                  <Area
-                    type="monotone"
-                    dataKey="fundingGain"
-                    stroke="var(--success)"
-                    strokeWidth={2}
-                    fillOpacity={1}
-                    fill="url(#fundingGainGrad)"
-                    isAnimationActive={false}
+                  <ReferenceLine y={0} stroke="var(--line-strong)" strokeDasharray="3 3" />
+                  <Tooltip
+                    content={({ active, payload }) => (
+                      <FeesComparisonTooltip
+                        active={active}
+                        payload={payload as readonly { payload?: EvolutionPoint }[]}
+                        denomination={denomination}
+                        isPrivateMode={isPrivateMode}
+                        locale={i18n.language}
+                        mode={feeViewMode}
+                        t={t}
+                      />
+                    )}
                   />
-                </AreaChart>
+                  {showFundingLine && (
+                    <Line
+                      type="monotone"
+                      dataKey="fundingGain"
+                      stroke="var(--success)"
+                      strokeWidth={2}
+                      dot={false}
+                      activeDot={{ r: 4 }}
+                      isAnimationActive={false}
+                    />
+                  )}
+                  {showTradingFeeLine && (
+                    <Line
+                      type="monotone"
+                      dataKey="tradingFee"
+                      stroke="var(--danger)"
+                      strokeWidth={2}
+                      dot={false}
+                      activeDot={{ r: 4 }}
+                      isAnimationActive={false}
+                    />
+                  )}
+                  {showNetFeesLine && (
+                    <Line
+                      type="monotone"
+                      dataKey="netFees"
+                      stroke="var(--tone-cyan)"
+                      strokeWidth={2}
+                      strokeDasharray={feeViewMode === 'all' ? '5 3' : undefined}
+                      dot={false}
+                      activeDot={{ r: 4 }}
+                      isAnimationActive={false}
+                    />
+                  )}
+                </LineChart>
               </ResponsiveContainer>
             )}
           </div>

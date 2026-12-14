@@ -549,4 +549,89 @@ describe('portfolioPerformanceEngine', () => {
     expect(res.evolutionSeries[0].tradingGain).toBe(0);
     expect(res.evolutionSeries[res.evolutionSeries.length - 1].timestamp).toBe(nowMs);
   });
+
+  it('separates grossTradingGain, signed tradingFee, and pure fundingGain, and builds dailySeries with drawdown', () => {
+    const t1 = Date.UTC(2026, 11, 10, 8, 0, 0, 0);
+    const t2 = Date.UTC(2026, 11, 10, 16, 0, 0, 0);
+    const t3 = Date.UTC(2026, 11, 11, 12, 0, 0, 0);
+
+    const bybitEntries = [
+      // Day 1 Trade: gross +100, fee 5 paid => change +95
+      makeBybit({
+        transactionTime: t1,
+        type: 'TRADE',
+        side: 'Buy',
+        cashFlow: '100',
+        fee: '5',
+        funding: '0',
+        change: '95',
+        cashBalance: '1095',
+      }),
+      // Day 1 Funding: +10 received
+      makeBybit({
+        transactionTime: t2,
+        type: 'SETTLEMENT',
+        side: 'None',
+        cashFlow: '0',
+        fee: '0',
+        funding: '10',
+        change: '10',
+        cashBalance: '1105',
+      }),
+      // Day 2 Trade: gross -30, fee 2 paid => change -32
+      makeBybit({
+        transactionTime: t3,
+        type: 'TRADE',
+        side: 'Sell',
+        cashFlow: '-30',
+        fee: '2',
+        funding: '0',
+        change: '-32',
+        cashBalance: '1073',
+      }),
+    ];
+
+    const unified = normalizeAllPerformanceEntries({ bybitEntries, bitgetEntries: [], okxEntries: [] });
+    const filters = makeFilters({ denomination: 'USD', timePeriod: 0 });
+    const scoped = scopePerformanceEntries(unified, filters, { startTime: null, endTime: null });
+    const res = computePortfolioPerformance({
+      ...scoped,
+      filters,
+      tokenRates: {},
+      fiatRates: {},
+      locale: 'en-US',
+    });
+
+    const lastEvo = res.evolutionSeries[res.evolutionSeries.length - 1];
+    expect(lastEvo.grossTradingGain).toBe(70); // 100 - 30
+    expect(lastEvo.tradingFee).toBe(-7);      // -(5 + 2) signed cash impact
+    expect(lastEvo.tradingGain).toBe(63);     // 70 - 7 net trading PnL
+    expect(lastEvo.fundingGain).toBe(10);     // pure funding fee
+    expect(lastEvo.netFees).toBe(3);          // 10 + (-7) net fees impact
+
+    expect(res.operations.feesPaid).toBe('7.00');
+    expect(res.operations.netFunding).toBe('10.00');
+
+    expect(res.dailySeries).toHaveLength(2);
+    expect(res.dailySeries![0]).toMatchObject({
+      dateKey: '2026-12-10',
+      trades: 1,
+      tradingGain: 95,
+      fundingGain: 10,
+      tradingFee: -5,
+      dailyTotal: 105,
+      cumulativeTotal: 105,
+      drawdown: 0,
+    });
+    expect(res.dailySeries![1]).toMatchObject({
+      dateKey: '2026-12-11',
+      trades: 1,
+      tradingGain: -32,
+      fundingGain: 0,
+      tradingFee: -2,
+      dailyTotal: -32,
+      cumulativeTotal: 73,
+      drawdown: -32,
+    });
+  });
 });
