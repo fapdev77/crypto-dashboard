@@ -376,9 +376,12 @@ describe('PortfolioPerformance Suite', () => {
             otherOpGain: 0,
             dailyTotal: 0.00019,
             cumulativeTotal: 0.00019,
+            capitalBalance: 0.24669,
             drawdown: 0,
           },
         ]}
+        initialBalance="0.24650000"
+        finalBalance="0.24669000"
         denomination="BTC"
         isPrivateMode={false}
       />
@@ -386,6 +389,8 @@ describe('PortfolioPerformance Suite', () => {
 
     expect(screen.getByText('Balance Evolution & Capital Trajectory')).toBeInTheDocument();
     expect(screen.getByText('Intraday Progression · 4h Ticks (UTC)')).toBeInTheDocument();
+    expect(screen.getByText('0.24650000 BTC')).toBeInTheDocument();
+    expect(screen.getByText('0.24669000 BTC')).toBeInTheDocument();
     const trajectoryHeading = screen.getByText('Total Capital Trajectory & Daily PnL (BTC)');
     const tradingHeading = screen.getByText('Trading Gains Evolution (BTC)');
     const feesHeading = screen.getByText('Funding vs. Trading Fees (BTC)');
@@ -550,8 +555,10 @@ describe('PortfolioPerformance Suite', () => {
               fundingGain: -4.4e-7,
               tradingFee: -2e-8,
               otherOpGain: 0,
+              netTransfer: 0.01,
               dailyTotal: -5.1e-7,
               cumulativeTotal: -5.1e-7,
+              capitalBalance: 0.24999949,
               drawdown: -5.1e-7,
             },
           },
@@ -562,6 +569,9 @@ describe('PortfolioPerformance Suite', () => {
       />
     );
     expect(screen.getByText('3 Trades')).toBeInTheDocument();
+    expect(screen.getByText('Total Capital:')).toBeInTheDocument();
+    expect(screen.getByText('0.24999949 BTC')).toBeInTheDocument();
+    expect(screen.getByText('+0.01000000 BTC')).toBeInTheDocument();
     expect(screen.getAllByText('-0.00000051 BTC')).toHaveLength(3);
   });
 });

@@ -1955,6 +1955,11 @@
         "capitalTrajectoryTitle": "Traiettoria Capitale Totale e PnL Giornaliero ({{denom}})",
         "dailyPnlLabel": "PnL Netto Giornaliero",
         "cumulativeTrajectoryLabel": "Traiettoria Cumulativa",
+        "totalCapitalLabel": "Capitale Totale",
+        "cumulativePnlLabel": "PnL Cumulativo",
+        "netTransfersLabel": "Trasferimenti Netti",
+        "initialBalanceShort": "Iniziale",
+        "finalBalanceShort": "Finale",
         "drawdownLabel": "Drawdown dal Picco",
         "dailyTradesLabel": "Trade"
       },

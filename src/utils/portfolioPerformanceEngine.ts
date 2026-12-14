@@ -77,8 +77,10 @@ export interface DailyPerformancePoint {
   fundingGain: number;
   tradingFee: number;
   otherOpGain: number;
+  netTransfer?: number;
   dailyTotal: number;
   cumulativeTotal: number;
+  capitalBalance?: number;
   drawdown: number;
 }
 
@@ -1100,6 +1102,7 @@ export function computePortfolioPerformance(params: {
 
   // Daily operational buckets (strictly UTC YYYY-MM-DD, excluding pure transfers)
   const dailyMap: Record<string, { trading: number; funding: number; tradingFee: number; otherOp: number; total: number; trades: number }> = {};
+  const dailyTransferMap: Record<string, number> = {};
 
   // Day of week buckets (UTC 0=Sun..6=Sat)
   const dayOfWeekMap: Record<number, { trades: number; trading: number; funding: number; otherOp: number; total: number }> = {
@@ -1188,6 +1191,7 @@ export function computePortfolioPerformance(params: {
     if (e.operationalBucket === 'inflow') {
       const absDenom = Math.abs(valDenom);
       totalInflow = totalInflow.plus(new Big(absDenom));
+      dailyTransferMap[dateKey] = (dailyTransferMap[dateKey] || 0) + absDenom;
       if (!e.isSpotSwap) {
         depositsInPeriod = depositsInPeriod.plus(new Big(absDenom));
       }
@@ -1197,6 +1201,7 @@ export function computePortfolioPerformance(params: {
     if (e.operationalBucket === 'outflow') {
       const absDenom = Math.abs(valDenom);
       totalOutflow = totalOutflow.plus(new Big(absDenom));
+      dailyTransferMap[dateKey] = (dailyTransferMap[dateKey] || 0) - absDenom;
       if (!e.isSpotSwap) {
         withdrawalsInPeriod = withdrawalsInPeriod.plus(new Big(absDenom));
       }
@@ -1640,13 +1645,25 @@ export function computePortfolioPerformance(params: {
     }
   }
 
-  // Build UTC daily trajectory & drawdown series from dailyMap
-  const sortedDateKeys = Object.keys(dailyMap).sort();
+  // Build UTC daily capital trajectory, daily net PnL & drawdown series
+  const sortedDateKeys = Array.from(
+    new Set([...Object.keys(dailyMap), ...Object.keys(dailyTransferMap)])
+  ).sort();
   let runningDailyCumulative = 0;
   let peakCumulative = 0;
+  let runningCapital = initialBalanceBig.toNumber();
   const dailySeries: DailyPerformancePoint[] = sortedDateKeys.map((dateKey) => {
-    const bucket = dailyMap[dateKey];
+    const bucket = dailyMap[dateKey] || {
+      trading: 0,
+      funding: 0,
+      tradingFee: 0,
+      otherOp: 0,
+      total: 0,
+      trades: 0,
+    };
+    const netTransfer = dailyTransferMap[dateKey] || 0;
     runningDailyCumulative += bucket.total;
+    runningCapital += bucket.total + netTransfer;
     peakCumulative = Math.max(peakCumulative, runningDailyCumulative);
     const drawdown = runningDailyCumulative - peakCumulative;
     const [yr, mo, dy] = dateKey.split('-').map(Number);
@@ -1664,8 +1681,10 @@ export function computePortfolioPerformance(params: {
       fundingGain: Number(bucket.funding.toFixed(decimals)),
       tradingFee: Number(bucket.tradingFee.toFixed(decimals)),
       otherOpGain: Number(bucket.otherOp.toFixed(decimals)),
+      netTransfer: Number(netTransfer.toFixed(decimals)),
       dailyTotal: Number(bucket.total.toFixed(decimals)),
       cumulativeTotal: Number(runningDailyCumulative.toFixed(decimals)),
+      capitalBalance: Number(runningCapital.toFixed(decimals)),
       drawdown: Number(drawdown.toFixed(decimals)),
     };
   });
