@@ -1,3 +1,10 @@
+# [2.63.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.62.0...v2.63.0) (2026-12-14)
+
+
+### Features
+
+* **analytics:** add fee comparison and capital trajectory charts to BalanceEvolutionSection ([50ee944](https://github.com/fapdev77/crypto-dashboard/commit/50ee9446066c5bc54331648c7d99761da8d4c5f6))
+
 # [2.62.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.61.1...v2.62.0) (2026-12-14)
 
 
