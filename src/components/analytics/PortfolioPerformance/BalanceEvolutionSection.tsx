@@ -27,10 +27,14 @@ import {
   formatDenominationValue,
   formatChartAxisTick,
 } from '../../../utils/portfolioPerformanceEngine';
-import { TrendingUp, Activity, Scale, BarChart3 } from 'lucide-react';
+import { TrendingUp, Activity, Scale, BarChart3, Check } from 'lucide-react';
 import { formatFullDateTime } from '../../../utils/dateTimeHelper';
 
-export type FeeComparisonMode = 'all' | 'funding' | 'tradingFee' | 'netFees';
+export interface FeeSeriesVisibility {
+  funding: boolean;
+  tradingFee: boolean;
+  netFees: boolean;
+}
 
 interface Props {
   series?: EvolutionPoint[];
@@ -107,7 +111,7 @@ export interface FeesComparisonTooltipProps {
   denomination: string;
   isPrivateMode: boolean;
   locale: string;
-  mode: FeeComparisonMode;
+  visibility: FeeSeriesVisibility;
   t: TranslateFn;
 }
 
@@ -117,10 +121,15 @@ export function FeesComparisonTooltip({
   denomination,
   isPrivateMode,
   locale,
-  mode,
+  visibility,
   t,
 }: FeesComparisonTooltipProps) {
   if (!active || !payload || !payload.length || !payload[0].payload) return null;
+  const showFunding = visibility.funding;
+  const showTradingFee = visibility.tradingFee;
+  const showNetFees = visibility.netFees;
+  if (!showFunding && !showTradingFee && !showNetFees) return null;
+
   const data = payload[0].payload;
   const fundingFee = data.fundingGain;
   const tradingFee = data.tradingFee ?? 0;
@@ -130,10 +139,6 @@ export function FeesComparisonTooltip({
     isPrivateMode
       ? '****'
       : `${formatDenominationValue(val, denomination, { showPlus: true })} ${denomination}`;
-
-  const showFunding = mode === 'all' || mode === 'funding';
-  const showTradingFee = mode === 'all' || mode === 'tradingFee';
-  const showNetFees = mode === 'all' || mode === 'netFees';
 
   return (
     <div className="bg-elevated border border-line p-3 rounded-lg shadow-xl text-xs space-y-1.5">
@@ -162,7 +167,7 @@ export function FeesComparisonTooltip({
       {showNetFees && (
         <div
           className={`flex items-center justify-between gap-5 text-fg font-bold ${
-            mode === 'all' ? 'pt-1 border-t border-line/60' : ''
+            showFunding || showTradingFee ? 'pt-1 border-t border-line/60' : ''
           }`}
         >
           <span className="text-tone-cyan">
@@ -255,7 +260,14 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
   isPrivateMode,
 }: Props) {
   const { t, i18n } = useTranslation();
-  const [feeViewMode, setFeeViewMode] = useState<FeeComparisonMode>('all');
+  const [feeVisibility, setFeeVisibility] = useState<FeeSeriesVisibility>({
+    funding: true,
+    tradingFee: true,
+    netFees: true,
+  });
+
+  const toggleFeeSeries = (key: keyof FeeSeriesVisibility) =>
+    setFeeVisibility((prev) => ({ ...prev, [key]: !prev[key] }));
 
   const decimals = getDenominationDecimals(denomination);
   const rawSeries = propSeries || evolutionSeries || [];
@@ -329,9 +341,11 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
     'No operational activity recorded in this UTC timeframe.'
   );
 
-  const showFundingLine = feeViewMode === 'all' || feeViewMode === 'funding';
-  const showTradingFeeLine = feeViewMode === 'all' || feeViewMode === 'tradingFee';
-  const showNetFeesLine = feeViewMode === 'all' || feeViewMode === 'netFees';
+  const showFundingLine = feeVisibility.funding;
+  const showTradingFeeLine = feeVisibility.tradingFee;
+  const showNetFeesLine = feeVisibility.netFees;
+  const hasAnyFeeSeries = showFundingLine || showTradingFeeLine || showNetFeesLine;
+  const isNetFeesDashed = showNetFeesLine && (showFundingLine || showTradingFeeLine);
 
   return (
     <div className="space-y-4">
@@ -485,65 +499,65 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
 
         {/* Chart 3: Funding vs. Trading Fees Comparison */}
         <div className="bg-surface border border-line rounded-xl p-4 flex flex-col justify-between">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-3 min-h-[30px]">
-            <div className="flex items-center gap-3 flex-wrap">
-              <span className="text-xs font-semibold text-fg uppercase tracking-wider flex items-center gap-1.5">
-                <Scale className="w-3.5 h-3.5 text-success shrink-0" />
-                {t('analytics.portfolio.evolution.feesComparisonTitle', 'Funding vs. Trading Fees ({{denom}})', { denom: denomination })}
-              </span>
-              <div className="flex items-center gap-3 flex-wrap text-[11px] text-fg-muted">
-                {showFundingLine && (
-                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                    <span className="w-2.5 h-0.5 bg-success inline-block" aria-hidden="true" />
-                    <span>{t('analytics.portfolio.evolution.fundingFeeLabel', 'Funding Fee')}</span>
-                  </span>
-                )}
-                {showTradingFeeLine && (
-                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                    <span className="w-2.5 h-0.5 bg-danger inline-block" aria-hidden="true" />
-                    <span>{t('analytics.portfolio.evolution.tradingFeeLabel', 'Trading Fee')}</span>
-                  </span>
-                )}
-                {showNetFeesLine && (
-                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                    <span
-                      className={`w-3 border-t-2 border-tone-cyan inline-block ${
-                        feeViewMode === 'all' ? 'border-dashed' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span>{t('analytics.portfolio.evolution.netFeesLabel', 'Net Fees')}</span>
-                  </span>
-                )}
-              </div>
-            </div>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-3 min-h-[30px]">
+            <span className="text-xs font-semibold text-fg uppercase tracking-wider flex items-center gap-1.5">
+              <Scale className="w-3.5 h-3.5 text-success shrink-0" />
+              {t('analytics.portfolio.evolution.feesComparisonTitle', 'Funding vs. Trading Fees ({{denom}})', { denom: denomination })}
+            </span>
 
             <div
               role="group"
               aria-label={t('analytics.portfolio.evolution.feeModeAriaLabel', 'Fee series visibility')}
-              className="flex flex-wrap items-center gap-0.5 bg-elevated p-0.5 rounded-lg border border-line shrink-0 max-w-full"
+              className="flex flex-wrap items-center gap-3.5 text-[11px]"
             >
               {(
                 [
-                  { id: 'all', label: t('analytics.portfolio.evolution.feeModeAll', 'All') },
-                  { id: 'funding', label: t('analytics.portfolio.evolution.feeModeFunding', 'Funding Fee') },
-                  { id: 'tradingFee', label: t('analytics.portfolio.evolution.feeModeTradingFee', 'Trading Fee') },
-                  { id: 'netFees', label: t('analytics.portfolio.evolution.feeModeNetFees', 'Net Fees') },
+                  {
+                    key: 'funding',
+                    checked: showFundingLine,
+                    label: t('analytics.portfolio.evolution.fundingFeeLabel', 'Funding Fee'),
+                    boxClass: 'border-success/70 bg-success/15 text-success',
+                    swatchClass: 'w-2.5 h-0.5 bg-success',
+                  },
+                  {
+                    key: 'tradingFee',
+                    checked: showTradingFeeLine,
+                    label: t('analytics.portfolio.evolution.tradingFeeLabel', 'Trading Fee'),
+                    boxClass: 'border-danger/70 bg-danger/15 text-danger',
+                    swatchClass: 'w-2.5 h-0.5 bg-danger',
+                  },
+                  {
+                    key: 'netFees',
+                    checked: showNetFeesLine,
+                    label: t('analytics.portfolio.evolution.netFeesLabel', 'Net Fees'),
+                    boxClass: 'border-tone-cyan/70 bg-tone-cyan/15 text-tone-cyan',
+                    swatchClass: `w-3 border-t-2 border-tone-cyan ${isNetFeesDashed ? 'border-dashed' : ''}`,
+                  },
                 ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  aria-pressed={feeViewMode === opt.id}
-                  onClick={() => setFeeViewMode(opt.id)}
-                  className={`px-2 py-1 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    feeViewMode === opt.id
-                      ? 'bg-accent text-fg shadow-sm'
-                      : 'text-fg-muted hover:text-fg hover:bg-line/40'
+              ).map((item) => (
+                <label
+                  key={item.key}
+                  className={`inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer select-none transition-opacity ${
+                    item.checked ? 'text-fg' : 'text-fg-muted/65'
                   }`}
                 >
-                  {opt.label}
-                </button>
+                  <input
+                    type="checkbox"
+                    checked={item.checked}
+                    onChange={() => toggleFeeSeries(item.key)}
+                    className="sr-only peer"
+                  />
+                  <span
+                    className={`w-3.5 h-3.5 rounded-[4px] border flex items-center justify-center transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-accent/60 ${
+                      item.checked ? item.boxClass : 'border-line-strong bg-elevated text-transparent'
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                  </span>
+                  <span className={`inline-block shrink-0 ${item.swatchClass}`} aria-hidden="true" />
+                  <span className="font-medium">{item.label}</span>
+                </label>
               ))}
             </div>
           </div>
@@ -552,6 +566,10 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
             {series.length === 0 ? (
               <div className="h-full w-full flex items-center justify-center text-xs text-fg-muted text-center px-4">
                 {emptyMessage}
+              </div>
+            ) : !hasAnyFeeSeries ? (
+              <div className="h-full w-full flex items-center justify-center text-xs text-fg-muted text-center px-4">
+                {t('analytics.portfolio.evolution.noFeeSeriesSelected', 'Select at least one fee series above to display.')}
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -574,7 +592,7 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
                         denomination={denomination}
                         isPrivateMode={isPrivateMode}
                         locale={i18n.language}
-                        mode={feeViewMode}
+                        visibility={feeVisibility}
                         t={t}
                       />
                     )}
@@ -607,7 +625,7 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
                       dataKey="netFees"
                       stroke="var(--tone-cyan)"
                       strokeWidth={2}
-                      strokeDasharray={feeViewMode === 'all' ? '5 3' : undefined}
+                      strokeDasharray={isNetFeesDashed ? '5 3' : undefined}
                       dot={false}
                       activeDot={{ r: 4 }}
                       isAnimationActive={false}

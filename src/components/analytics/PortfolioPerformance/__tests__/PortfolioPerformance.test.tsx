@@ -399,37 +399,26 @@ describe('PortfolioPerformance Suite', () => {
       trajectoryHeading.compareDocumentPosition(feesHeading) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
 
-    // Segmented fee visibility toggle switches cleanly between All, Funding Fee, Trading Fee, and Net Fees
-    const allBtn = screen.getByRole('button', { name: 'All' });
-    const fundingBtn = screen.getByRole('button', { name: 'Funding Fee' });
-    const tradingFeeBtn = screen.getByRole('button', { name: 'Trading Fee' });
-    const netFeesBtn = screen.getByRole('button', { name: 'Net Fees' });
-    expect(allBtn).toHaveAttribute('aria-pressed', 'true');
-    // All 3 legend markers + their 3 selector buttons are present in All mode
-    expect(screen.getAllByText('Funding Fee')).toHaveLength(2);
-    expect(screen.getAllByText('Trading Fee')).toHaveLength(2);
-    expect(screen.getAllByText('Net Fees')).toHaveLength(2);
+    // Interactive legend checkboxes toggle Funding Fee, Trading Fee, and Net Fees without button clutter
+    expect(screen.queryByRole('button', { name: 'All' })).not.toBeInTheDocument();
+    const fundingCheckbox = screen.getByRole('checkbox', { name: 'Funding Fee' });
+    const tradingFeeCheckbox = screen.getByRole('checkbox', { name: 'Trading Fee' });
+    const netFeesCheckbox = screen.getByRole('checkbox', { name: 'Net Fees' });
+    expect(fundingCheckbox).toBeChecked();
+    expect(tradingFeeCheckbox).toBeChecked();
+    expect(netFeesCheckbox).toBeChecked();
 
-    fireEvent.click(fundingBtn);
-    expect(fundingBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(allBtn).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getAllByText('Funding Fee')).toHaveLength(2);
-    expect(screen.getAllByText('Trading Fee')).toHaveLength(1);
-    expect(screen.getAllByText('Net Fees')).toHaveLength(1);
+    fireEvent.click(tradingFeeCheckbox);
+    expect(tradingFeeCheckbox).not.toBeChecked();
+    expect(fundingCheckbox).toBeChecked();
+    expect(netFeesCheckbox).toBeChecked();
 
-    fireEvent.click(tradingFeeBtn);
-    expect(tradingFeeBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(fundingBtn).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getAllByText('Trading Fee')).toHaveLength(2);
-    expect(screen.getAllByText('Funding Fee')).toHaveLength(1);
-    expect(screen.getAllByText('Net Fees')).toHaveLength(1);
-
-    fireEvent.click(netFeesBtn);
-    expect(netFeesBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(tradingFeeBtn).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getAllByText('Net Fees')).toHaveLength(2);
-    expect(screen.getAllByText('Funding Fee')).toHaveLength(1);
-    expect(screen.getAllByText('Trading Fee')).toHaveLength(1);
+    // Unchecking all 3 shows empty selection hint while keeping checkboxes accessible
+    fireEvent.click(fundingCheckbox);
+    fireEvent.click(netFeesCheckbox);
+    expect(screen.getByText('Select at least one fee series above to display.')).toBeInTheDocument();
+    fireEvent.click(netFeesCheckbox);
+    expect(screen.queryByText('Select at least one fee series above to display.')).not.toBeInTheDocument();
 
     const weekMeta = buildEvolutionTimelineConfig(Date.UTC(2026, 10, 26, 0, 0, 0), dayEnd, false);
     rerender(
@@ -497,7 +486,7 @@ describe('PortfolioPerformance Suite', () => {
     expect(screen.queryByText(/Funding Fee/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/e-/i)).not.toBeInTheDocument();
 
-    // 2. Fees Comparison Tooltip (All vs Funding only vs Net Fees only)
+    // 2. Fees Comparison Tooltip (all checked vs Funding only vs Net Fees only vs multi-subset)
     rerender(
       <FeesComparisonTooltip
         active={true}
@@ -505,7 +494,7 @@ describe('PortfolioPerformance Suite', () => {
         denomination="BTC"
         isPrivateMode={false}
         locale="en-US"
-        mode="all"
+        visibility={{ funding: true, tradingFee: true, netFees: true }}
         t={(_k, def) => def}
       />
     );
@@ -523,7 +512,7 @@ describe('PortfolioPerformance Suite', () => {
         denomination="BTC"
         isPrivateMode={false}
         locale="en-US"
-        mode="funding"
+        visibility={{ funding: true, tradingFee: false, netFees: false }}
         t={(_k, def) => def}
       />
     );
@@ -538,7 +527,7 @@ describe('PortfolioPerformance Suite', () => {
         denomination="BTC"
         isPrivateMode={false}
         locale="en-US"
-        mode="netFees"
+        visibility={{ funding: false, tradingFee: false, netFees: true }}
         t={(_k, def) => def}
       />
     );
