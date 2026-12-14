@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { useApiKeysStore } from '../store/apiKeysStore';
+import { useEffect, useMemo, useRef } from 'react';
+import { ApiCredentials, useApiKeysStore } from '../store/apiKeysStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { useSyncCoordinatorStore } from '../store/syncCoordinatorStore';
 import { BitgetTransactionService } from '../services/bitget/BitgetTransactionService';
@@ -24,17 +24,40 @@ export function useBitgetTransactionSync() {
     setCachedBitgetTxLog,
   } = useSyncCoordinatorStore();
 
+  const activeBitgetIdsSignature = useMemo(
+    () =>
+      keys
+        .filter(k => k.exchange === 'bitget' && k.isActive)
+        .map(k => k.id)
+        .sort()
+        .join(','),
+    [keys]
+  );
+  const prevActiveBitgetIdsRef = useRef<Set<string> | null>(null);
+
   useEffect(() => {
-    const bitgetKeys = keys.filter(k => k.exchange === 'bitget' && k.isActive);
-    if (useMockData || bitgetKeys.length === 0) return;
+    if (useMockData) {
+      prevActiveBitgetIdsRef.current = null;
+      return;
+    }
+
+    const bitgetKeys = useApiKeysStore.getState().keys.filter(k => k.exchange === 'bitget' && k.isActive);
+    if (bitgetKeys.length === 0) {
+      prevActiveBitgetIdsRef.current = new Set();
+      return;
+    }
+
+    const prevIds = prevActiveBitgetIdsRef.current;
+    prevActiveBitgetIdsRef.current = new Set(bitgetKeys.map(k => k.id));
 
     const service = new BitgetTransactionService();
 
-    const initialSync = async () => {
-      // Skip if synced recently (avoid re-sync on Fast Refresh / HMR)
+    const syncKeys = async (targetKeys: ApiCredentials[], respectInterval: boolean) => {
+      if (targetKeys.length === 0) return;
+
       const now = Date.now();
       const intervalMs = (historyCacheInterval || 5) * 60 * 1000;
-      if (now - bitgetTxLastSyncTime < intervalMs && bitgetTxLastSyncTime > 0) return;
+      if (respectInterval && now - bitgetTxLastSyncTime < intervalMs && bitgetTxLastSyncTime > 0) return;
 
       setIsBitgetTxSyncing(true);
       setBitgetTxProgress({ pct: 0, records: 0 });
@@ -45,7 +68,7 @@ export function useBitgetTransactionSync() {
         let isIncremental = false;
 
         const syncErrors: string[] = [];
-        for (const key of bitgetKeys) {
+        for (const key of targetKeys) {
           try {
             const meta = await getBitgetTxLogMeta(key.id);
             if (meta && meta.latestTransactionTime > 0) {
@@ -67,9 +90,9 @@ export function useBitgetTransactionSync() {
         }
         const fetchEndTime = Date.now();
 
-        // Reload full cache after sync
+        const activeBitgetKeys = useApiKeysStore.getState().keys.filter(k => k.exchange === 'bitget' && k.isActive);
         const allEntries: any[] = [];
-        for (const key of bitgetKeys) {
+        for (const key of activeBitgetKeys) {
           const cached = await getBitgetTxLogCache(key.id);
           allEntries.push(...cached);
         }
@@ -81,7 +104,6 @@ export function useBitgetTransactionSync() {
         const writeElapsed = writeEndTime - fetchEndTime;
         const totalSec = (writeEndTime - startTime) / 1000;
 
-        // Update metadata
         const allTimes = allEntries.map((e: any) => e.transactionTime);
         if (allTimes.length > 0) {
           setBitgetTxLatestTransactionTime(Math.max(...allTimes));
@@ -92,7 +114,7 @@ export function useBitgetTransactionSync() {
 
         if (syncErrors.length > 0) {
           useSyncCoordinatorStore.getState().setBitgetTxSyncError(syncErrors.join('; '));
-        } else {
+        } else if (targetKeys.length === activeBitgetKeys.length) {
           useSyncCoordinatorStore.getState().setBitgetTxSyncError(null);
         }
 
@@ -114,10 +136,31 @@ export function useBitgetTransactionSync() {
       }
     };
 
-    initialSync();
+    const reloadCacheOnly = async () => {
+      const allEntries: any[] = [];
+      for (const key of bitgetKeys) {
+        const cached = await getBitgetTxLogCache(key.id);
+        allEntries.push(...cached);
+      }
+      allEntries.sort((a, b) => b.transactionTime - a.transactionTime);
+      setCachedBitgetTxLog(allEntries as any);
+      setBitgetTxTotalRecords(allEntries.length);
+    };
+
+    if (prevIds === null) {
+      syncKeys(bitgetKeys, true);
+    } else {
+      const newlyActivated = bitgetKeys.filter(k => !prevIds.has(k.id));
+      if (newlyActivated.length > 0) {
+        syncKeys(newlyActivated, false);
+      } else {
+        reloadCacheOnly();
+      }
+    }
 
     const handleClearEvent = () => {
-      initialSync();
+      const activeBitgetKeys = useApiKeysStore.getState().keys.filter(k => k.exchange === 'bitget' && k.isActive);
+      syncKeys(activeBitgetKeys, true);
     };
     window.addEventListener('transactions-cache-cleared', handleClearEvent);
     window.addEventListener('history-cache-cleared', handleClearEvent);
@@ -173,5 +216,6 @@ export function useBitgetTransactionSync() {
       window.removeEventListener('transactions-cache-cleared', handleClearEvent);
       window.removeEventListener('history-cache-cleared', handleClearEvent);
     };
-  }, [keys, useMockData, historyCacheInterval]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeBitgetIdsSignature, useMockData, historyCacheInterval]);
 }

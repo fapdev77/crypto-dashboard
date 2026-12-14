@@ -2,8 +2,9 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { PriceMilestoneItem } from '../../../hooks/usePortfolioPerformance';
 import {
-  getDenominationDecimals,
   getPresetMilestoneStepsForAsset,
+  formatDenominationValue,
+  formatChartAxisTick,
 } from '../../../utils/portfolioPerformanceEngine';
 import { AppTooltip } from '../../ui/Tooltip';
 import { Milestone, Layers } from 'lucide-react';
@@ -39,7 +40,6 @@ export const PriceMilestoneSection = React.memo(function PriceMilestoneSection({
   onAssetChange,
 }: Props) {
   const { t } = useTranslation();
-  const decimals = getDenominationDecimals(denomination);
   const activeAsset = (
     resolvedMilestoneAsset ||
     (denomination.toUpperCase() === 'USD' ? 'BTC' : denomination.toUpperCase())
@@ -52,8 +52,12 @@ export const PriceMilestoneSection = React.memo(function PriceMilestoneSection({
 
   const formatGain = (val: number) => {
     if (isPrivateMode) return '****';
-    const sign = val > 0 ? '+' : '';
-    return `${sign}${val.toFixed(decimals)} ${denomination}`;
+    return `${formatDenominationValue(val, denomination, { showPlus: true })} ${denomination}`;
+  };
+
+  const formatEquity = (val: number) => {
+    if (isPrivateMode) return '****';
+    return `${formatDenominationValue(val, denomination)} ${denomination}`;
   };
 
   const presetSteps = getPresetMilestoneStepsForAsset(activeAsset);
@@ -159,7 +163,7 @@ export const PriceMilestoneSection = React.memo(function PriceMilestoneSection({
                       fontSize={10}
                       tickLine={false}
                       axisLine={{ stroke: 'var(--line)' }}
-                      tickFormatter={(val) => (isPrivateMode ? '****' : String(val))}
+                      tickFormatter={(val) => formatChartAxisTick(val, denomination, isPrivateMode)}
                     />
                     <YAxis
                       dataKey="formattedMilestone"
@@ -181,18 +185,18 @@ export const PriceMilestoneSection = React.memo(function PriceMilestoneSection({
                               </p>
                               <div className="flex justify-between gap-4 text-fg-muted">
                                 <span>{t('analytics.portfolio.milestones.passagesCrossings', 'Passages / Crossings')}:</span>
-                                <span className="font-mono tabular-nums text-fg font-bold">{data.passages}x</span>
+                                <span className="font-mono tabular-nums text-fg font-bold">{maskVal(`${data.passages}x`)}</span>
                               </div>
                               <div className="flex justify-between gap-4 text-fg-muted">
                                 <span>{t('analytics.portfolio.milestones.firstPassageEquity', '1st Passage Equity')}:</span>
                                 <span className="font-mono tabular-nums text-fg">
-                                  {maskVal(data.firstPassageEquity.toFixed(decimals))} {denomination}
+                                  {formatEquity(data.firstPassageEquity)}
                                 </span>
                               </div>
                               <div className="flex justify-between gap-4 text-fg-muted">
                                 <span>{t('analytics.portfolio.milestones.lastPassageEquity', 'Last Passage Equity')}:</span>
                                 <span className="font-mono tabular-nums text-fg">
-                                  {maskVal(data.lastPassageEquity.toFixed(decimals))} {denomination}
+                                  {formatEquity(data.lastPassageEquity)}
                                 </span>
                               </div>
                               <div className="flex justify-between gap-4 text-fg-muted pt-1 border-t border-line">
@@ -253,10 +257,10 @@ export const PriceMilestoneSection = React.memo(function PriceMilestoneSection({
                           </span>
                         </td>
                         <td className="py-2.5 px-4 text-right text-fg-muted">
-                          {maskVal(m.firstPassageEquity.toFixed(decimals))} {denomination}
+                          {formatEquity(m.firstPassageEquity)}
                         </td>
                         <td className="py-2.5 px-4 text-right text-fg">
-                          {maskVal(m.lastPassageEquity.toFixed(decimals))} {denomination}
+                          {formatEquity(m.lastPassageEquity)}
                         </td>
                         <td className={`py-2.5 px-4 text-right font-bold ${isGain ? 'text-success' : 'text-danger'}`}>
                           {formatGain(m.gainLoss)}

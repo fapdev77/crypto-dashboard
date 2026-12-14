@@ -136,12 +136,14 @@ export const OperationsAndFeesSection = React.memo(function OperationsAndFeesSec
                 </span>
                 <div>
                   <span className="text-fg-muted text-[10px] block">{t('analytics.portfolio.operations.fundingReceived', 'Received')}</span>
-                  <span className="text-success font-medium">+{maskVal(operations.fundingReceived)} {denomination}</span>
+                  <span className="text-success font-medium">
+                    {isPrivateMode ? '****' : `+${operations.fundingReceived} ${denomination}`}
+                  </span>
                 </div>
                 <div>
                   <span className="text-fg-muted text-[10px] block">{t('analytics.portfolio.operations.fundingPaid', 'Paid')}</span>
                   <span className="text-danger font-medium">
-                    {operations.fundingPaid.startsWith('-') ? '' : '-'}{maskVal(operations.fundingPaid)} {denomination}
+                    {isPrivateMode ? '****' : `${operations.fundingPaid.startsWith('-') ? '' : '-'}${operations.fundingPaid} ${denomination}`}
                   </span>
                 </div>
                 <div className="pt-1 border-t border-line/50">
@@ -216,7 +218,7 @@ export const OperationsAndFeesSection = React.memo(function OperationsAndFeesSec
             <div className="flex justify-between py-1">
               <span className="text-fg-muted">{t('analytics.portfolio.operations.dailyAverage', 'Daily Average')}</span>
               <span className="text-fg font-medium">
-                {t('analytics.portfolio.operations.tradesPerDayUnit', '{{count}} trades/day', { count: operations.tradesPerDay })}
+                {t('analytics.portfolio.operations.tradesPerDayUnit', '{{count}} trades/day', { count: Number(operations.tradesPerDay.toFixed(2)) })}
               </span>
             </div>
           </div>

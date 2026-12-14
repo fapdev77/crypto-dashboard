@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { renderHook, act } from '@testing-library/react';
 import {
   bootload,
+  useMultiExchangeWS,
   BOOTLOAD_INITIAL_DELAY_MS,
   BOOTLOAD_MAX_RETRIES,
 } from '../useMultiExchangeWS';
@@ -136,5 +138,178 @@ describe('useMultiExchangeWS bootload lifecycle and backoff retry', () => {
       'error',
       expect.stringContaining(`Connection failed after ${BOOTLOAD_MAX_RETRIES} attempts`)
     );
+  });
+});
+
+describe('useMultiExchangeWS isolated key toggling', () => {
+  const bybitKey: ApiCredentials = {
+    id: 'conn-bybit',
+    exchange: 'bybit',
+    apiKey: 'bybit-key',
+    apiSecret: 'bybit-secret',
+    label: 'Main Bybit',
+    isActive: true,
+  };
+
+  const bitgetKey: ApiCredentials = {
+    id: 'conn-bitget',
+    exchange: 'bitget',
+    apiKey: 'bitget-key',
+    apiSecret: 'bitget-secret',
+    passphrase: 'pass',
+    label: 'Main Bitget',
+    isActive: true,
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers();
+
+    useConnectionStore.setState({ statuses: {}, errors: {}, telemetry: {} });
+    useSettingsStore.setState({ useMockData: false, pollingInterval: 5 });
+    useApiKeysStore.setState({ keys: [bybitKey, bitgetKey] });
+
+    const mockAdapter = {
+      getBalance: vi.fn().mockResolvedValue([]),
+      getOpenPositions: vi.fn().mockResolvedValue([]),
+      getOpenOrders: vi.fn().mockResolvedValue([]),
+    };
+    vi.mocked(ExchangeAggregator.getAdapter).mockReturnValue(mockAdapter as any);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('does not reconnect an errored Bybit key when disabling or enabling a Bitget key', async () => {
+    vi.mocked(ExchangeAggregator.bootloadConnection).mockImplementation(async (key) => {
+      if (key.id === 'conn-bybit') {
+        const authError: any = new Error('Invalid API key');
+        authError.retCode = 10003;
+        throw authError;
+      }
+    });
+
+    renderHook(() => useMultiExchangeWS());
+
+    // Flush initial bootload promises for both keys
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(useConnectionStore.getState().statuses['conn-bybit']).toBe('error');
+    expect(useConnectionStore.getState().statuses['conn-bitget']).toBe('connected');
+
+    const bybitCallsInitial = vi.mocked(ExchangeAggregator.bootloadConnection).mock.calls.filter(
+      ([k]) => k.id === 'conn-bybit'
+    ).length;
+    expect(bybitCallsInitial).toBe(1);
+
+    vi.mocked(ExchangeAggregator.bootloadConnection).mockClear();
+
+    // Disable Bitget key
+    await act(async () => {
+      await useApiKeysStore.getState().toggleKey('conn-bitget');
+      await Promise.resolve();
+    });
+
+    // Only Bitget should be disconnected; Bybit must NOT be retested or touched
+    expect(useConnectionStore.getState().statuses['conn-bitget']).toBe('disconnected');
+    expect(useConnectionStore.getState().statuses['conn-bybit']).toBe('error');
+    expect(ExchangeAggregator.bootloadConnection).not.toHaveBeenCalled();
+
+    // Re-enable Bitget key
+    await act(async () => {
+      await useApiKeysStore.getState().toggleKey('conn-bitget');
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    // Only Bitget should bootload; Bybit must STILL NOT be retested
+    const calledIds = vi.mocked(ExchangeAggregator.bootloadConnection).mock.calls.map(([k]) => k.id);
+    expect(calledIds).toEqual(['conn-bitget']);
+    expect(useConnectionStore.getState().statuses['conn-bitget']).toBe('connected');
+    expect(useConnectionStore.getState().statuses['conn-bybit']).toBe('error');
+  });
+
+  it('reconnects the errored key only when that specific key is disabled and re-enabled', async () => {
+    vi.mocked(ExchangeAggregator.bootloadConnection).mockImplementation(async (key) => {
+      if (key.id === 'conn-bybit') {
+        const authError: any = new Error('Invalid API key');
+        authError.retCode = 10003;
+        throw authError;
+      }
+    });
+
+    renderHook(() => useMultiExchangeWS());
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(useConnectionStore.getState().statuses['conn-bybit']).toBe('error');
+    vi.mocked(ExchangeAggregator.bootloadConnection).mockClear();
+
+    // Disable Bybit key itself
+    await act(async () => {
+      await useApiKeysStore.getState().toggleKey('conn-bybit');
+      await Promise.resolve();
+    });
+
+    expect(useConnectionStore.getState().statuses['conn-bybit']).toBe('disconnected');
+    expect(ExchangeAggregator.bootloadConnection).not.toHaveBeenCalled();
+
+    // Re-enable Bybit key itself (now succeeds)
+    vi.mocked(ExchangeAggregator.bootloadConnection).mockResolvedValue(undefined as any);
+    await act(async () => {
+      await useApiKeysStore.getState().toggleKey('conn-bybit');
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const calledIds = vi.mocked(ExchangeAggregator.bootloadConnection).mock.calls.map(([k]) => k.id);
+    expect(calledIds).toEqual(['conn-bybit']);
+    expect(useConnectionStore.getState().statuses['conn-bybit']).toBe('connected');
+  });
+
+  it('aborts an in-flight bootload cleanly when the key is disabled before completion', async () => {
+    let resolveBybit!: () => void;
+    vi.mocked(ExchangeAggregator.bootloadConnection).mockImplementation((key) => {
+      if (key.id === 'conn-bybit') {
+        return new Promise<void>((resolve) => {
+          resolveBybit = resolve;
+        });
+      }
+      return Promise.resolve();
+    });
+
+    renderHook(() => useMultiExchangeWS());
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    // While Bybit is still in-flight, disable Bitget — must NOT spawn a duplicate Bybit bootload
+    await act(async () => {
+      await useApiKeysStore.getState().toggleKey('conn-bitget');
+      await Promise.resolve();
+    });
+
+    const bybitCallCount = vi.mocked(ExchangeAggregator.bootloadConnection).mock.calls.filter(
+      ([k]) => k.id === 'conn-bybit'
+    ).length;
+    expect(bybitCallCount).toBe(1);
+
+    // Now disable Bybit itself while still in-flight, then resolve the old promise
+    await act(async () => {
+      await useApiKeysStore.getState().toggleKey('conn-bybit');
+      resolveBybit();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(useConnectionStore.getState().statuses['conn-bybit']).toBe('disconnected');
   });
 });

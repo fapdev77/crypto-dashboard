@@ -3,14 +3,23 @@ import '@testing-library/jest-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen, fireEvent } from '@testing-library/react';
 import { PrimaryResultSection } from '../PrimaryResultSection';
-import { BalanceEvolutionSection } from '../BalanceEvolutionSection';
+import {
+  BalanceEvolutionSection,
+  TradingEvolutionTooltip,
+  FeesComparisonTooltip,
+  CapitalTrajectoryTooltip,
+} from '../BalanceEvolutionSection';
 import { OperationsAndFeesSection } from '../OperationsAndFeesSection';
 import { AdvancedPerformanceSection } from '../AdvancedPerformanceSection';
 import { TemporalPerformanceSection } from '../TemporalPerformanceSection';
 import { PriceMilestoneSection } from '../PriceMilestoneSection';
 import { PortfolioPerformanceFilters } from '../PortfolioPerformanceFilters';
 import { PortfolioPerformance } from '../PortfolioPerformance';
-import { buildEvolutionTimelineConfig } from '../../../../utils/portfolioPerformanceEngine';
+import {
+  buildEvolutionTimelineConfig,
+  formatDenominationValue,
+  formatChartAxisTick,
+} from '../../../../utils/portfolioPerformanceEngine';
 import {
   PrimaryResultMetrics,
   OperationsResultMetrics,
@@ -344,7 +353,7 @@ describe('PortfolioPerformance Suite', () => {
     expect(screen.getByText('Export Report')).toBeInTheDocument();
   });
 
-  it('renders BalanceEvolutionSection with adaptive granularity header and empty-state fallback', () => {
+  it('renders BalanceEvolutionSection with fee comparison toggle, capital trajectory chart, and empty-state fallback', () => {
     const dayStart = Date.UTC(2026, 11, 2, 0, 0, 0, 0);
     const dayEnd = Date.UTC(2026, 11, 2, 23, 59, 59, 999);
     const intradayMeta = buildEvolutionTimelineConfig(dayStart, dayEnd, true);
@@ -352,10 +361,24 @@ describe('PortfolioPerformance Suite', () => {
     const { rerender } = renderTransactionUi(
       <BalanceEvolutionSection
         evolutionSeries={[
-          { timestamp: dayStart, dateStr: '00:00', tradingGain: 0, fundingGain: 0, totalGain: 0 },
-          { timestamp: dayStart + 3600_000 * 6, dateStr: '06:00', tradingGain: 0.00015, fundingGain: 0.00004, totalGain: 0.00019 },
+          { timestamp: dayStart, dateStr: '00:00', tradingGain: 0, grossTradingGain: 0, tradingFee: 0, fundingGain: 0, totalGain: 0 },
+          { timestamp: dayStart + 3600_000 * 6, dateStr: '06:00', tradingGain: 0.00015, grossTradingGain: 0.00018, tradingFee: -0.00003, fundingGain: 0.00004, totalGain: 0.00019 },
         ]}
         evolutionMeta={intradayMeta}
+        dailySeries={[
+          {
+            dateKey: '2026-12-02',
+            dateLabel: 'Dec 02',
+            trades: 4,
+            tradingGain: 0.00015,
+            fundingGain: 0.00004,
+            tradingFee: -0.00003,
+            otherOpGain: 0,
+            dailyTotal: 0.00019,
+            cumulativeTotal: 0.00019,
+            drawdown: 0,
+          },
+        ]}
         denomination="BTC"
         isPrivateMode={false}
       />
@@ -363,15 +386,49 @@ describe('PortfolioPerformance Suite', () => {
 
     expect(screen.getByText('Balance Evolution & Capital Trajectory')).toBeInTheDocument();
     expect(screen.getByText('Intraday Progression · 4h Ticks (UTC)')).toBeInTheDocument();
+    const trajectoryHeading = screen.getByText('Total Capital Trajectory & Daily PnL (BTC)');
+    const tradingHeading = screen.getByText('Trading Gains Evolution (BTC)');
+    const feesHeading = screen.getByText('Funding vs. Trading Fees (BTC)');
+    expect(trajectoryHeading).toBeInTheDocument();
+    expect(tradingHeading).toBeInTheDocument();
+    expect(feesHeading).toBeInTheDocument();
+    expect(
+      trajectoryHeading.compareDocumentPosition(tradingHeading) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      trajectoryHeading.compareDocumentPosition(feesHeading) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+
+    // Interactive legend checkboxes toggle Funding Fee, Trading Fee, and Net Fees without button clutter
+    expect(screen.queryByRole('button', { name: 'All' })).not.toBeInTheDocument();
+    const fundingCheckbox = screen.getByRole('checkbox', { name: 'Funding Fee' });
+    const tradingFeeCheckbox = screen.getByRole('checkbox', { name: 'Trading Fee' });
+    const netFeesCheckbox = screen.getByRole('checkbox', { name: 'Net Fees' });
+    expect(fundingCheckbox).toBeChecked();
+    expect(tradingFeeCheckbox).toBeChecked();
+    expect(netFeesCheckbox).toBeChecked();
+
+    fireEvent.click(tradingFeeCheckbox);
+    expect(tradingFeeCheckbox).not.toBeChecked();
+    expect(fundingCheckbox).toBeChecked();
+    expect(netFeesCheckbox).toBeChecked();
+
+    // Unchecking all 3 shows empty selection hint while keeping checkboxes accessible
+    fireEvent.click(fundingCheckbox);
+    fireEvent.click(netFeesCheckbox);
+    expect(screen.getByText('Select at least one fee series above to display.')).toBeInTheDocument();
+    fireEvent.click(netFeesCheckbox);
+    expect(screen.queryByText('Select at least one fee series above to display.')).not.toBeInTheDocument();
 
     const weekMeta = buildEvolutionTimelineConfig(Date.UTC(2026, 10, 26, 0, 0, 0), dayEnd, false);
     rerender(
       <BalanceEvolutionSection
         evolutionSeries={[
-          { timestamp: Date.UTC(2026, 10, 26, 0, 0, 0), dateStr: 'Nov 26', tradingGain: 0, fundingGain: 0, totalGain: 0 },
-          { timestamp: dayEnd, dateStr: 'Dec 02', tradingGain: 120, fundingGain: 15, totalGain: 135 },
+          { timestamp: Date.UTC(2026, 10, 26, 0, 0, 0), dateStr: 'Nov 26', tradingGain: 0, grossTradingGain: 0, tradingFee: 0, fundingGain: 0, totalGain: 0 },
+          { timestamp: dayEnd, dateStr: 'Dec 02', tradingGain: 120, grossTradingGain: 130, tradingFee: -10, fundingGain: 15, totalGain: 135 },
         ]}
         evolutionMeta={weekMeta}
+        dailySeries={[]}
         denomination="USD"
         isPrivateMode={false}
       />
@@ -382,11 +439,130 @@ describe('PortfolioPerformance Suite', () => {
       <BalanceEvolutionSection
         evolutionSeries={[]}
         evolutionMeta={intradayMeta}
+        dailySeries={[]}
         denomination="BTC"
         isPrivateMode={false}
       />
     );
-    expect(screen.getAllByText('No operational activity recorded in this UTC timeframe.')).toHaveLength(2);
+    expect(screen.getAllByText('No operational activity recorded in this UTC timeframe.')).toHaveLength(3);
+  });
+
+  it('renders dedicated isolated tooltips without scientific notation for Trading Gains, Fees Comparison, and Capital Trajectory', () => {
+    expect(formatDenominationValue(-7e-8, 'BTC', { showPlus: true })).toBe('-0.00000007');
+    expect(formatDenominationValue(-4.4e-7, 'BTC', { showPlus: true })).toBe('-0.00000044');
+    expect(formatDenominationValue(-5.1e-7, 'BTC', { showPlus: true })).toBe('-0.00000051');
+    expect(formatDenominationValue(-1e-12, 'BTC', { showPlus: true })).toBe('0.00000000');
+    expect(formatDenominationValue(0.00015, 'BTC', { showPlus: true })).toBe('+0.00015000');
+    expect(formatChartAxisTick(-6e-8, 'BTC', false)).toBe('-0.00000006');
+    expect(formatChartAxisTick(-1e-12, 'BTC', false)).toBe('0');
+    expect(formatChartAxisTick(15000, 'USD', false)).toBe('15.0k');
+
+    const ts = Date.UTC(2026, 11, 14, 1, 49, 0);
+    const point = {
+      timestamp: ts,
+      dateStr: '01:49',
+      tradingGain: -7e-8,
+      grossTradingGain: -5e-8,
+      tradingFee: -2e-8,
+      fundingGain: -4.4e-7,
+      otherOpGain: 0,
+      totalGain: -5.1e-7,
+    };
+
+    // 1. Trading Gains Tooltip: shows Gross, Fee, Net only (no Funding Fee)
+    const { rerender } = renderTransactionUi(
+      <TradingEvolutionTooltip
+        active={true}
+        payload={[{ payload: point }]}
+        denomination="BTC"
+        isPrivateMode={false}
+        locale="en-US"
+        t={(_k, def) => def}
+      />
+    );
+    expect(screen.getByText('-0.00000005 BTC')).toBeInTheDocument();
+    expect(screen.getByText('-0.00000002 BTC')).toBeInTheDocument();
+    expect(screen.getByText('-0.00000007 BTC')).toBeInTheDocument();
+    expect(screen.queryByText(/Funding Fee/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/e-/i)).not.toBeInTheDocument();
+
+    // 2. Fees Comparison Tooltip (all checked vs Funding only vs Net Fees only vs multi-subset)
+    rerender(
+      <FeesComparisonTooltip
+        active={true}
+        payload={[{ payload: point }]}
+        denomination="BTC"
+        isPrivateMode={false}
+        locale="en-US"
+        visibility={{ funding: true, tradingFee: true, netFees: true }}
+        t={(_k, def) => def}
+      />
+    );
+    expect(screen.getByText('Funding Fee:')).toBeInTheDocument();
+    expect(screen.getByText('Trading Fee:')).toBeInTheDocument();
+    expect(screen.getByText('Net Fees Impact:')).toBeInTheDocument();
+    expect(screen.getByText('-0.00000044 BTC')).toBeInTheDocument();
+    expect(screen.getByText('-0.00000002 BTC')).toBeInTheDocument();
+    expect(screen.getByText('-0.00000046 BTC')).toBeInTheDocument();
+
+    rerender(
+      <FeesComparisonTooltip
+        active={true}
+        payload={[{ payload: point }]}
+        denomination="BTC"
+        isPrivateMode={false}
+        locale="en-US"
+        visibility={{ funding: true, tradingFee: false, netFees: false }}
+        t={(_k, def) => def}
+      />
+    );
+    expect(screen.getByText('Funding Fee:')).toBeInTheDocument();
+    expect(screen.queryByText('Trading Fee:')).not.toBeInTheDocument();
+    expect(screen.queryByText('Net Fees Impact:')).not.toBeInTheDocument();
+
+    rerender(
+      <FeesComparisonTooltip
+        active={true}
+        payload={[{ payload: point }]}
+        denomination="BTC"
+        isPrivateMode={false}
+        locale="en-US"
+        visibility={{ funding: false, tradingFee: false, netFees: true }}
+        t={(_k, def) => def}
+      />
+    );
+    expect(screen.getByText('Net Fees Impact:')).toBeInTheDocument();
+    expect(screen.getByText('-0.00000046 BTC')).toBeInTheDocument();
+    expect(screen.queryByText('Funding Fee:')).not.toBeInTheDocument();
+    expect(screen.queryByText('Trading Fee:')).not.toBeInTheDocument();
+
+    // 3. Capital Trajectory Tooltip
+    rerender(
+      <CapitalTrajectoryTooltip
+        active={true}
+        payload={[
+          {
+            payload: {
+              dateKey: '2026-12-14',
+              dateLabel: 'Dec 14',
+              trades: 3,
+              tradingGain: -7e-8,
+              fundingGain: -4.4e-7,
+              tradingFee: -2e-8,
+              otherOpGain: 0,
+              dailyTotal: -5.1e-7,
+              cumulativeTotal: -5.1e-7,
+              drawdown: -5.1e-7,
+            },
+          },
+        ]}
+        denomination="BTC"
+        isPrivateMode={false}
+        t={(_k, def) => def}
+      />
+    );
+    expect(screen.getByText('3 Trades')).toBeInTheDocument();
+    expect(screen.getAllByText('-0.00000051 BTC')).toHaveLength(3);
   });
 });
 

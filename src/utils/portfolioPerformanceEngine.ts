@@ -61,9 +61,25 @@ export interface EvolutionPoint {
   timestamp: number;
   dateStr: string;
   tradingGain: number;
+  grossTradingGain?: number;
+  tradingFee?: number;
   fundingGain: number;
+  netFees?: number;
   otherOpGain?: number;
   totalGain: number;
+}
+
+export interface DailyPerformancePoint {
+  dateKey: string;
+  dateLabel: string;
+  trades: number;
+  tradingGain: number;
+  fundingGain: number;
+  tradingFee: number;
+  otherOpGain: number;
+  dailyTotal: number;
+  cumulativeTotal: number;
+  drawdown: number;
 }
 
 export type EvolutionGranularity = 'intraday' | 'daily' | 'multiDay' | 'period' | 'monthly';
@@ -155,6 +171,7 @@ export interface PortfolioPerformanceData {
   advancedMetrics: AdvancedPerformanceMetrics;
   evolutionSeries: EvolutionPoint[];
   evolutionMeta?: EvolutionTimelineMeta;
+  dailySeries?: DailyPerformancePoint[];
   dayOfWeek: {
     list: DayOfWeekItem[];
     bestDay: { name: string; gain: number };
@@ -249,6 +266,7 @@ export const defaultEmptyPerformanceData: PortfolioPerformanceData = {
     consistencyRating: 'Highly Consistent',
   },
   evolutionSeries: [],
+  dailySeries: [],
   dayOfWeek: {
     list: [
       { dayName: 'Monday', dayIndex: 1, trades: 0, tradingGain: 0, fundingGain: 0, otherOpGain: 0, totalGain: 0 },
@@ -467,6 +485,39 @@ export function getDenominationDecimals(denomination: string): number {
   const code = (denomination || '').toUpperCase().trim();
   if (code === 'USD' || isUsdPeggedStablecoin(code)) return 2;
   return 8;
+}
+
+export function formatDenominationValue(
+  val: number,
+  denomination: string,
+  options: { showPlus?: boolean } = {}
+): string {
+  const decimals = getDenominationDecimals(denomination);
+  const eps = Math.pow(10, -decimals) / 2;
+  const safeVal = !Number.isFinite(val) || Math.abs(val) < eps ? 0 : val;
+  const sign = safeVal > 0 && options.showPlus ? '+' : safeVal < 0 ? '-' : '';
+  return `${sign}${Math.abs(safeVal).toFixed(decimals)}`;
+}
+
+export function formatChartAxisTick(
+  rawValue: unknown,
+  denomination: string,
+  isPrivateMode = false
+): string {
+  if (isPrivateMode) return '****';
+  const num = Number(rawValue);
+  if (!Number.isFinite(num)) return '';
+  const decimals = getDenominationDecimals(denomination);
+  const eps = Math.pow(10, -decimals) / 2;
+  if (Math.abs(num) < eps) return '0';
+  const abs = Math.abs(num);
+  if (abs >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`;
+  if (abs >= 10_000) return `${(num / 1_000).toFixed(1)}k`;
+  const fixed = abs >= 1
+    ? num.toFixed(decimals === 2 ? 2 : 4)
+    : num.toFixed(decimals);
+  const trimmed = fixed.replace(/\.?0+$/, '');
+  return trimmed === '' || trimmed === '-' ? '0' : trimmed;
 }
 
 export function getDefaultMilestoneStepForAsset(asset: string): number {
@@ -1048,7 +1099,7 @@ export function computePortfolioPerformance(params: {
   let sellsCount = 0;
 
   // Daily operational buckets (strictly UTC YYYY-MM-DD, excluding pure transfers)
-  const dailyMap: Record<string, { trading: number; funding: number; otherOp: number; total: number; trades: number }> = {};
+  const dailyMap: Record<string, { trading: number; funding: number; tradingFee: number; otherOp: number; total: number; trades: number }> = {};
 
   // Day of week buckets (UTC 0=Sun..6=Sat)
   const dayOfWeekMap: Record<number, { trades: number; trading: number; funding: number; otherOp: number; total: number }> = {
@@ -1073,6 +1124,8 @@ export function computePortfolioPerformance(params: {
 
   const evolutionSeries: EvolutionPoint[] = [];
   let runningTrading = 0;
+  let runningGrossTrading = 0;
+  let runningTradingFee = 0;
   let runningFunding = 0;
   let runningOtherOp = 0;
 
@@ -1085,15 +1138,17 @@ export function computePortfolioPerformance(params: {
     periodBucket: number,
     deltaTrading: number,
     deltaFunding: number,
+    deltaTradingFee: number,
     deltaOtherOp: number,
     isTradeExec: boolean
   ) => {
     if (!dailyMap[dateKey]) {
-      dailyMap[dateKey] = { trading: 0, funding: 0, otherOp: 0, total: 0, trades: 0 };
+      dailyMap[dateKey] = { trading: 0, funding: 0, tradingFee: 0, otherOp: 0, total: 0, trades: 0 };
     }
     const deltaTotal = deltaTrading + deltaFunding + deltaOtherOp;
     dailyMap[dateKey].trading += deltaTrading;
     dailyMap[dateKey].funding += deltaFunding;
+    dailyMap[dateKey].tradingFee += deltaTradingFee;
     dailyMap[dateKey].otherOp += deltaOtherOp;
     dailyMap[dateKey].total += deltaTotal;
     if (isTradeExec) dailyMap[dateKey].trades++;
@@ -1149,6 +1204,8 @@ export function computePortfolioPerformance(params: {
     }
 
     let deltaTrading = 0;
+    let deltaGrossTrading = 0;
+    let deltaTradingFee = 0;
     let deltaFunding = 0;
     let deltaOtherOp = 0;
     let isTradeExec = false;
@@ -1168,6 +1225,9 @@ export function computePortfolioPerformance(params: {
       // If a trade row also carried funding, split funding out so trading + funding == change.
       deltaFunding = fundingDenom;
       deltaTrading = valDenom - fundingDenom;
+      // Signed cash-impact for trading fee: paid fees are negative, maker rebates are positive.
+      deltaTradingFee = -feeDenom;
+      deltaGrossTrading = deltaTrading + feeDenom;
 
       netTradingPnl = netTradingPnl.plus(new Big(deltaTrading));
       if (deltaFunding !== 0) {
@@ -1190,6 +1250,8 @@ export function computePortfolioPerformance(params: {
           if (grossFlowDenom > 0) grossCashFlow = grossCashFlow.plus(new Big(grossFlowDenom));
           feesPaid = feesPaid.plus(new Big(feeDenom));
           deltaTrading = residualDenom;
+          deltaTradingFee = -feeDenom;
+          deltaGrossTrading = deltaTrading + feeDenom;
           netTradingPnl = netTradingPnl.plus(new Big(deltaTrading));
         } else {
           deltaOtherOp = residualDenom;
@@ -1226,10 +1288,12 @@ export function computePortfolioPerformance(params: {
     }
 
     runningTrading += deltaTrading;
+    runningGrossTrading += deltaGrossTrading;
+    runningTradingFee += deltaTradingFee;
     runningFunding += deltaFunding;
     runningOtherOp += deltaOtherOp;
 
-    recordOperationalTiming(dateKey, dow, periodBucket, deltaTrading, deltaFunding, deltaOtherOp, isTradeExec);
+    recordOperationalTiming(dateKey, dow, periodBucket, deltaTrading, deltaFunding, deltaTradingFee, deltaOtherOp, isTradeExec);
 
     // Track Price Milestones on reference asset using consolidated multi-account equity
     if (e.tradePrice > 0 && e.baseAsset === resolvedMilestoneAsset) {
@@ -1261,7 +1325,10 @@ export function computePortfolioPerformance(params: {
             timeZone: 'UTC',
           }),
       tradingGain: Number(runningTrading.toFixed(decimals)),
+      grossTradingGain: Number(runningGrossTrading.toFixed(decimals)),
+      tradingFee: Number(runningTradingFee.toFixed(decimals)),
       fundingGain: Number(runningFunding.toFixed(decimals)),
+      netFees: Number((runningFunding + runningTradingFee).toFixed(decimals)),
       otherOpGain: Number(runningOtherOp.toFixed(decimals)),
       totalGain: Number((runningTrading + runningFunding + runningOtherOp).toFixed(decimals)),
     });
@@ -1286,7 +1353,10 @@ export function computePortfolioPerformance(params: {
         timestamp: effectiveRange.startTime,
         dateStr: formatEvolutionXTick(effectiveRange.startTime, evolutionMeta, chartDateLocale),
         tradingGain: 0,
+        grossTradingGain: 0,
+        tradingFee: 0,
         fundingGain: 0,
+        netFees: 0,
         otherOpGain: 0,
         totalGain: 0,
       });
@@ -1570,12 +1640,43 @@ export function computePortfolioPerformance(params: {
     }
   }
 
+  // Build UTC daily trajectory & drawdown series from dailyMap
+  const sortedDateKeys = Object.keys(dailyMap).sort();
+  let runningDailyCumulative = 0;
+  let peakCumulative = 0;
+  const dailySeries: DailyPerformancePoint[] = sortedDateKeys.map((dateKey) => {
+    const bucket = dailyMap[dateKey];
+    runningDailyCumulative += bucket.total;
+    peakCumulative = Math.max(peakCumulative, runningDailyCumulative);
+    const drawdown = runningDailyCumulative - peakCumulative;
+    const [yr, mo, dy] = dateKey.split('-').map(Number);
+    const utcMidnight = Date.UTC(yr, mo - 1, dy, 0, 0, 0, 0);
+    return {
+      dateKey,
+      dateLabel: formatDateOnly(utcMidnight, {
+        locale: chartDateLocale,
+        monthFormat: 'short',
+        includeYear: false,
+        timeZone: 'UTC',
+      }),
+      trades: bucket.trades,
+      tradingGain: Number(bucket.trading.toFixed(decimals)),
+      fundingGain: Number(bucket.funding.toFixed(decimals)),
+      tradingFee: Number(bucket.tradingFee.toFixed(decimals)),
+      otherOpGain: Number(bucket.otherOp.toFixed(decimals)),
+      dailyTotal: Number(bucket.total.toFixed(decimals)),
+      cumulativeTotal: Number(runningDailyCumulative.toFixed(decimals)),
+      drawdown: Number(drawdown.toFixed(decimals)),
+    };
+  });
+
   return {
     primaryResult,
     operations,
     advancedMetrics,
     evolutionSeries: optimizedEvolutionSeries,
     evolutionMeta,
+    dailySeries,
     dayOfWeek: {
       list: dayOfWeekList,
       bestDay,
