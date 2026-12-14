@@ -1,3 +1,10 @@
+# [2.62.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.61.1...v2.62.0) (2026-12-14)
+
+
+### Features
+
+* **analytics:** improve private mode and value formatting across portfolio sections ([7075308](https://github.com/fapdev77/crypto-dashboard/commit/7075308b8bd0120b46cdd0ec4f89057241019ccb))
+
 ## [2.61.1](https://github.com/fapdev77/crypto-dashboard/compare/v2.61.0...v2.61.1) (2026-12-13)
 
 
