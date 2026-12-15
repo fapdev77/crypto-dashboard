@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { PrimaryResultMetrics } from '../../../hooks/usePortfolioPerformance';
 import { AppTooltip } from '../../ui/Tooltip';
-import { Target, Calendar, Info } from 'lucide-react';
+import { Target, Info } from 'lucide-react';
 
 interface Props {
   metrics: PrimaryResultMetrics;
@@ -21,25 +21,12 @@ export const PrimaryResultSection = React.memo(function PrimaryResultSection({ m
 
   return (
     <div className="space-y-4">
-      {/* Section Header with Date Period */}
+      {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-line/60">
         <h3 className="text-base font-bold text-fg flex items-center gap-2">
           <Target className="w-4 h-4 text-accent" />
           {t('analytics.portfolio.primary.title', 'Primary Result')}
         </h3>
-        <div className="flex items-center gap-2 text-xs text-fg-muted font-mono tabular-nums">
-          <Calendar className="w-3.5 h-3.5" />
-          <span>
-            {t('analytics.portfolio.primary.periodRange', 'Period (UTC): {{start}} to {{end}} ({{count}} {{unit}})', {
-              start: metrics.earliestDate,
-              end: metrics.latestDate,
-              count: metrics.durationDays,
-              unit: metrics.durationDays === 1
-                ? t('analytics.portfolio.primary.daySingular', 'day')
-                : t('analytics.portfolio.primary.dayPlural', 'days'),
-            })}
-          </span>
-        </div>
       </div>
 
       {/* Main Container */}

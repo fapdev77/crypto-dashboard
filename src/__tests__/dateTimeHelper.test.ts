@@ -21,7 +21,9 @@ import {
   estimateRequestedPeriodDays,
   formatIsoDateTime,
   formatWeekday,
+  formatUtcPeriodSummary,
 } from '../utils/dateTimeHelper';
+import i18n from '../i18n/config';
 
 describe('dateTimeHelper - Period & Calendar Date Functions', () => {
   // Use a fixed reference date: 2026-10-15 14:30:45.500
@@ -337,6 +339,76 @@ describe('dateTimeHelper - Period & Calendar Date Functions', () => {
       const ts = Date.UTC(2026, 9, 15, 0, 0, 0);
       expect(formatWeekday(ts, 'short', 'UTC', 'en-US')).toBe('Thu');
       expect(formatWeekday(ts, 'narrow', 'UTC', 'en-US')).toBe('T');
+    });
+  });
+
+  describe('formatUtcPeriodSummary', () => {
+    const utcRef = new Date(Date.UTC(2026, 9, 15, 23, 30, 0, 0));
+
+    it('formats Today (1 day) and 7 Days (7 days) with exact UTC calendar boundaries', () => {
+      const tEn = i18n.getFixedT('en-US');
+
+      const todaySummary = formatUtcPeriodSummary(ONE_DAY_MS, undefined, undefined, tEn, 'en-US', utcRef);
+      expect(todaySummary).toEqual({
+        kind: 'range',
+        startDateStr: '10/15/2026',
+        endDateStr: '10/15/2026',
+        daysCount: 1,
+        text: 'Period (UTC): 10/15/2026 to 10/15/2026 (1 day)',
+      });
+
+      const sevenDaySummary = formatUtcPeriodSummary(DEFAULT_TIME_PERIOD_MS, undefined, undefined, tEn, 'en-US', utcRef);
+      expect(sevenDaySummary).toEqual({
+        kind: 'range',
+        startDateStr: '10/09/2026',
+        endDateStr: '10/15/2026',
+        daysCount: 7,
+        text: 'Period (UTC): 10/09/2026 to 10/15/2026 (7 days)',
+      });
+    });
+
+    it('formats MTD, YTD, and All Time properly in pt-BR', () => {
+      const tPt = i18n.getFixedT('pt-BR');
+
+      const mtdSummary = formatUtcPeriodSummary('mtd', undefined, undefined, tPt, 'pt-BR', utcRef);
+      expect(mtdSummary.daysCount).toBe(15);
+      expect(mtdSummary.startDateStr).toBe('01/10/2026');
+      expect(mtdSummary.endDateStr).toBe('15/10/2026');
+
+      const ytdSummary = formatUtcPeriodSummary('ytd', undefined, undefined, tPt, 'pt-BR', utcRef);
+      expect(ytdSummary.daysCount).toBe(288);
+      expect(ytdSummary.startDateStr).toBe('01/01/2026');
+      expect(ytdSummary.endDateStr).toBe('15/10/2026');
+
+      const allSummary = formatUtcPeriodSummary('0', undefined, undefined, tPt, 'pt-BR', utcRef);
+      expect(allSummary.kind).toBe('all');
+      expect(allSummary.daysCount).toBeNull();
+    });
+
+    it('handles closed, inverted, semi-open, and empty custom ranges safely', () => {
+      const tEn = i18n.getFixedT('en-US');
+
+      const closed = formatUtcPeriodSummary('custom', '2026-04-01', '2026-04-15', tEn, 'en-US', utcRef);
+      expect(closed.kind).toBe('range');
+      expect(closed.daysCount).toBe(15);
+      expect(closed.text).toBe('Period (UTC): 04/01/2026 to 04/15/2026 (15 days)');
+
+      const inverted = formatUtcPeriodSummary('custom', '2026-04-15', '2026-04-01', tEn, 'en-US', utcRef);
+      expect(inverted.kind).toBe('range');
+      expect(inverted.daysCount).toBe(15);
+      expect(inverted.startDateStr).toBe('04/01/2026');
+      expect(inverted.endDateStr).toBe('04/15/2026');
+
+      const openEnd = formatUtcPeriodSummary('custom', '2026-04-01', '', tEn, 'en-US', utcRef);
+      expect(openEnd.kind).toBe('from');
+      expect(openEnd.text).toBe('Period (UTC): From 04/01/2026');
+
+      const openStart = formatUtcPeriodSummary('custom', '', '2026-04-15', tEn, 'en-US', utcRef);
+      expect(openStart.kind).toBe('until');
+      expect(openStart.text).toBe('Period (UTC): Until 04/15/2026');
+
+      const emptyCustom = formatUtcPeriodSummary('custom', undefined, undefined, tEn, 'en-US', utcRef);
+      expect(emptyCustom.kind).toBe('unbounded');
     });
   });
 });

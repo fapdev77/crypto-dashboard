@@ -132,7 +132,7 @@ La pagina **Settings** organizza la configurazione in **10 schede modulari**:
 - Riepilogo delle posizioni chiuse con **Win Rate %**, **Profit Factor**, selettore standardizzato a **12 opzioni** con valore predefinito di **7 Giorni** (`Today` fino a `All Time`, `MTD`, `YTD`, finestra `Custom Range...` e avviso `HistoryLimitWarning` per OKX/Bitget oltre i 90 giorni) ed esportazione in **CSV**, **Excel** e **PDF**.
 
 ### 📜 Storico Transazioni e Variazione Netta Consolidata
-- Riepilogo consolidato di flussi di cassa, commissioni di negoziazione e accrediti di funding, dotato del filtro temporale standardizzato a 12 opzioni preimpostato su **7 Giorni** (condiviso con le schede transazioni, Order/Trade History, PnL by Symbol e Report).
+- Riepilogo consolidato di flussi di cassa, commissioni di negoziazione e accrediti di funding, dotato del filtro temporale standardizzato a 12 opzioni preimpostato su **7 Giorni** (condiviso con Portfolio Performance, le schede transazioni, Order/Trade History, PnL by Symbol e Report), mostrando la finestra UTC-0 calcolata e il conteggio dei giorni (o la nota di storico completo per *All Time*) sotto la barra dei filtri.
 
 ---
 

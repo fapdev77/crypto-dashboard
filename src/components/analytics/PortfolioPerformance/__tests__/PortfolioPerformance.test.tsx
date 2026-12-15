@@ -165,7 +165,7 @@ describe('PortfolioPerformance Suite', () => {
     expect(screen.getByText('0.2465')).toBeInTheDocument();
     expect(screen.getByText('0.2915')).toBeInTheDocument();
     expect(screen.getByText('per operating day')).toBeInTheDocument();
-    expect(screen.getByText(/Period \(UTC\):/)).toBeInTheDocument();
+    expect(screen.queryByText(/Period \(UTC\):/)).not.toBeInTheDocument();
   });
 
   it('masks PrimaryResultSection values when isPrivateMode is true', () => {
@@ -336,6 +336,7 @@ describe('PortfolioPerformance Suite', () => {
     expect(screen.getByText('All Accounts')).toBeInTheDocument();
     expect(screen.getByText('7 Days')).toBeInTheDocument();
     expect(screen.getByText('BTC Native')).toBeInTheDocument();
+    expect(screen.getByTestId('filterbar-period-summary')).toHaveTextContent(/Period \(UTC\): .* \(7 days\)/);
   });
 
   it('renders PortfolioPerformance view successfully with mock data', () => {

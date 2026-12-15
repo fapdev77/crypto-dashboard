@@ -183,7 +183,7 @@ Módulo dedicado na barra lateral concebido para arbitragem de taxas de financia
 - Monitorização de ordens ativas (Limit, Market, Stop Loss, Take Profit) e arquivo histórico de execuções com o mesmo filtro padronizado de 12 opções (padrão **7 Dias**, recálculo em intervalo personalizado e `HistoryLimitWarning`).
 
 ### 📜 Histórico de Transações e Variação Líquida Consolidada
-- Apresentação consolidada de fluxos de caixa, taxas pagas e funding recebido com agrupamento por corretora e ativo, partilhando o filtro cronológico padronizado de 12 opções com padrão de **7 Dias** (também aplicado a Trade History, PnL by Symbol e Relatórios).
+- Apresentação consolidada de fluxos de caixa, taxas pagas e funding recebido com agrupamento por corretora e ativo, partilhando o filtro cronológico padronizado de 12 opções com padrão de **7 Dias** (também aplicado a Portfolio Performance, Trade History, PnL by Symbol e Relatórios), exibindo o intervalo UTC-0 calculado e contagem de dias (ou indicação de histórico completo em *All Time*) abaixo da barra de filtros.
 
 ---
 

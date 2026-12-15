@@ -132,7 +132,7 @@ La pantalla **Settings** agrupa la gobernanza en **10 tarjetas modulares**:
 - Resumen estadístico de operaciones cerradas (**Win Rate %**, **Profit Factor**), selector estandarizado de **12 opciones** con valor inicial de **7 Días** (`Today` hasta `All Time`, `MTD`, `YTD`, modal `Custom Range...` y alerta `HistoryLimitWarning` para OKX/Bitget >90 días) y exportación a **CSV**, **Excel** y **PDF**.
 
 ### 📜 Historial de Transacciones y Variación Neta Consolidada
-- Cuadro de mando unificado de flujos de caja, funding cobrado/pagado y comisiones de corretaje, con el filtro cronológico estandarizado de 12 opciones predeterminado en **7 Días** (compartido con pestañas de transacciones, Order/Trade History, PnL by Symbol y Reportes).
+- Cuadro de mando unificado de flujos de caja, funding cobrado/pagado y comisiones de corretaje, con el filtro cronológico estandarizado de 12 opciones predeterminado en **7 Días** (compartido con Portfolio Performance, pestañas de transacciones, Order/Trade History, PnL by Symbol y Reportes), mostrando la ventana UTC-0 calculada con el conteo de días (o indicación de historial completo en *All Time*) debajo de la barra de filtros.
 
 ---
 

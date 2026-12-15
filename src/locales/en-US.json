@@ -189,7 +189,14 @@
       "allTypesTooltip": "Show all order / trade types",
       "allStatusesTooltip": "Show records across all statuses",
       "periodTooltip": "Filter by time period (UTC-0)",
-      "clearSearch": "Clear search"
+      "clearSearch": "Clear search",
+      "periodSummaryRange": "Period (UTC): {{start}} to {{end}} ({{count}} {{unit}})",
+      "periodSummaryAllTime": "Period (UTC): All Time (full available history)",
+      "periodSummaryFrom": "Period (UTC): From {{start}}",
+      "periodSummaryUntil": "Period (UTC): Until {{end}}",
+      "periodSummarySelectDates": "Period (UTC): Select start and end dates",
+      "daySingular": "day",
+      "dayPlural": "days"
     },
     "changeRefreshInterval": "Change auto-refresh interval",
     "timePeriod": {

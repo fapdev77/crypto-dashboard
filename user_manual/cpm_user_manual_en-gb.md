@@ -188,7 +188,7 @@ Dedicated module for funding arbitrage and delta-neutral risk management in COIN
 - Auditable ledger of closed positions with **Win Rate %**, **Profit Factor**, standardised **12-option** period selector (default **7 Days**, `Today` to `All Time`, `MTD`, `YTD`, `Custom Range...` modal, and `HistoryLimitWarning` for OKX/Bitget above 90 days), and export to **CSV**, **Excel (.xlsx)**, and **PDF**.
 
 ### 📜 Consolidated Net Change & Multi-Exchange Transactions
-- Unified cross-exchange dashboard tracking cash flow, funding payments, trading fees, and net change in USD. Shares the standardised 12-option period filter defaulting to **7 Days** (alongside Transaction Logs, Order/Trade History, PnL by Symbol, and Reports) with theme-aware `Custom Range` selection and `HistoryLimitWarning`.
+- Unified cross-exchange dashboard tracking cash flow, funding payments, trading fees, and net change in USD. Shares the standardised 12-option period filter defaulting to **7 Days** (alongside Portfolio Performance, Transaction Logs, Order/Trade History, PnL by Symbol, and Reports), displaying the calculated UTC-0 date window and day count (or full available history notice for *All Time*) below the filter bar, with theme-aware `Custom Range` selection and `HistoryLimitWarning`.
 
 ---
 

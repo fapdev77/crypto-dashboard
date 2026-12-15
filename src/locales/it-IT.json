@@ -189,7 +189,14 @@
       "allTypesTooltip": "Mostra tutti i tipi di ordine / operazione",
       "allStatusesTooltip": "Mostra i record di tutti gli stati",
       "periodTooltip": "Filtra per periodo (UTC-0)",
-      "clearSearch": "Cancella ricerca"
+      "clearSearch": "Cancella ricerca",
+      "periodSummaryRange": "Periodo (UTC): {{start}} - {{end}} ({{count}} {{unit}})",
+      "periodSummaryAllTime": "Periodo (UTC): Tutto il periodo (storico completo disponibile)",
+      "periodSummaryFrom": "Periodo (UTC): Da {{start}}",
+      "periodSummaryUntil": "Periodo (UTC): Fino al {{end}}",
+      "periodSummarySelectDates": "Periodo (UTC): Seleziona le date di inizio e fine",
+      "daySingular": "giorno",
+      "dayPlural": "giorni"
     },
     "changeRefreshInterval": "Cambia l'intervallo di aggiornamento automatico",
     "timePeriod": {

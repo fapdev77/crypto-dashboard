@@ -175,7 +175,7 @@ The **Settings** screen organizes configuration across **10 modular cards**: *La
 - **Quick Presets & Saved Themes**: Load 4 curated presets (*Wise Dark*, *Wise Light*, *Midnight Navy*, *Dracula*) or save, load, and delete named custom themes (shown beside *Custom* in the header theme selector).
 
 ### 🌐 Language, Fiat Currency & API Diagnostics
-- **6 Locales & 4 Fiat Currencies**: Full coverage across `en-US`, `en-GB`, `pt-BR`, `pt-PT`, `es-419`, and `it-IT` (1,965 translation keys per locale) with live conversion to **USD**, **BRL**, **EUR**, and **GBP**.
+- **6 Locales & 4 Fiat Currencies**: Full coverage across `en-US`, `en-GB`, `pt-BR`, `pt-PT`, `es-419`, and `it-IT` (3,166 translation keys per locale) with live conversion to **USD**, **BRL**, **EUR**, and **GBP**.
 - **Dual-Provider Engine & Diagnostics (`CurrencyApiDiagnostics`)**: Concurrently queries **Frankfurter API v2** (`api.frankfurter.dev`) for FX rates and **CoinGecko** (`api.coingecko.com`) for the **USDT/USD** parity rate, with configurable cache TTL (5–60m), offline cache fallback, and live latency/status monitoring.
 
 ### 🔄 Synchronization, Retention & Cache Settings (IndexedDB)
@@ -249,7 +249,7 @@ Positioned as the **first item at the top of the Transactions History submenu**,
   - **Tier 1 (By Exchange)**: Bybit, Bitget, and OKX summaries with total transactions, total fees, total funding, and USD Net Change. Each exchange group can be individually collapsed or expanded.
   - **Tier 2 (By Currency/Asset)**: Under each exchange, individual assets (BTC, ETH, SOL, USDT, etc.) are itemized with trade volume, deposit and withdrawal counts, fees paid, funding received, and net change in both the **base currency** and equivalent **USD**.
 - **Standardized Period Filter & Sync Coordination**:
-  - Unified **12-option** chronological period dropdown defaulting to **7 Days** (shared across Consolidated Net Change, exchange transaction tabs, Closed Positions, Order/Trade History, PnL by Symbol, and Reports), with a theme-aware `Custom Range` date modal and `HistoryLimitWarning` alerts.
+  - Unified **12-option** chronological period dropdown defaulting to **7 Days** (shared across Portfolio Performance, Consolidated Net Change, exchange transaction tabs, Closed Positions, Order/Trade History, PnL by Symbol, and Reports), displaying the calculated UTC-0 date window and day count (or full available history notice for *All Time*) directly below the filter bar, along with a theme-aware `Custom Range` date modal and `HistoryLimitWarning` alerts.
   - Integrated sync controls with real-time feedback and SWR cache invalidation.
   - Full **Privacy Mode** compatibility, replacing nominal values with secure masks.
 - **Comprehensive Multi-Format Export**:
@@ -280,7 +280,7 @@ Located at the top of the **Analytics** menu, this quantitative dashboard implem
 
 #### 1. Filter Controls & Denomination
 - **Denomination Selector**: Toggle between the native base asset (e.g., *BTC Native*) or consolidated **USD** portfolio denomination.
-- **Time Periods**: Ultra-fast default initial window of **7 Days**, with presets for **30 Days**, **90 Days**, **180 Days**, **1 Year**, and **All Time**.
+- **Time Periods**: Ultra-fast default initial window of **7 Days** across the standardized **12 chronological options** (`Today`, `7D`, `14D`, `30D`, `90D`, `120D`, `6M`, `1Y`, `MTD`, `YTD`, `Custom Range...`, and `All Time`), with the active UTC-0 period summary shown directly below the filter bar.
 - **Exchange & Account Filters**: Filter by specific exchange connection or evaluate cross-exchange combined portfolios.
 - **Export Report**: Export full metrics, tables, and distribution breakdowns to CSV, Excel, or PDF.
 
@@ -451,7 +451,7 @@ To ensure non-USDT funding balances and smaller cap tokens on Bitget and OKX are
 - **Exponential Backoff with Jitter for Network Drops**: Transient connectivity drops retry on an exponential delay schedule (5s $\to$ 10s $\to$ 20s $\to$ 40s $\to$ 60s) with random jitter, stopping after 5 attempts via circuit breaker.
 - **Global Error Boundary**: Unhandled React rendering errors trigger an intuitive **Safe Recovery** screen with error stack diagnostics and single-click recovery buttons: **Reload Dashboard** and **Clear Cache & Reload**.
 - **Instant Scroll Position Reset**: Tab transitions automatically reset scroll positions to top-left (`useLayoutEffect`), ensuring optimal viewing upon switching views.
-- **CI Quality Gate**: Automated GitHub Actions workflow enforcing strict TypeScript checks, production builds, and our full suite of **119 test files with 1011 unit and integration tests**.
+- **CI Quality Gate**: Automated GitHub Actions workflow enforcing strict TypeScript checks, production builds, and our full suite of **120 test files with 1021 unit and integration tests**.
 
 ---
 
