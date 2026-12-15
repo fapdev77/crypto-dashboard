@@ -290,6 +290,8 @@ export function PortfolioPerformance() {
         evolutionSeries={performanceData.evolutionSeries}
         evolutionMeta={performanceData.evolutionMeta}
         dailySeries={performanceData.dailySeries}
+        initialBalance={performanceData.primaryResult.initialBalance}
+        finalBalance={performanceData.primaryResult.finalBalance}
         denomination={filters.denomination}
         isPrivateMode={isPrivateMode}
       />

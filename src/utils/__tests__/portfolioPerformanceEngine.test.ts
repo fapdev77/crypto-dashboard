@@ -443,6 +443,12 @@ describe('portfolioPerformanceEngine', () => {
     expect(res.advancedMetrics.positiveDaysCount).toBe(1);
     expect(res.advancedMetrics.winRate).toBe(50);
 
+    // Capital trajectory still reflects Wednesday deposit to match finalBalance
+    expect(res.dailySeries).toHaveLength(3);
+    expect(res.dailySeries![2].netTransfer).toBeCloseTo(0.5, 8);
+    expect(res.dailySeries![2].dailyTotal).toBe(0);
+    expect(res.dailySeries![2].capitalBalance).toBeCloseTo(Number(res.primaryResult.finalBalance), 8);
+
     const monday = res.dayOfWeek.list.find((d) => d.dayName === 'Monday');
     const tuesday = res.dayOfWeek.list.find((d) => d.dayName === 'Tuesday');
     expect(monday?.totalGain).toBeCloseTo(0.00001234, 8);
@@ -621,6 +627,7 @@ describe('portfolioPerformanceEngine', () => {
       tradingFee: -5,
       dailyTotal: 105,
       cumulativeTotal: 105,
+      capitalBalance: 1105,
       drawdown: 0,
     });
     expect(res.dailySeries![1]).toMatchObject({
@@ -631,6 +638,7 @@ describe('portfolioPerformanceEngine', () => {
       tradingFee: -2,
       dailyTotal: -32,
       cumulativeTotal: 73,
+      capitalBalance: 1073,
       drawdown: -32,
     });
   });

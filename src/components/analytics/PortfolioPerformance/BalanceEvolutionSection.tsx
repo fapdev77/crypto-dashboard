@@ -41,6 +41,8 @@ interface Props {
   evolutionSeries?: EvolutionPoint[];
   evolutionMeta?: EvolutionTimelineMeta;
   dailySeries?: DailyPerformancePoint[];
+  initialBalance?: string;
+  finalBalance?: string;
   denomination: string;
   isPrivateMode: boolean;
 }
@@ -199,11 +201,18 @@ export function CapitalTrajectoryTooltip({
 }: CapitalTrajectoryTooltipProps) {
   if (!active || !payload || !payload.length || !payload[0].payload) return null;
   const data = payload[0].payload;
+  const netTransfer = data.netTransfer ?? 0;
+  const capitalBalance = data.capitalBalance ?? data.cumulativeTotal;
 
   const formatGain = (val: number) =>
     isPrivateMode
       ? '****'
       : `${formatDenominationValue(val, denomination, { showPlus: true })} ${denomination}`;
+
+  const formatBalance = (val: number) =>
+    isPrivateMode
+      ? '****'
+      : `${formatDenominationValue(val, denomination, { showPlus: false })} ${denomination}`;
 
   return (
     <div className="bg-elevated border border-line p-3 rounded-lg shadow-xl text-xs space-y-1.5">
@@ -237,9 +246,23 @@ export function CapitalTrajectoryTooltip({
           <span className="font-mono tabular-nums text-tone-cyan">{formatGain(data.otherOpGain)}</span>
         </div>
       )}
+      {netTransfer !== 0 && (
+        <div className="flex items-center justify-between gap-5 text-fg-muted">
+          <span>{t('analytics.portfolio.evolution.netTransfersLabel', 'Net Transfers')}:</span>
+          <span className={`font-mono tabular-nums ${netTransfer >= 0 ? 'text-fg' : 'text-danger'}`}>
+            {formatGain(netTransfer)}
+          </span>
+        </div>
+      )}
       <div className="flex items-center justify-between gap-5 pt-1 border-t border-line/60 font-bold text-fg">
-        <span>{t('analytics.portfolio.evolution.cumulativeTrajectoryLabel', 'Cumulative Trajectory')}:</span>
-        <span className="font-mono tabular-nums text-accent">{formatGain(data.cumulativeTotal)}</span>
+        <span>{t('analytics.portfolio.evolution.totalCapitalLabel', 'Total Capital')}:</span>
+        <span className="font-mono tabular-nums text-accent">{formatBalance(capitalBalance)}</span>
+      </div>
+      <div className="flex items-center justify-between gap-5 text-fg-muted">
+        <span>{t('analytics.portfolio.evolution.cumulativePnlLabel', 'Cumulative PnL')}:</span>
+        <span className={`font-mono tabular-nums ${data.cumulativeTotal >= 0 ? 'text-success' : 'text-danger'}`}>
+          {formatGain(data.cumulativeTotal)}
+        </span>
       </div>
       <div className="flex items-center justify-between gap-5 text-fg-muted">
         <span>{t('analytics.portfolio.evolution.drawdownLabel', 'Drawdown from Peak')}:</span>
@@ -256,6 +279,8 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
   evolutionSeries,
   evolutionMeta,
   dailySeries = [],
+  initialBalance,
+  finalBalance,
   denomination,
   isPrivateMode,
 }: Props) {
@@ -270,6 +295,37 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
     setFeeVisibility((prev) => ({ ...prev, [key]: !prev[key] }));
 
   const decimals = getDenominationDecimals(denomination);
+
+  const parsedInitialBalance = useMemo(() => {
+    if (initialBalance === undefined) return null;
+    const n = Number(initialBalance);
+    return Number.isFinite(n) ? n : null;
+  }, [initialBalance]);
+
+  const normalizedDailySeries = useMemo(
+    () =>
+      dailySeries.map((pt) => ({
+        ...pt,
+        capitalBalance:
+          pt.capitalBalance ??
+          Number(((parsedInitialBalance ?? 0) + pt.cumulativeTotal).toFixed(decimals)),
+      })),
+    [dailySeries, parsedInitialBalance, decimals]
+  );
+
+  const capitalAxisDomain = useMemo<[number, number] | ['auto', 'auto']>(() => {
+    if (normalizedDailySeries.length === 0) return ['auto', 'auto'];
+    const values = normalizedDailySeries.map((pt) => pt.capitalBalance);
+    if (parsedInitialBalance !== null) values.push(parsedInitialBalance);
+    const minVal = Math.min(...values);
+    const maxVal = Math.max(...values);
+    const span = maxVal - minVal;
+    const pad =
+      span > 0
+        ? span * 0.12
+        : Math.max(Math.abs(maxVal) * 0.01, decimals === 2 ? 1 : 1e-6);
+    return [minVal - pad, maxVal + pad];
+  }, [normalizedDailySeries, parsedInitialBalance, decimals]);
   const rawSeries = propSeries || evolutionSeries || [];
   const series = useMemo(
     () =>
@@ -365,26 +421,45 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
             <BarChart3 className="w-3.5 h-3.5 text-accent shrink-0" />
             {t('analytics.portfolio.evolution.capitalTrajectoryTitle', 'Total Capital Trajectory & Daily PnL ({{denom}})', { denom: denomination })}
           </span>
-          <div className="flex items-center gap-4 text-[11px] text-fg-muted">
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <span className="w-2.5 h-2.5 rounded-xs bg-success/75 inline-block" aria-hidden="true" />
-              <span>{t('analytics.portfolio.evolution.dailyPnlLabel', 'Daily Net PnL')}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <span className="w-2.5 h-0.5 bg-accent inline-block" aria-hidden="true" />
-              <span>{t('analytics.portfolio.evolution.cumulativeTrajectoryLabel', 'Cumulative Trajectory')}</span>
-            </span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-fg-muted">
+            {initialBalance !== undefined && finalBalance !== undefined && (
+              <div className="flex items-center gap-2 font-mono tabular-nums">
+                <span>
+                  {t('analytics.portfolio.evolution.initialBalanceShort', 'Initial')}:{' '}
+                  <strong className="text-fg font-semibold">
+                    {isPrivateMode ? '****' : `${initialBalance} ${denomination}`}
+                  </strong>
+                </span>
+                <span className="text-fg-muted/60" aria-hidden="true">→</span>
+                <span>
+                  {t('analytics.portfolio.evolution.finalBalanceShort', 'Final')}:{' '}
+                  <strong className="text-accent font-semibold">
+                    {isPrivateMode ? '****' : `${finalBalance} ${denomination}`}
+                  </strong>
+                </span>
+              </div>
+            )}
+            <div className="flex items-center gap-4">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span className="w-2.5 h-2.5 rounded-xs bg-success/75 inline-block" aria-hidden="true" />
+                <span>{t('analytics.portfolio.evolution.dailyPnlLabel', 'Daily Net PnL')}</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span className="w-2.5 h-0.5 bg-accent inline-block" aria-hidden="true" />
+                <span>{t('analytics.portfolio.evolution.totalCapitalLabel', 'Total Capital')}</span>
+              </span>
+            </div>
           </div>
         </div>
 
         <div className="h-60 w-full">
-          {dailySeries.length === 0 ? (
+          {normalizedDailySeries.length === 0 ? (
             <div className="h-full w-full flex items-center justify-center text-xs text-fg-muted text-center px-4">
               {emptyMessage}
             </div>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={dailySeries} margin={{ top: 10, right: 12, left: 4, bottom: 0 }}>
+              <ComposedChart data={normalizedDailySeries} margin={{ top: 10, right: 6, left: 4, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
                 <XAxis
                   dataKey="dateLabel"
@@ -394,13 +469,33 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
                   tickLine={false}
                 />
                 <YAxis
+                  yAxisId="capital"
+                  orientation="left"
+                  width={yAxisWidth}
+                  domain={capitalAxisDomain}
+                  stroke="var(--fg-muted)"
+                  fontSize={10}
+                  tickLine={false}
+                  tickFormatter={formatYAxisTick}
+                />
+                <YAxis
+                  yAxisId="pnl"
+                  orientation="right"
                   width={yAxisWidth}
                   stroke="var(--fg-muted)"
                   fontSize={10}
                   tickLine={false}
                   tickFormatter={formatYAxisTick}
                 />
-                <ReferenceLine y={0} stroke="var(--line-strong)" strokeDasharray="3 3" />
+                {parsedInitialBalance !== null && (
+                  <ReferenceLine
+                    yAxisId="capital"
+                    y={parsedInitialBalance}
+                    stroke="var(--line-strong)"
+                    strokeDasharray="3 3"
+                  />
+                )}
+                <ReferenceLine yAxisId="pnl" y={0} stroke="var(--line-strong)" strokeDasharray="3 3" />
                 <Tooltip
                   content={({ active, payload }) => (
                     <CapitalTrajectoryTooltip
@@ -412,8 +507,14 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
                     />
                   )}
                 />
-                <Bar dataKey="dailyTotal" radius={[3, 3, 0, 0]} maxBarSize={28} isAnimationActive={false}>
-                  {dailySeries.map((entry, idx) => (
+                <Bar
+                  yAxisId="pnl"
+                  dataKey="dailyTotal"
+                  radius={[3, 3, 0, 0]}
+                  maxBarSize={28}
+                  isAnimationActive={false}
+                >
+                  {normalizedDailySeries.map((entry, idx) => (
                     <Cell
                       key={`daily-${entry.dateKey}-${idx}`}
                       fill={entry.dailyTotal >= 0 ? 'var(--success)' : 'var(--danger)'}
@@ -422,11 +523,12 @@ export const BalanceEvolutionSection = React.memo(function BalanceEvolutionSecti
                   ))}
                 </Bar>
                 <Line
+                  yAxisId="capital"
                   type="monotone"
-                  dataKey="cumulativeTotal"
+                  dataKey="capitalBalance"
                   stroke="var(--accent)"
                   strokeWidth={2.25}
-                  dot={dailySeries.length <= 2 ? { r: 3 } : false}
+                  dot={normalizedDailySeries.length <= 2 ? { r: 3 } : false}
                   activeDot={{ r: 4 }}
                   isAnimationActive={false}
                 />

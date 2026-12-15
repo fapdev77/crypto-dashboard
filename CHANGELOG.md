@@ -1,3 +1,10 @@
+# [2.64.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.63.0...v2.64.0) (2026-12-14)
+
+
+### Features
+
+* **analytics:** add initial and final balance metrics to balance evolution section ([bcd150a](https://github.com/fapdev77/crypto-dashboard/commit/bcd150af21a495d14a3569337be02549a411a253))
+
 # [2.63.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.62.0...v2.63.0) (2026-12-14)
 
 

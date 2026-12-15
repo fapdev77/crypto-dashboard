@@ -1955,6 +1955,11 @@
         "capitalTrajectoryTitle": "Trajetória de Capital Total e PnL Diário ({{denom}})",
         "dailyPnlLabel": "PnL Líquido Diário",
         "cumulativeTrajectoryLabel": "Trajetória Acumulada",
+        "totalCapitalLabel": "Capital Total",
+        "cumulativePnlLabel": "PnL Acumulado",
+        "netTransfersLabel": "Transferências Líq.",
+        "initialBalanceShort": "Inicial",
+        "finalBalanceShort": "Final",
         "drawdownLabel": "Drawdown do Topo",
         "dailyTradesLabel": "Trades"
       },
