@@ -1,3 +1,10 @@
+# [2.65.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.64.0...v2.65.0) (2026-12-15)
+
+
+### Features
+
+* **ui:** display standardized UTC-0 period summary below FilterBar ([0244c5d](https://github.com/fapdev77/crypto-dashboard/commit/0244c5df78a66bfd0f1e5c7d0dc24c3a14616476))
+
 # [2.64.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.63.0...v2.64.0) (2026-12-14)
 
 
