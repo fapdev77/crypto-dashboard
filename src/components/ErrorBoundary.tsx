@@ -2,6 +2,7 @@ import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { AlertTriangle, RefreshCw, Trash2, Copy, Check } from 'lucide-react';
 import { LogManager } from '../services/LogManager';
 import { clearAllCache } from '../services/historyCache';
+import { isDynamicImportError } from '../utils/lazyWithRetry';
 import i18n from '../i18n/config';
 
 interface Props {
@@ -48,6 +49,10 @@ export class ErrorBoundary extends Component<Props, State> {
   };
 
   private handleReset = () => {
+    if (isDynamicImportError(this.state.error)) {
+      window.location.reload();
+      return;
+    }
     this.setState({ hasError: false, error: null, errorInfo: null });
   };
 

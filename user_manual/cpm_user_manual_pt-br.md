@@ -24,7 +24,8 @@ Nossa prioridade absoluta é a **segurança de nível zero-trust** e a **preserv
 7. [Guia de Telas e Navegação Diária](#7-guia-de-telas-e-navegação-diária)
    - [🏠 Dashboard Principal](#-dashboard-principal)
    - [⚡ Positions Ticker (Marquee em Tempo Real)](#-positions-ticker-marquee-em-tempo-real)
-   - [🛡️ Hedge Pro Dashboard (Gestão Delta-Neutral e Contratos Inversos)](#-hedge-pro-dashboard-gestão-delta-neutral-e-contratos-inversos)
+   - [🛡️ Hedge Pro (Gestão Delta-Neutral e Hedge Performance)](#-hedge-pro-gestão-delta-neutral-e-hedge-performance)
+     - [Hedge Performance (Evolução Realizada vs. Hold)](#hedge-performance-evolução-realizada-vs-hold)
    - [💼 Open Positions (Posições Ativas — Detailed & Lite)](#-open-positions-posições-ativas--detailed--lite)
    - [📂 Closed Positions (Histórico de Posições e Analytics)](#-closed-positions-histórico-de-posições-e-analytics)
    - [📝 Order Reports (Ordens Abertas e Histórico de Ordens)](#-order-reports-ordens-abertas-e-histórico-de-ordens)
@@ -208,8 +209,10 @@ O centro de controle financeiro do seu portfólio:
 ### ⚡ Positions Ticker (Marquee em Tempo Real)
 Barra deslizante contínua fixada no topo de todas as telas que espelha as posições abertas com símbolo, direção (Long/Short), tamanho, preço atual e PnL não realizado dinâmico.
 
-### 🛡️ Hedge Pro Dashboard (Gestão Delta-Neutral e Contratos Inversos)
-Promovido a um **módulo de navegação de primeiro nível** no menu lateral, projetado especialmente para arbitragem de funding e estratégias delta-neutral em contratos COIN-M (Inversos):
+### 🛡️ Hedge Pro (Gestão Delta-Neutral e Hedge Performance)
+Módulo de primeiro nível no menu lateral dedicado a arbitragem de funding e gestão de contratos **COIN-M (Inversos)**, reunindo duas telas complementares:
+
+#### 🔹 Hedge Pro Dashboard (Risco & Exposição em Tempo Real)
 - **Modelo Matemático Beyond-100%**:
   - **Proteção Real (Locked USD Entry)**: Posições Short em contratos inversos travam o valor em USD no preço de entrada (`entryPrice`), garantindo proteção do capital contra desvalorização do ativo subjacente (limitado pelo saldo da moeda).
   - **Exposição Direcional e Alavancagem**: Posições Long em contratos inversos adicionam risco direcional e multiplicam a oscilação do patrimônio.
@@ -217,6 +220,16 @@ Promovido a um **módulo de navegação de primeiro nível** no menu lateral, pr
 - **Tabela Resumo por Moeda (`HedgeProCoinRows`)**: Mostra saldo em moeda, cotação atual, valor em USD, montante protegido, montante exposto, contagem de posições e tags de alerta para moedas sobre-expostas (*Overexposed*).
 - **Gráficos Decompostos**: `HedgeProBreakdownChart` e `HedgeProCapitalExposureChart` para análise visual rápida da carteira.
 - **Gaveta de Métricas por Moeda (`HedgeProCoinDrawerMetrics`)**: Permite expandir qualquer criptomoeda para inspecionar posições individuais, margens e taxas aplicadas.
+
+#### 🔹 Hedge Performance (Evolução Realizada vs. Hold)
+Auditoria histórica diária em **UTC-0** para comparar o resultado real de suas operações **Coin-M / Inversas** contra o cenário passivo de apenas manter o ativo (**Hold**), analisando **um ativo por vez** (ex.: BTC, ETH):
+- **Escopo de Saldo (`Saldo Total` vs. `Carteira Coin-M`)**:
+  - **Saldo Total**: Acompanha todo o saldo da moeda selecionada na corretora/conta (incluindo Spot, Unified e derivativos), ideal para medir o efeito completo de proteção sobre o patrimônio total.
+  - **Carteira Coin-M**: Isola exclusivamente os fluxos e o saldo das contas/margens de contratos inversos.
+- **Hold Ajustado por Fluxos Externos**: Depósitos, saques e transferências do período ajustam na mesma proporção tanto a curva real quanto o benchmark **Hold**, garantindo que aportes ou retiradas não distorçam o desempenho estratégico.
+- **Cotações Diárias Reais**: Cada dia exibe o preço de fechamento UTC real do ativo para valorizar em USD (ou moeda fiduciária selecionada) tanto o patrimônio com operações quanto o saldo equivalente em **Hold**, junto do **Alpha (Hedge − Hold)** diário e acumulado.
+- **Tabela de Posições Abertas (Short, Long e Consolidado)**: Quando existem posições Inverse abertas para o ativo no momento da consulta, uma tabela resumida separa **Short**, **Long** e o **Consolidado** (exibindo exposição líquida e bruto no detalhe, contratos, proteção Short em USD e PnL não realizado) com expansão por contrato, sem misturar estimativas flutuantes na série histórica realizada.
+- **Tabela Diária e Exportação**: Lista dia a dia o preço UTC, saldo real em moeda/USD, saldo Hold em moeda/USD, Alpha e fluxos externos, com exportação em **CSV**, **Excel (.xlsx)** e **PDF**.
 
 ### 💼 Open Positions (Posições Ativas — Detailed & Lite)
 - **Modos de Exibição**: Alterne entre a visão **Detailed** (com cartões informativos completos, Hedge/Exposição e painel expansível) e a visão **Lite**, que exibe cada posição em uma única linha com seis colunas: corretora/conta/símbolo, lado/alavancagem/modo, tamanho/valor, PnL realizado e não realizado, entrada/marcação/liquidação. No mobile cada coluna vira uma linha própria.

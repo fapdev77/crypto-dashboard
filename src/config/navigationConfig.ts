@@ -14,6 +14,7 @@ import {
   BrainCircuit,
   History,
   ShieldCheck,
+  FlaskConical,
 } from 'lucide-react';
 
 export type NavIconComponent = ComponentType<{
@@ -40,6 +41,7 @@ export const NAV_SECTION_ICONS = {
   apiTester: Terminal,
   aiSettings: BrainCircuit,
   settings: Settings,
+  tests: FlaskConical,
 } as const satisfies Record<string, NavIconComponent>;
 
 export function getTabHeaderMeta(activeTab: string, t: TFunction): TabHeaderMeta {
@@ -129,6 +131,11 @@ export function getTabHeaderMeta(activeTab: string, t: TFunction): TabHeaderMeta
         title: t('nav.hedgePro', 'Hedge Pro'),
         icon: NAV_SECTION_ICONS.hedgePro,
       };
+    case 'hedge-pro-performance':
+      return {
+        title: t('nav.hedgePerformance', 'Hedge Performance'),
+        icon: NAV_SECTION_ICONS.hedgePro,
+      };
     case 'analytics-market-advanced':
       return {
         title: t('nav.marketAnalytics', 'Market Analytics'),
@@ -149,6 +156,26 @@ export function getTabHeaderMeta(activeTab: string, t: TFunction): TabHeaderMeta
       return {
         title: t('nav.reports', 'Reports'),
         icon: NAV_SECTION_ICONS.reports,
+      };
+    case 'tests-model-1':
+      return {
+        title: 'Tests · Model 1: Split Matrix',
+        icon: NAV_SECTION_ICONS.tests,
+      };
+    case 'tests-model-2':
+      return {
+        title: 'Tests · Model 2: Price Ladder',
+        icon: NAV_SECTION_ICONS.tests,
+      };
+    case 'tests-model-3':
+      return {
+        title: 'Tests · Model 3: Terminal Ledger',
+        icon: NAV_SECTION_ICONS.tests,
+      };
+    case 'tests-model-4':
+      return {
+        title: 'Tests · Model 4: Payoff Simulator',
+        icon: NAV_SECTION_ICONS.tests,
       };
     default:
       if (activeTab.startsWith('positions-')) {

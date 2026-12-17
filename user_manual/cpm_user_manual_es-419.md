@@ -24,7 +24,7 @@ Nuestra prioridad fundamental es la **seguridad zero-trust** y la **preservació
 7. [Guía de Pantallas y Uso Diario](#7-guía-de-pantallas-y-uso-diario)
    - [🏠 Panel Principal (Dashboard)](#-panel-principal-dashboard)
    - [⚡ Positions Ticker (Cinta en Tiempo Real)](#-positions-ticker-cinta-en-tiempo-real)
-   - [🛡️ Hedge Pro Dashboard (Gestión Delta-Neutral y Contratos Inversos)](#-hedge-pro-dashboard-gestión-delta-neutral-y-contratos-inversos)
+   - [🛡️ Hedge Pro (Gestión Delta-Neutral y Hedge Performance)](#-hedge-pro-gestión-delta-neutral-y-hedge-performance)
    - [💼 Open Positions (Posiciones Activas — Detailed & Lite)](#-open-positions-posiciones-activas--detailed--lite)
    - [📂 Closed Positions (Historial de Posições y Análisis)](#-closed-positions-historial-de-posições-y-análisis)
    - [📝 Reportes de Órdenes (Órdenes Abiertas e Historial de Órdenes)](#-reportes-de-órdenes-órdenes-abiertas-e-historial-de-órdenes)
@@ -120,10 +120,10 @@ La pantalla **Settings** agrupa la gobernanza en **10 tarjetas modulares**:
 - **Uso de Margen**: Proporción de margen comprometido frente a colateral disponible.
 - **Tabla Jerárquica de Saldos (`ExchangeHierarchyTable`)**: Desglose expandible por Exchange $\to$ Subcuenta $\to$ Activo.
 
-### 🛡️ Hedge Pro Dashboard (Gestión Delta-Neutral y Contratos Inversos)
-- Módulo especializado en arbitraje de tasas de financiación y cobertura de capital en contratos inversos (COIN-M).
-- **Protección Real**: Las posiciones Short fijan el valor en USD a su `entryPrice`.
-- **Barra de Exposición**: Indicador tricolor (% Protegido, % Expuesto, % Apalancamiento).
+### 🛡️ Hedge Pro (Gestión Delta-Neutral y Hedge Performance)
+Módulo de primer nivel en la barra lateral especializado en arbitraje de tasas de financiación y gestión de contratos inversos (**COIN-M**), integrado por dos vistas:
+- **Hedge Pro Dashboard**: Control de **Protección Real** (las posiciones Short fijan el valor en USD a su `entryPrice`) y **Barra de Exposición** tricolor (% Protegido, % Expuesto, % Apalancamiento).
+- **Hedge Performance (Rendimiento del Hedge)**: Auditoría histórica diaria en **UTC-0** que compara la evolución patrimonial realizada (en moneda base y USD/fiat con precios diarios de cierre UTC) frente al contrafactual **Hold** ajustado por depósitos y retiros, analizando un activo a la vez, con selector entre **Saldo Total** y **Billetera Coin-M**, gráfico de **Alpha (Hedge − Hold)**, aviso de posiciones Inverse abiertas y exportación a **CSV**, **Excel (.xlsx)** y **PDF**.
 
 ### 💼 Open Positions (Posiciones Activas — Detailed & Lite)
 - Modo detallado (todas las métricas y panel expandible) y modo **Lite**, que muestra cada posición en una sola fila con seis columnas: exchange/cuenta/símbolo, lado/apalancamiento/modo, tamaño/valor, PnL realizado y no realizado, entrada/mark/liquidación. En móvil cada columna pasa a una línea propia.

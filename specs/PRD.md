@@ -58,7 +58,7 @@ Traders e gestores de criptoativos que operam simultaneamente em múltiplas corr
   - **OKX:** API V5 com suporte a contas unificadas de trading e carteiras de funding (Dual-Wallet) com segregação visual e tags `UNIFIED` e `FUNDING`.
 - **Módulos Operacionais e Analíticos:**
   - Dashboard consolidado com Positions Ticker contínuo no topo.
-  - Hedge Pro Dashboard com modelo Beyond-100% de capital protegido/exposto e alertas de sobre-exposição.
+  - **Hedge Pro & Hedge Performance**: Módulo de contratos inversos (COIN-M) com painel Delta-Neutral (`Hedge Pro`, modelo Beyond-100% e alertas de sobre-exposição) e auditoria histórica diária (`Hedge Performance`) comparando a curva patrimonial realizada na moeda e em USD contra o contrafactual *Hold* ajustado em fechamentos UTC, com alternância entre **Saldo Total** e **Carteira Coin-M**, gráfico de Alpha e aviso de posições Inverse em aberto.
   - Open Positions com modos de exibição Detailed e Lite. O modo Lite exibe cada posição em uma única linha com seis colunas — corretora/conta/símbolo, lado/alavancagem/modo, tamanho/valor, PnL realizado, PnL não realizado e entrada/marcação/liquidação — e empilha uma coluna por linha no mobile.
   - Closed Positions com painel analítico em 4 cards (Resultado Líquido/ROI/Profit Factor + sparkline, Custos Operacionais, Volume/Viés Long-Short + Win Rate por lado, e Taxa de Acerto/Edge/R:R/Extremos).
   - Order Reports (Open Orders e Order History com busca regex).
@@ -137,7 +137,7 @@ Extratos contínuos de Bybit, Bitget e OKX são normalizados em 10 tipos canôni
 | **FR-8** | Auditar extrato transacional da Bitget (Classic e UTA) com Total Stats Summary | Bitget Transactions |
 | **FR-9** | Auditar extrato contábil da OKX (recente e arquivo de 3 meses) com Total Stats Summary | OKX Transactions |
 | **FR-10** | Mapeamento universal de transações em 10 categorias padronizadas | Universal Tx Mapper |
-| **FR-11** | Painel Hedge Pro com modelo Beyond-100%, barra de exposição e resumo por moeda | Hedge Pro |
+| **FR-11** | Módulo Hedge Pro: painel Delta-Neutral Beyond-100% (`Hedge Pro`) e auditoria histórica Coin-M vs. *Hold* ajustado em UTC com alternância Saldo Total / Carteira Coin-M (`Hedge Performance`) | Hedge Pro |
 | **FR-12** | Market Analytics com Open Interest, Regimes de Mercado, Arbitragem de Funding, CVD e Inverse Dashboard | Market Analytics |
 | **FR-13** | Dashboard de taxas de financiamento multi-período com agregação no serviço e auto-sync inteligente | Funding Fees |
 | **FR-14** | Exportação de relatórios gerenciais em PDF, Excel (.xlsx) e CSV | Reports |

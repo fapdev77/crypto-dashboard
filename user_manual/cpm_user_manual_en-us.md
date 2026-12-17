@@ -24,7 +24,8 @@ Our highest foundational priority is **zero-trust client security** and **uncomp
 7. [Screens & Daily Usability Guide](#7-screens--daily-usability-guide)
    - [🏠 Dashboard Home](#-dashboard-home)
    - [⚡ Positions Ticker (Real-Time Header Marquee)](#-positions-ticker-real-time-header-marquee)
-   - [🛡️ Hedge Pro Dashboard (Delta-Neutral & Inverse Contracts)](#-hedge-pro-dashboard-delta-neutral--inverse-contracts)
+   - [🛡️ Hedge Pro (Delta-Neutral & Hedge Performance)](#-hedge-pro-delta-neutral--hedge-performance)
+     - [Hedge Performance (Realized Trajectory vs. Hold)](#hedge-performance-realized-trajectory-vs-hold)
    - [💼 Open Positions (Active Positions — Detailed & Lite Modes)](#-open-positions-active-positions--detailed--lite-modes)
    - [📂 Closed Positions (Historical Positions & Analytics)](#-closed-positions-historical-positions--analytics)
    - [📝 Order Reports (Open Orders & Order History)](#-order-reports-open-orders--order-history)
@@ -208,8 +209,10 @@ The executive command center of your portfolio:
 ### ⚡ Positions Ticker (Real-Time Header Marquee)
 A continuously scrolling marquee bar anchored at the top of the interface displaying real-time quotes, side (Long/Short), size, and floating PnL for all active positions.
 
-### 🛡️ Hedge Pro Dashboard (Delta-Neutral & Inverse Contracts)
-Promoted to a **dedicated top-level module** in the sidebar, tailored for funding arbitrage and delta-neutral risk management in COIN-M (Inverse) contracts:
+### 🛡️ Hedge Pro (Delta-Neutral & Hedge Performance)
+A **dedicated top-level sidebar module** tailored for funding arbitrage and **COIN-M (Inverse)** contract management, bringing together two complementary views:
+
+#### 🔹 Hedge Pro Dashboard (Live Risk & Exposure)
 - **Beyond-100% Mathematical Risk Model**:
   - **Real Protection (Locked USD Entry)**: Short positions in inverse contracts lock the USD value at `entryPrice`, shielding the underlying base asset from market drops (up to the coin wallet balance).
   - **Directional Exposure & Leverage**: Long positions in inverse contracts add directional risk and amplify equity swings.
@@ -217,6 +220,16 @@ Promoted to a **dedicated top-level module** in the sidebar, tailored for fundin
 - **Coin Summaries Table (`HedgeProCoinRows`)**: Summarizes base coin balance, spot price, total USD, protected USD, exposed USD, position count, and visual badges for *Overexposed* assets.
 - **Decomposed Risk Charts**: `HedgeProBreakdownChart` and `HedgeProCapitalExposureChart` provide immediate visual clarity on portfolio balance.
 - **Coin Drawer Metrics (`HedgeProCoinDrawerMetrics`)**: Expand any coin row to inspect individual position levels, entry prices, and margin details.
+
+#### 🔹 Hedge Performance (Realized Trajectory vs. Hold)
+Daily **UTC-0** historical audit comparing the realized outcome of your **Coin-M / Inverse** strategy against a passive **Hold** counterfactual for **one asset at a time** (e.g., BTC, ETH):
+- **Balance Scope Toggle (`Total Account` vs. `Coin-M Wallet`)**:
+  - **Total Account**: Tracks your entire balance in the selected coin across Spot, Unified, and derivatives wallets—ideal for evaluating total hedged wealth protection.
+  - **Coin-M Wallet**: Isolates only inverse contract wallet balances and margin flows.
+- **Flow-Adjusted Hold Benchmark**: Deposits, withdrawals, and external transfers within the period adjust both the realized curve and the **Hold** counterfactual identically so cash movements never distort strategy performance.
+- **Real Daily UTC Prices**: Valuates both the active strategy balance and the **Hold** baseline at each day's UTC close price, highlighting daily and cumulative **Alpha (Hedge − Hold)** in both coin and USD/fiat.
+- **Open Positions Breakdown (Short, Long & Consolidated)**: When active Inverse positions exist for the selected asset, a compact table separates **Short**, **Long**, and a **Consolidated** row (showing net exposure with gross detail, contract count, Short USD protection, and unrealized PnL) with expandable per-contract rows, without mixing floating estimates into the settled daily ledger.
+- **Daily Breakdown Table & Export**: Day-by-day ledger of UTC close price, actual vs. Hold coin/USD balances, Alpha, and external flows, exportable to **CSV**, **Excel (.xlsx)**, and **PDF**.
 
 ### 💼 Open Positions (Active Positions — Detailed & Lite Modes)
 - **View Density Modes**: Switch between **Detailed** view (comprehensive cards with Hedge/Exposure and the expandable detail grid) and **Lite** view, which shows each position as a single row with six columns: broker/account/symbol, side/leverage/mode, size/value, realized and unrealized PnL, entry/mark/liquidation price. On mobile each column becomes its own line.

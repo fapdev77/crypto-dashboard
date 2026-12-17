@@ -298,7 +298,9 @@ O CPM implementa uma malha de micro-stores especializadas com Zustand 5.0:
 
 - **Dashboard Principal (`Dashboard.tsx`):** Visão executiva de patrimônio, alocação e tabela hierárquica de carteiras.
 - **Positions Ticker (`PositionsTicker.tsx`):** Marquee superior contínuo com cotações e PnL flutuante das posições abertas.
-- **Hedge Pro (`HedgeProDashboard.tsx`):** Localizado no nível raiz da sidebar, monitora proteção e exposição Delta-Neutral em contratos inversos (COIN-M).
+- **Hedge Pro (Módulo Delta-Neutral & Contratos Inversos):** Submenu no nível raiz da sidebar com duas telas dedicadas a derivativos **COIN-M / Inversos**:
+  - **Hedge Pro (`HedgeProDashboard.tsx`):** Monitora proteção e exposição Delta-Neutral em tempo real com modelo Beyond-100%, barra de exposição e gaveta por moeda.
+  - **Hedge Performance (`components/HedgePro/HedgePerformance/HedgePerformance.tsx`):** Auditoria histórica diária em UTC (`useHedgePerformance.ts` + `hedgePerformanceEngine.ts` + `historicalDailyPrice.ts`) que compara o patrimônio realizado na moeda e em USD contra o contrafactual *Hold* ajustado pelos mesmos depósitos/saques, com alternância entre **Saldo Total** e **Carteira Coin-M**, decomposição de Alpha, aviso de posições Inverse abertas e exportação CSV/Excel/PDF.
 - **Positions (`OpenPositions.tsx` & `ClosedPositions.tsx`):** Posições abertas em dois modos — **Detailed** (`PositionCard.tsx`: todas as métricas, Hedge/Exposição e grid expansível) e **Lite** (`PositionCardLite.tsx`: uma linha de seis colunas — corretora/conta/símbolo, lado/alavancagem/modo, tamanho/valor, PnL realizado, PnL não realizado e entrada/marcação/liquidação — com cabeçalho compartilhado (`PositionsLiteHeader`) e empilhamento de uma coluna por linha no mobile) — e histórico contábil de posições fechadas com estatísticas completas e exportações.
 - **Orders (`OpenOrders.tsx` & `OrderHistory.tsx`):** Ordens abertas com visualização de gatilhos e histórico de ordens com regex.
 - **Transactions History:**

@@ -98,14 +98,15 @@ npm test
 - **Telemetria Completa e Auditoria**: Gráfico diário de consumo de tokens, tempo de resposta, histórico de requisições com visualizador de JSON bruto e exportação de relatórios em JSON/CSV.
 - **Atalho Global**: Pressione **`Ctrl + J`** (ou **`Cmd + J`** no macOS) para alternar o drawer lateral.
 
-### 2. Hedge Pro Dashboard (Gestão Delta-Neutral em Contratos Inversos)
-- Promovido a módulo de primeiro nível na navegação lateral.
-- **Modelo de Risco Beyond-100%**:
-  - *Short em Contratos Inversos (COIN-M)*: Trava o valor em USD no preço de entrada (`entryPrice`), garantindo proteção do ativo base contra quedas de mercado até o limite do saldo.
-  - *Long em Contratos Inversos*: Representa exposição direcional pura com efeito de alavancagem.
-- **Portfolio Exposure Bar**: Barra visual tricolor destacando % Protegido, % Exposto e Extensão de Alavancagem.
-- **Tabela de Resumo por Moeda**: Acompanhamento de saldos, montante protegido/exposto e alertas visuais de sobre-exposição (*Overexposed*).
-- **Gráficos Decompostos**: `HedgeProBreakdownChart` e `HedgeProCapitalExposureChart` com gaveta expansível de posições individuais.
+### 2. Hedge Pro (Gestão Delta-Neutral & Hedge Performance em Contratos Inversos)
+- Módulo de primeiro nível na navegação lateral com duas visões dedicadas a contratos **COIN-M / Inversos**:
+  - **Hedge Pro (`HedgeProDashboard.tsx`)**:
+    - **Modelo de Risco Beyond-100%**: *Short em Contratos Inversos (COIN-M)* trava o valor em USD no preço de entrada (`entryPrice`), garantindo proteção do ativo base contra quedas até o limite do saldo; *Long em Contratos Inversos* representa exposição direcional com alavancagem.
+    - **Portfolio Exposure Bar & Tabela por Moeda**: Barra tricolor (% Protegido, % Exposto e Alavancagem), resumo por moeda com alertas *Overexposed* e gráficos `HedgeProBreakdownChart` / `HedgeProCapitalExposureChart` com gaveta expansível de posições individuais.
+  - **Hedge Performance (`HedgePerformance.tsx` & `hedgePerformanceEngine.ts`)**:
+    - **Evolução Realizada vs. Hold (Ajustado)**: Compara diariamente (fechamento UTC via `historicalDailyPrice.ts`) a curva patrimonial real em moeda base e USD contra o contrafactual *Hold* ajustado pelos mesmos depósitos, saques e transferências do período — um ativo por vez e no filtro padronizado de períodos.
+    - **Escopo de Saldo Alternável**: Permite alternar entre **Saldo Total** (todas as carteiras/contas da moeda, refletindo o patrimônio total com hedge/spot) e **Carteira Coin-M** (somente margem/contas de derivativos inversos).
+    - **Atribuição de Alpha, Posições Abertas & Exportação**: Gráfico diário de Alpha (Hedge − Hold) em USD e moeda, tabela expansível separando **Short**, **Long** e **Consolidado** (exposição líquida e bruto) com proteção Short e PnL não realizado quando há posições Inverse abertas, e tabela diária exportável em **CSV**, **Excel (.xlsx)** e **PDF**.
 
 ### 3. Portfolio Performance (Auditoria de Evolução Patrimonial e Métricas Institucionais)
 - Novo painel analítico no topo do menu **Analytics**, fiel ao modelo executivo de performance e glossário quantitativo:
