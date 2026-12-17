@@ -1,3 +1,10 @@
+# [2.67.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.66.0...v2.67.0) (2026-12-17)
+
+
+### Features
+
+* **hedge-pro:** add hourly granularity support to hedge performance charts and tables ([b234d43](https://github.com/fapdev77/crypto-dashboard/commit/b234d432361c9dc87c1a340158f58f0dd1acf422))
+
 # [2.66.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.65.0...v2.66.0) (2026-12-17)
 
 
