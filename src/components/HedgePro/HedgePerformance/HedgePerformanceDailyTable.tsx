@@ -18,6 +18,8 @@ export const HedgePerformanceDailyTable = React.memo(function HedgePerformanceDa
   const { t } = useTranslation();
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
   const coin = summary.coin;
+  const isHourly = summary.granularity === 'hourly';
+  const hourCount = summary.durationHours ?? dailyRows.length;
   const mask = (val: string) => (isPrivateMode ? '****' : val);
 
   const sortedRows = useMemo(() => {
@@ -42,10 +44,34 @@ export const HedgePerformanceDailyTable = React.memo(function HedgePerformanceDa
         <div className="flex items-center gap-2">
           <TableIcon className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
           <h3 className="text-sm font-semibold text-fg">
-            {t('hedgePro.hedgePerformance.table.title', 'Daily Realized Performance Ledger ({{coin}})', { coin })}
+            {isHourly
+              ? t('hedgePro.hedgePerformance.table.hourlyTitle', 'Hourly Realized Performance Ledger ({{coin}})', { coin })
+              : t('hedgePro.hedgePerformance.table.title', 'Daily Realized Performance Ledger ({{coin}})', { coin })}
           </h3>
           <span className="text-xs text-fg-muted hidden sm:inline">
-            · {summary.durationDays} {t(summary.durationDays === 1 ? 'analytics.portfolio.primary.daySingular' : 'analytics.portfolio.primary.dayPlural', summary.durationDays === 1 ? 'day' : 'days')} (UTC)
+            {isHourly ? (
+              <>
+                · {hourCount}{' '}
+                {t(
+                  hourCount === 1
+                    ? 'hedgePro.hedgePerformance.table.hourSingular'
+                    : 'hedgePro.hedgePerformance.table.hourPlural',
+                  hourCount === 1 ? 'hour' : 'hours'
+                )}{' '}
+                (UTC)
+              </>
+            ) : (
+              <>
+                · {summary.durationDays}{' '}
+                {t(
+                  summary.durationDays === 1
+                    ? 'analytics.portfolio.primary.daySingular'
+                    : 'analytics.portfolio.primary.dayPlural',
+                  summary.durationDays === 1 ? 'day' : 'days'
+                )}{' '}
+                (UTC)
+              </>
+            )}
           </span>
         </div>
 
@@ -69,7 +95,9 @@ export const HedgePerformanceDailyTable = React.memo(function HedgePerformanceDa
           <thead>
             <tr className="bg-elevated/60 border-b border-line text-fg-muted font-medium">
               <th className="py-2.5 px-3 whitespace-nowrap">
-                {t('hedgePro.hedgePerformance.table.colDate', 'Date (UTC)')}
+                {isHourly
+                  ? t('hedgePro.hedgePerformance.table.colHour', 'Date / Hour (UTC)')
+                  : t('hedgePro.hedgePerformance.table.colDate', 'Date (UTC)')}
               </th>
               <th className="py-2.5 px-3 text-right whitespace-nowrap">
                 {t('hedgePro.hedgePerformance.table.colPrice', 'Price (USD)')}
@@ -111,7 +139,9 @@ export const HedgePerformanceDailyTable = React.memo(function HedgePerformanceDa
             {sortedRows.length === 0 ? (
               <tr>
                 <td colSpan={12} className="py-8 px-4 text-center text-fg-muted font-sans">
-                  {t('hedgePro.hedgePerformance.table.empty', 'No daily records for the selected period.')}
+                  {isHourly
+                    ? t('hedgePro.hedgePerformance.table.hourlyEmpty', 'No hourly records for the selected period.')
+                    : t('hedgePro.hedgePerformance.table.empty', 'No daily records for the selected period.')}
                 </td>
               </tr>
             ) : (

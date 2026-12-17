@@ -85,6 +85,7 @@ export function HedgePerformance() {
   }, [exportMenuOpen]);
 
   const { summary, dailyRows, openPositionsNotice, hasAnyActivity } = performanceResult;
+  const isHourly = summary.granularity === 'hourly';
 
   const handleExport = (format: 'csv' | 'excel' | 'pdf') => {
     setExportMenuOpen(false);
@@ -95,15 +96,22 @@ export function HedgePerformance() {
       summary.balanceScope === 'coin-m'
         ? t('hedgePro.hedgePerformance.filters.scopeCoinM', 'Coin-M Wallet')
         : t('hedgePro.hedgePerformance.filters.scopeTotal', 'Total Account');
+    const periodSummaryText = isHourly
+      ? `${dailyRows[0]?.dateKey ?? summary.startDateKey} -> ${dailyRows[dailyRows.length - 1]?.dateKey ?? summary.endDateKey}`
+      : `${summary.startDateKey} -> ${summary.endDateKey}`;
 
     const notes: string[] = [
-      `${t('hedgePro.hedgePerformance.export.scopeNote', 'Scope')}: ${scopeLabel} | ${t('hedgePro.hedgePerformance.export.periodNote', 'Period (UTC)')}: ${summary.startDateKey} -> ${summary.endDateKey}`,
+      `${t('hedgePro.hedgePerformance.export.scopeNote', 'Scope')}: ${scopeLabel} | ${t('hedgePro.hedgePerformance.export.periodNote', 'Period (UTC)')}: ${periodSummaryText}`,
       `${t('hedgePro.hedgePerformance.kpi.initialCapital', 'Initial Capital')}: ${formatCoinAmount(summary.initialCoin, 8)} ${coin} (${formatUsdAmount(summary.initialUsd)}) | ${t('hedgePro.hedgePerformance.kpi.hedgeAlphaTitle', 'Hedge vs. Hold (Alpha)')}: ${formatCoinAmount(summary.alphaCoin, 8, true)} ${coin} (${formatUsdAmount(summary.alphaUsd, true)})`,
     ];
 
     if (summary.hasMissingPrices) {
       notes.push(
-        `${t('hedgePro.hedgePerformance.missingPrices.notePrefix', 'Missing UTC daily prices for dates')}: ${summary.missingPriceDates.join(', ')}`
+        `${
+          isHourly
+            ? t('hedgePro.hedgePerformance.missingPrices.hourlyNotePrefix', 'Missing 1H UTC prices for hours')
+            : t('hedgePro.hedgePerformance.missingPrices.notePrefix', 'Missing UTC daily prices for dates')
+        }: ${summary.missingPriceDates.join(', ')}`
       );
     }
     if (openPositionsNotice.count > 0) {
@@ -113,7 +121,9 @@ export function HedgePerformance() {
     }
 
     const headers = [
-      t('hedgePro.hedgePerformance.table.colDate', 'Date (UTC)'),
+      isHourly
+        ? t('hedgePro.hedgePerformance.table.colHour', 'Date / Hour (UTC)')
+        : t('hedgePro.hedgePerformance.table.colDate', 'Date (UTC)'),
       t('hedgePro.hedgePerformance.table.colPrice', 'Price (USD)'),
       t('hedgePro.hedgePerformance.table.colExtFlow', 'Ext. Flow ({{coin}})', { coin }),
       t('hedgePro.hedgePerformance.table.colHoldCoin', 'Hold ({{coin}})', { coin }),
@@ -145,7 +155,7 @@ export function HedgePerformance() {
     ]);
 
     const config: ExportConfig = {
-      filename: `hedge-performance-${coin.toLowerCase()}-${summary.startDateKey}-${summary.endDateKey}`,
+      filename: `hedge-performance-${coin.toLowerCase()}-${summary.startDateKey}-${summary.endDateKey}${isHourly ? '-1h' : ''}`,
       title: `${t('hedgePro.hedgePerformance.export.reportTitle', 'Hedge Performance Report')} (${coin})`,
       notes,
       headers,
@@ -189,7 +199,9 @@ export function HedgePerformance() {
             {isLoadingPrices && (
               <span className="inline-flex items-center gap-1 text-accent">
                 <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
-                {t('hedgePro.hedgePerformance.loadingPrices', 'Fetching daily UTC prices...')}
+                {isHourly
+                  ? t('hedgePro.hedgePerformance.loadingHourlyPrices', 'Fetching 1H UTC prices...')
+                  : t('hedgePro.hedgePerformance.loadingPrices', 'Fetching daily UTC prices...')}
               </span>
             )}
           </div>
@@ -278,11 +290,17 @@ export function HedgePerformance() {
               {t('hedgePro.hedgePerformance.missingPrices.title', 'Partial Historical Price Coverage')}:{' '}
             </span>
             <span>
-              {t(
-                'hedgePro.hedgePerformance.missingPrices.body',
-                'Official UTC close candles were unavailable for: {{dates}}. USD valuations on those days are marked as "--" without estimation.',
-                { dates: summary.missingPriceDates.join(', ') }
-              )}
+              {isHourly
+                ? t(
+                    'hedgePro.hedgePerformance.missingPrices.hourlyBody',
+                    'Official 1H UTC candles were unavailable for: {{dates}}. USD valuations for those hours are marked as "--" without estimation.',
+                    { dates: summary.missingPriceDates.join(', ') }
+                  )
+                : t(
+                    'hedgePro.hedgePerformance.missingPrices.body',
+                    'Official UTC close candles were unavailable for: {{dates}}. USD valuations on those days are marked as "--" without estimation.',
+                    { dates: summary.missingPriceDates.join(', ') }
+                  )}
             </span>
           </div>
         </div>

@@ -23,9 +23,12 @@ import {
 } from '../services/historyCache';
 import {
   fetchHistoricalDailyPrices,
+  fetchHistoricalHourlyPrices,
   toUtcDateKey,
+  toUtcHourKey,
   type DailyPriceExchangeSource,
   type DailyUtcPriceCandle,
+  type HourlyUtcPriceCandle,
 } from '../services/pricing/historicalDailyPrice';
 import { resolveUtcPeriodDateRange, ONE_DAY_MS } from '../utils/dateTimeHelper';
 import {
@@ -105,6 +108,8 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
   });
 
   const [pricesByDate, setPricesByDate] = useState<Record<string, DailyUtcPriceCandle>>({});
+  const [pricesByHour, setPricesByHour] = useState<Record<string, HourlyUtcPriceCandle>>({});
+  const [openingAnchorPriceUsd, setOpeningAnchorPriceUsd] = useState<number | null>(null);
   const [priceSourceUsed, setPriceSourceUsed] = useState<DailyPriceExchangeSource | null>(null);
   const [isLoadingPrices, setIsLoadingPrices] = useState(false);
 
@@ -263,67 +268,119 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
     [filters.timePeriod, filters.customStartDate, filters.customEndDate, effectiveNowMs]
   );
 
-  // Resolve exact historical daily window needed for fetching real exchange candles
+  // Resolve exact historical daily or hourly window needed for fetching real exchange candles
   const priceFetchWindow = useMemo(() => {
     const coin = (filters.coin || 'BTC').toUpperCase().trim();
     const coinTx = unifiedEntries.filter((e) => (e.currency || '').toUpperCase().trim() === coin);
 
-    const startTimeMs =
+    const rawStartTimeMs =
       utcRange.startTime ??
       (coinTx.length > 0
         ? coinTx[0].transactionTime
         : effectiveNowMs - 6 * ONE_DAY_MS);
-    const endTimeMs =
+    const rawEndTimeMs =
       utcRange.endTime ??
       (coinTx.length > 0 ? Math.max(coinTx[coinTx.length - 1].transactionTime, effectiveNowMs) : effectiveNowMs);
 
+    const startTimeMs = Math.min(rawStartTimeMs, rawEndTimeMs);
+    const endTimeMs = Math.max(rawStartTimeMs, rawEndTimeMs);
+
+    const sDate = new Date(startTimeMs);
+    const eDate = new Date(endTimeMs);
+    const startMidnightMs = Date.UTC(sDate.getUTCFullYear(), sDate.getUTCMonth(), sDate.getUTCDate());
+    const endMidnightMs = Date.UTC(eDate.getUTCFullYear(), eDate.getUTCMonth(), eDate.getUTCDate());
+    const isSingleUtcDay = startMidnightMs === endMidnightMs;
+    const todayUtcKey = toUtcDateKey(effectiveNowMs);
+    const singleDayKey = toUtcDateKey(startMidnightMs);
+    const hourlyEndTimeMs =
+      singleDayKey === todayUtcKey
+        ? Math.min(endTimeMs, Math.max(startMidnightMs, effectiveNowMs))
+        : singleDayKey < todayUtcKey
+          ? startMidnightMs + ONE_DAY_MS - 1
+          : startMidnightMs;
+
     const anchorPrices: Record<string, number> = {};
+    const anchorPricesByHour: Record<string, number> = {};
     if (useMockData) {
       coinTx.forEach((e) => {
         if (e.tradePrice > 0) {
           anchorPrices[toUtcDateKey(e.transactionTime)] = e.tradePrice;
+          anchorPricesByHour[toUtcHourKey(e.transactionTime)] = e.tradePrice;
         }
       });
     }
 
     return {
       coin,
-      startTimeMs: Math.min(startTimeMs, endTimeMs),
-      endTimeMs: Math.max(startTimeMs, endTimeMs),
+      startTimeMs,
+      endTimeMs,
+      startMidnightMs,
+      hourlyEndTimeMs,
+      isSingleUtcDay,
       anchorPrices,
+      anchorPricesByHour,
     };
   }, [filters.coin, unifiedEntries, utcRange, effectiveNowMs, useMockData]);
 
-  // Fetch real daily UTC candles for selected coin & period
+  // Fetch real daily (or 1H UTC when single-day filter) candles for selected coin & period
   useEffect(() => {
     if (!priceFetchWindow.coin) return;
     const controller = new AbortController();
     let isMounted = true;
 
     setIsLoadingPrices(true);
-    fetchHistoricalDailyPrices({
-      coin: priceFetchWindow.coin,
-      startTimeMs: priceFetchWindow.startTimeMs,
-      endTimeMs: priceFetchWindow.endTimeMs,
-      preferredExchange: filters.exchange,
-      isSimulation: useMockData,
-      simulationAnchorPrices: priceFetchWindow.anchorPrices,
-      signal: controller.signal,
-    })
-      .then((res) => {
-        if (!isMounted || controller.signal.aborted) return;
-        setPricesByDate(res.pricesByDate);
-        setPriceSourceUsed(res.sourceUsed);
+
+    if (priceFetchWindow.isSingleUtcDay) {
+      fetchHistoricalHourlyPrices({
+        coin: priceFetchWindow.coin,
+        dayStartMidnightMs: priceFetchWindow.startMidnightMs,
+        endTimeMs: priceFetchWindow.hourlyEndTimeMs,
+        preferredExchange: filters.exchange,
+        isSimulation: useMockData,
+        simulationAnchorPricesByHour: priceFetchWindow.anchorPricesByHour,
+        signal: controller.signal,
       })
-      .catch((err) => {
-        if (!isMounted || controller.signal.aborted) return;
-        console.warn('Historical daily prices fetch error:', err);
+        .then((res) => {
+          if (!isMounted || controller.signal.aborted) return;
+          setPricesByHour(res.pricesByHour);
+          setOpeningAnchorPriceUsd(res.openingAnchorPriceUsd);
+          setPriceSourceUsed(res.sourceUsed);
+        })
+        .catch((err) => {
+          if (!isMounted || controller.signal.aborted) return;
+          console.warn('Historical hourly prices fetch error:', err);
+        })
+        .finally(() => {
+          if (isMounted && !controller.signal.aborted) {
+            setIsLoadingPrices(false);
+          }
+        });
+    } else {
+      setOpeningAnchorPriceUsd(null);
+      fetchHistoricalDailyPrices({
+        coin: priceFetchWindow.coin,
+        startTimeMs: priceFetchWindow.startTimeMs,
+        endTimeMs: priceFetchWindow.endTimeMs,
+        preferredExchange: filters.exchange,
+        isSimulation: useMockData,
+        simulationAnchorPrices: priceFetchWindow.anchorPrices,
+        signal: controller.signal,
       })
-      .finally(() => {
-        if (isMounted && !controller.signal.aborted) {
-          setIsLoadingPrices(false);
-        }
-      });
+        .then((res) => {
+          if (!isMounted || controller.signal.aborted) return;
+          setPricesByDate(res.pricesByDate);
+          setPriceSourceUsed(res.sourceUsed);
+        })
+        .catch((err) => {
+          if (!isMounted || controller.signal.aborted) return;
+          console.warn('Historical daily prices fetch error:', err);
+        })
+        .finally(() => {
+          if (isMounted && !controller.signal.aborted) {
+            setIsLoadingPrices(false);
+          }
+        });
+    }
 
     return () => {
       isMounted = false;
@@ -331,8 +388,11 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
     };
   }, [
     priceFetchWindow.coin,
+    priceFetchWindow.isSingleUtcDay,
     priceFetchWindow.startTimeMs,
     priceFetchWindow.endTimeMs,
+    priceFetchWindow.startMidnightMs,
+    priceFetchWindow.hourlyEndTimeMs,
     filters.exchange,
     useMockData,
   ]);
@@ -343,6 +403,8 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
         unifiedEntries,
         filters,
         pricesByDate,
+        pricesByHour,
+        openingAnchorPriceUsd,
         balances: activeBalances,
         positions: activePositions,
         dateRange: utcRange,
@@ -353,6 +415,8 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
       unifiedEntries,
       filters,
       pricesByDate,
+      pricesByHour,
+      openingAnchorPriceUsd,
       activeBalances,
       activePositions,
       utcRange,

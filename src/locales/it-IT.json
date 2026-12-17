@@ -1214,6 +1214,7 @@
       "priceFeedLabel": "Feed Prezzo UTC",
       "priceSourceSim": "SIMULAZIONE",
       "loadingPrices": "Recupero prezzi giornalieri UTC...",
+      "loadingHourlyPrices": "Recupero prezzi orari 1H UTC...",
       "methodologyNotice": "Confronta il saldo realizzato in Coin-M valutato alla chiusura giornaliera UTC rispetto a uno scenario controfattuale Hold rettificato per gli stessi depositi e prelievi esterni.",
       "filters": {
         "coinTooltip": "Analizza il rendimento in moneta e USD di {{coin}} in Coin-M / Inverse",
@@ -1230,7 +1231,9 @@
       "missingPrices": {
         "title": "Copertura Parziale dei Prezzi Storici",
         "body": "Le candele ufficiali di chiusura UTC non erano disponibili per: {{dates}}. Le valutazioni USD in quei giorni sono contrassegnate come \"--\" senza stima.",
-        "notePrefix": "Date senza prezzo giornaliero UTC"
+        "hourlyBody": "Le candele ufficiali orarie 1H UTC non erano disponibili per: {{dates}}. Le valutazioni USD per quelle ore sono contrassegnate come \"--\" senza stima.",
+        "notePrefix": "Date senza prezzo giornaliero UTC",
+        "hourlyNotePrefix": "Ore senza prezzo 1H UTC"
       },
       "empty": {
         "title": "Nessuna Attività o Saldo Coin-M Trovato per {{coin}}",
@@ -1294,19 +1297,30 @@
         "cumAlpha": "Alpha Cumulativo",
         "initialBenchmarkTitle": "Capitale Iniziale vs. Fine Periodo",
         "priceTrajectoryTitle": "Andamento Prezzo UTC di {{coin}}",
+        "hourlyPriceTrajectoryTitle": "Andamento Orario Prezzo UTC di {{coin}}",
         "vsPeriodOpenPrice": "vs. Apertura Periodo",
         "mainTitle": "Rendimento Giornaliero Hedge — Con Hedge vs. Hold ({{unit}})",
+        "hourlyMainTitle": "Rendimento Orario Hedge — Con Hedge vs. Hold ({{unit}})",
         "noUsdPrices": "Prezzi giornalieri ufficiali UTC non disponibili per la valutazione in USD.",
+        "hourlyNoUsdPrices": "Prezzi orari ufficiali 1H UTC non disponibili per la valutazione in USD.",
         "empty": "Nessun punto giornaliero disponibile per l'intervallo selezionato.",
+        "hourlyEmpty": "Nessun punto orario disponibile per la giornata UTC selezionata.",
         "attributionTitle": "Attribuzione Alpha Coin-M vs. Hold ({{coin}})",
+        "hourlyScopeLabel": "Ora per ora (UTC)",
         "attributionAria": "Visibilità serie di attribuzione",
-        "noSeriesSelected": "Seleziona almeno una serie di attribuzione sopra per visualizzare."
+        "noSeriesSelected": "Seleziona almeno una serie di attribuzione sopra per visualizzare.",
+        "benchmarkAria": "Visibilità delle barre di riferimento",
+        "noBarsSelected": "Seleziona almeno una barra sopra per visualizzare."
       },
       "table": {
         "title": "Registro Giornaliero Rendimento Realizzato ({{coin}})",
+        "hourlyTitle": "Registro Orario Rendimento Realizzato ({{coin}})",
+        "hourSingular": "ora",
+        "hourPlural": "ore",
         "newestFirst": "Più Recenti",
         "oldestFirst": "Meno Recenti",
         "colDate": "Data (UTC)",
+        "colHour": "Data / Ora (UTC)",
         "colPrice": "Prezzo (USD)",
         "colExtFlow": "Flusso Est. ({{coin}})",
         "colHoldCoin": "Hold ({{coin}})",
@@ -1319,6 +1333,7 @@
         "colDeltaCoin": "Alpha ({{coin}})",
         "colDeltaUsd": "Alpha (USD / %)",
         "empty": "Nessun record giornaliero per il periodo selezionato.",
+        "hourlyEmpty": "Nessun record orario per il periodo selezionato.",
         "liveTag": "Live",
         "periodTotalLabel": "Chiusura / Totali Periodo"
       },

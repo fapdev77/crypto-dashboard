@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import i18n from '../../i18n/config';
 import { HedgePerformanceCharts } from '../HedgePro/HedgePerformance/HedgePerformanceCharts';
@@ -20,6 +20,7 @@ vi.mock('recharts', async () => {
 const summaryFixture: HedgePerformanceSummary = {
   coin: 'BTC',
   balanceScope: 'total',
+  granularity: 'daily',
   startDateKey: '2026-12-01',
   endDateKey: '2026-12-07',
   durationDays: 2,
@@ -167,5 +168,86 @@ describe('HedgePerformanceCharts', () => {
     expect(screen.queryByText('($11,595.10)')).not.toBeInTheDocument();
     expect(screen.getAllByText('****').length).toBeGreaterThan(0);
     expect(screen.getByText('$46,850.00 → $45,399.30')).toBeInTheDocument();
+  });
+
+  it('switches the 4 time-series charts to hourly mode on 1-day UTC filter while keeping Initial Capital Benchmark unchanged', () => {
+    const hourlySummary: HedgePerformanceSummary = {
+      ...summaryFixture,
+      granularity: 'hourly',
+      startDateKey: '2026-12-07',
+      endDateKey: '2026-12-07',
+      durationDays: 1,
+      durationHours: 2,
+    };
+    const hourlyRows: HedgePerformanceDailyRow[] = [
+      {
+        ...dailyRowsFixture[0],
+        dateKey: '2026-12-07 00:00',
+        timestamp: Date.parse('2026-12-07T00:00:00Z'),
+        dateLabel: '00:00',
+        isTodayPartial: false,
+      },
+      {
+        ...dailyRowsFixture[1],
+        dateKey: '2026-12-07 01:00',
+        timestamp: Date.parse('2026-12-07T01:00:00Z'),
+        dateLabel: '01:00',
+        isTodayPartial: true,
+      },
+    ];
+
+    render(
+      <HedgePerformanceCharts
+        dailyRows={hourlyRows}
+        summary={hourlySummary}
+        coin="BTC"
+        isPrivateMode={false}
+      />
+    );
+
+    // Initial Capital Benchmark stays unchanged (excluded from hourly mode)
+    expect(screen.getByText('Initial Capital vs. Period End')).toBeInTheDocument();
+
+    // All 4 line/area charts reflect hourly granularity
+    expect(screen.getByText('BTC Hourly UTC Price Trajectory')).toBeInTheDocument();
+    expect(screen.getByText('Hourly Hedge Performance — With Hedge vs. Hold (USD)')).toBeInTheDocument();
+    expect(screen.getByText('Hourly Hedge Performance — With Hedge vs. Hold (BTC)')).toBeInTheDocument();
+    expect(screen.getByText('Coin-M Alpha Attribution vs. Hold (BTC)')).toBeInTheDocument();
+    expect(screen.getByText(/Hourly \(UTC\)/)).toBeInTheDocument();
+  });
+
+  it('toggles Initial Capital vs. Period End bars via color-matched legend checkboxes and shows empty prompt when all hidden', () => {
+    render(
+      <HedgePerformanceCharts
+        dailyRows={dailyRowsFixture}
+        summary={summaryFixture}
+        coin="BTC"
+        isPrivateMode={false}
+      />
+    );
+
+    const benchmarkGroup = screen.getByRole('group', { name: 'Benchmark bars visibility' });
+    const initialCb = within(benchmarkGroup).getByRole('checkbox', { name: 'Initial Capital' });
+    const holdCb = within(benchmarkGroup).getByRole('checkbox', { name: 'Hold Only (Adj.)' });
+    const withTradeCb = within(benchmarkGroup).getByRole('checkbox', { name: 'With Hedge / Trade' });
+
+    expect(initialCb).toBeChecked();
+    expect(holdCb).toBeChecked();
+    expect(withTradeCb).toBeChecked();
+
+    fireEvent.click(initialCb);
+    expect(initialCb).not.toBeChecked();
+    expect(screen.queryByText('Select at least one bar above to display.')).not.toBeInTheDocument();
+
+    fireEvent.click(holdCb);
+    fireEvent.click(withTradeCb);
+    expect(holdCb).not.toBeChecked();
+    expect(withTradeCb).not.toBeChecked();
+    expect(screen.getByText('Select at least one bar above to display.')).toBeInTheDocument();
+
+    // Re-enabling restores the chart
+    fireEvent.click(withTradeCb);
+    expect(withTradeCb).toBeChecked();
+    expect(screen.queryByText('Select at least one bar above to display.')).not.toBeInTheDocument();
   });
 });

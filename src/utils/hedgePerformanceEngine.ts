@@ -5,11 +5,19 @@ import type {
   OkxTransactionLogEntry,
   UnifiedPosition,
 } from '../types';
-import type { DailyUtcPriceCandle } from '../services/pricing/historicalDailyPrice';
+import type {
+  DailyUtcPriceCandle,
+  HourlyUtcPriceCandle,
+} from '../services/pricing/historicalDailyPrice';
 import {
+  ONE_HOUR_MS,
   enumerateUtcDateKeys,
+  enumerateUtcHourKeys,
+  formatUtcHourDateTimeLabel,
   toUtcDateKey,
+  toUtcHourKey,
   utcDateKeyToMidnightMs,
+  utcHourKeyToMs,
 } from '../services/pricing/historicalDailyPrice';
 import {
   normalizeAllPerformanceEntries,
@@ -26,6 +34,7 @@ import {
 } from './dateTimeHelper';
 
 export type HedgeBalanceScope = 'total' | 'coin-m';
+export type HedgePerformanceGranularity = 'daily' | 'hourly';
 
 export interface HedgePerformanceFilters {
   exchange: string; // 'All' | 'bybit' | 'bitget' | 'okx'
@@ -155,9 +164,11 @@ export interface HedgePerformanceDailyRow {
 export interface HedgePerformanceSummary {
   coin: string;
   balanceScope: HedgeBalanceScope;
+  granularity: HedgePerformanceGranularity;
   startDateKey: string;
   endDateKey: string;
   durationDays: number;
+  durationHours?: number;
   initialPriceUsd: number | null;
   finalPriceUsd: number | null;
   assetPriceChangePct: number | null;
@@ -470,6 +481,8 @@ export function computeHedgePerformance(params: {
   unifiedEntries: NormalizedPerfTx[];
   filters: HedgePerformanceFilters;
   pricesByDate: Record<string, DailyUtcPriceCandle>;
+  pricesByHour?: Record<string, HourlyUtcPriceCandle>;
+  openingAnchorPriceUsd?: number | null;
   balances?: HedgeBalanceSnapshotInput[];
   positions?: UnifiedPosition[];
   dateRange?: ResolvedDateRange;
@@ -480,6 +493,8 @@ export function computeHedgePerformance(params: {
     unifiedEntries,
     filters,
     pricesByDate,
+    pricesByHour = {},
+    openingAnchorPriceUsd: providedOpeningAnchorPriceUsd,
     balances = [],
     positions = [],
     dateRange,
@@ -570,6 +585,18 @@ export function computeHedgePerformance(params: {
   const dateKeys = enumerateUtcDateKeys(startMidnightMs, endMidnightMs);
   const anchorBeforeStartKey = toUtcDateKey(startMidnightMs - ONE_DAY_MS);
   const todayUtcKey = toUtcDateKey(nowMs);
+  const isHourlyMode = startMidnightMs === endMidnightMs;
+  const granularity: HedgePerformanceGranularity = isHourlyMode ? 'hourly' : 'daily';
+
+  const singleDayKey = toUtcDateKey(startMidnightMs);
+  const hourlyEndBoundMs =
+    singleDayKey === todayUtcKey
+      ? Math.min(endMs, Math.max(startMidnightMs, nowMs))
+      : singleDayKey < todayUtcKey
+        ? startMidnightMs + ONE_DAY_MS - 1
+        : startMidnightMs;
+  const hourKeys = isHourlyMode ? enumerateUtcHourKeys(startMidnightMs, hourlyEndBoundMs) : [];
+  const currentHourUtcKey = toUtcHourKey(nowMs);
 
   const scopedUpToEnd = relevantEntriesAll.filter((e) => e.transactionTime <= endMs!);
   const periodEntries = scopedUpToEnd.filter((e) => e.transactionTime >= startMidnightMs);
@@ -695,11 +722,12 @@ export function computeHedgePerformance(params: {
     tradesCount: 0,
   });
 
+  const bucketKeys = isHourlyMode ? hourKeys : dateKeys;
   const dailyBuckets = new Map<string, DailyBucket>();
-  dateKeys.forEach((k) => dailyBuckets.set(k, emptyBucket()));
+  bucketKeys.forEach((k) => dailyBuckets.set(k, emptyBucket()));
 
   periodEntries.forEach((e) => {
-    const dKey = toUtcDateKey(e.transactionTime);
+    const dKey = isHourlyMode ? toUtcHourKey(e.transactionTime) : toUtcDateKey(e.transactionTime);
     const b = dailyBuckets.get(dKey) ?? emptyBucket();
     if (!dailyBuckets.has(dKey)) dailyBuckets.set(dKey, b);
 
@@ -760,9 +788,11 @@ export function computeHedgePerformance(params: {
 
   const missingPriceDates: string[] = [];
 
-  const dailyRows: HedgePerformanceDailyRow[] = dateKeys.map((dateKey) => {
-    const b = dailyBuckets.get(dateKey) ?? emptyBucket();
-    const midnightMs = utcDateKeyToMidnightMs(dateKey);
+  const dailyRows: HedgePerformanceDailyRow[] = bucketKeys.map((bucketKey) => {
+    const b = dailyBuckets.get(bucketKey) ?? emptyBucket();
+    const rowTimestampMs = isHourlyMode
+      ? utcHourKeyToMs(bucketKey)
+      : utcDateKeyToMidnightMs(bucketKey);
 
     const externalNetFlow = b.deposits.minus(b.withdrawals);
     totalDeposits = totalDeposits.plus(b.deposits);
@@ -785,10 +815,11 @@ export function computeHedgePerformance(params: {
     const withTradeCoinNum = runningWithTrade.toNumber();
     const deltaCoinNum = runningWithTrade.minus(runningHold).toNumber();
 
-    const candle = pricesByDate[dateKey];
+    const rowKey = isHourlyMode ? formatUtcHourDateTimeLabel(rowTimestampMs) : bucketKey;
+    const candle = isHourlyMode ? pricesByHour[bucketKey] : pricesByDate[bucketKey];
     const priceUsd = candle && Number.isFinite(candle.close) && candle.close > 0 ? candle.close : null;
     if (priceUsd === null) {
-      missingPriceDates.push(dateKey);
+      missingPriceDates.push(rowKey);
     }
 
     const holdUsd = priceUsd !== null ? holdCoinNum * priceUsd : null;
@@ -801,16 +832,20 @@ export function computeHedgePerformance(params: {
           ? (deltaCoinNum / holdCoinNum) * 100
           : null;
 
+    const dateLabel = isHourlyMode
+      ? rowKey.slice(11, 16)
+      : formatDateOnly(rowTimestampMs, {
+          locale,
+          monthFormat: 'short',
+          includeYear: false,
+          timeZone: 'UTC',
+        });
+
     return {
-      dateKey,
-      timestamp: midnightMs,
-      dateLabel: formatDateOnly(midnightMs, {
-        locale,
-        monthFormat: 'short',
-        includeYear: false,
-        timeZone: 'UTC',
-      }),
-      isTodayPartial: dateKey === todayUtcKey,
+      dateKey: rowKey,
+      timestamp: rowTimestampMs,
+      dateLabel,
+      isTodayPartial: isHourlyMode ? bucketKey === currentHourUtcKey : bucketKey === todayUtcKey,
       priceUsd,
       priceSource: candle?.source ?? null,
       priceConfirmed: candle?.isConfirmed ?? false,
@@ -840,11 +875,25 @@ export function computeHedgePerformance(params: {
     };
   });
 
-  // Initial price anchor: prefer previous UTC day's close (= day 0 UTC open), else day 0 candle open, else day 0 close
+  // Initial price anchor: prefer previous UTC day/hour close (= day 0 UTC open), else first candle open, else first close
   const anchorCandle = pricesByDate[anchorBeforeStartKey];
   const firstDayCandle = dateKeys.length > 0 ? pricesByDate[dateKeys[0]] : undefined;
-  const initialPriceUsd =
-    anchorCandle?.close && anchorCandle.close > 0
+  const firstHourCandle = hourKeys.length > 0 ? pricesByHour[hourKeys[0]] : undefined;
+  const initialPriceUsd = isHourlyMode
+    ? providedOpeningAnchorPriceUsd && providedOpeningAnchorPriceUsd > 0
+      ? providedOpeningAnchorPriceUsd
+      : firstHourCandle?.open && firstHourCandle.open > 0
+        ? firstHourCandle.open
+        : anchorCandle?.close && anchorCandle.close > 0
+          ? anchorCandle.close
+          : firstHourCandle?.close && firstHourCandle.close > 0
+            ? firstHourCandle.close
+            : firstDayCandle?.open && firstDayCandle.open > 0
+              ? firstDayCandle.open
+              : firstDayCandle?.close && firstDayCandle.close > 0
+                ? firstDayCandle.close
+                : null
+    : anchorCandle?.close && anchorCandle.close > 0
       ? anchorCandle.close
       : firstDayCandle?.open && firstDayCandle.open > 0
         ? firstDayCandle.open
@@ -901,9 +950,11 @@ export function computeHedgePerformance(params: {
     summary: {
       coin,
       balanceScope: scope,
+      granularity,
       startDateKey: dateKeys[0] ?? toUtcDateKey(startMidnightMs),
       endDateKey: dateKeys[dateKeys.length - 1] ?? toUtcDateKey(endMidnightMs),
       durationDays: dateKeys.length,
+      durationHours: isHourlyMode ? hourKeys.length : undefined,
       initialPriceUsd,
       finalPriceUsd,
       assetPriceChangePct,

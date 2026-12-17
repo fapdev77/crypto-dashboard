@@ -30,6 +30,12 @@ interface AttributionVisibility {
   alpha: boolean;
 }
 
+interface BenchmarkVisibility {
+  initial: boolean;
+  hold: boolean;
+  withTrade: boolean;
+}
+
 interface CapitalBenchmarkItem {
   key: 'initial' | 'hold' | 'withTrade';
   label: string;
@@ -330,11 +336,32 @@ export const HedgePerformanceCharts = React.memo(function HedgePerformanceCharts
     tradingFee: true,
     alpha: true,
   });
+  const [benchmarkVisibility, setBenchmarkVisibility] = useState<BenchmarkVisibility>({
+    initial: true,
+    hold: true,
+    withTrade: true,
+  });
 
   const toggleAttribution = (key: keyof AttributionVisibility) =>
     setAttributionVisibility((prev) => ({ ...prev, [key]: !prev[key] }));
+  const toggleBenchmark = (key: keyof BenchmarkVisibility) =>
+    setBenchmarkVisibility((prev) => ({ ...prev, [key]: !prev[key] }));
 
   const mask = (text: string) => (isPrivateMode ? '****' : text);
+  const isHourly = summary.granularity === 'hourly';
+  const timeTickGap = isHourly ? 24 : 18;
+  const emptyPointsText = isHourly
+    ? t('hedgePro.hedgePerformance.chart.hourlyEmpty', 'No hourly points available for the selected UTC day.')
+    : t('hedgePro.hedgePerformance.chart.empty', 'No daily points available for the selected range.');
+  const noUsdPricesText = isHourly
+    ? t(
+        'hedgePro.hedgePerformance.chart.hourlyNoUsdPrices',
+        'Official 1H UTC prices are unavailable to render USD valuation.'
+      )
+    : t(
+        'hedgePro.hedgePerformance.chart.noUsdPrices',
+        'Official UTC daily prices are unavailable to render USD valuation.'
+      );
 
   const hasUsdPrices = useMemo(() => dailyRows.some((r) => r.priceUsd !== null), [dailyRows]);
   const benchmarkUsesUsd =
@@ -387,15 +414,20 @@ export const HedgePerformanceCharts = React.memo(function HedgePerformanceCharts
     ];
   }, [benchmarkUsesUsd, summary, t]);
 
+  const visibleBenchmarkData = useMemo(
+    () => capitalBenchmarkData.filter((item) => benchmarkVisibility[item.key]),
+    [capitalBenchmarkData, benchmarkVisibility]
+  );
+
   const benchmarkDomain = useMemo<[number, number] | ['auto', 'auto']>(() => {
-    const vals = capitalBenchmarkData.map((d) => d.plotValue).filter((v) => Number.isFinite(v));
+    const vals = visibleBenchmarkData.map((d) => d.plotValue).filter((v) => Number.isFinite(v));
     if (vals.length === 0) return ['auto', 'auto'];
     const minVal = Math.min(...vals);
     const maxVal = Math.max(...vals);
     const span = maxVal - minVal;
     const pad = span > 0 ? span * 0.25 : Math.max(Math.abs(maxVal) * 0.04, benchmarkUsesUsd ? 1 : 1e-6);
     return [Math.max(0, minVal - pad), maxVal + pad];
-  }, [capitalBenchmarkData, benchmarkUsesUsd]);
+  }, [visibleBenchmarkData, benchmarkUsesUsd]);
 
   const usdDomain = useMemo(() => {
     const vals: number[] = [];
@@ -439,172 +471,234 @@ export const HedgePerformanceCharts = React.memo(function HedgePerformanceCharts
 
   return (
     <div className="space-y-4">
-      {/* Row 1: Initial Capital Benchmark + Asset UTC Price Trajectory */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-        {/* 1A: Initial Capital vs. End Outcome */}
-        <div className="bg-surface border border-line rounded-xl p-4 flex flex-col justify-between gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Scale className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
-              <h3 className="text-sm font-semibold text-fg">
-                {t(
-                  'hedgePro.hedgePerformance.chart.initialBenchmarkTitle',
-                  'Initial Capital vs. Period End'
-                )}
-              </h3>
-            </div>
-            <div className="text-xs font-mono tabular-nums text-fg-muted">
-              <span>{t('hedgePro.hedgePerformance.kpi.initialCapital', 'Initial Capital')}: </span>
+      {/* Row 1A: Initial Capital vs. End Outcome */}
+      <div className="bg-surface border border-line rounded-xl p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <Scale className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+            <h3 className="text-sm font-semibold text-fg">
+              {t(
+                'hedgePro.hedgePerformance.chart.initialBenchmarkTitle',
+                'Initial Capital vs. Period End'
+              )}
+            </h3>
+            <span className="text-xs font-mono tabular-nums text-fg-muted">
+              · {t('hedgePro.hedgePerformance.kpi.initialCapital', 'Initial Capital')}:{' '}
               <span className="text-fg font-semibold">
                 {mask(`${formatCoinAmount(summary.initialCoin, 8)} ${coin}`)}
               </span>
               <span className="ml-1">({mask(formatUsdAmount(summary.initialUsd))})</span>
-            </div>
+            </span>
           </div>
 
-          <div className="h-56 w-full">
-            {dailyRows.length === 0 ? (
-              <div className="h-full w-full flex items-center justify-center text-xs text-fg-muted">
-                {t('hedgePro.hedgePerformance.chart.empty', 'No daily points available for the selected range.')}
-              </div>
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={capitalBenchmarkData} margin={{ top: 10, right: 12, left: 4, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
-                  <XAxis
-                    dataKey="label"
-                    stroke="var(--fg-muted)"
-                    fontSize={11}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    width={isPrivateMode ? 48 : benchmarkUsesUsd ? 68 : 82}
-                    domain={benchmarkDomain}
-                    stroke="var(--fg-muted)"
-                    fontSize={11}
-                    tickLine={false}
-                    tickFormatter={formatBenchmarkTick}
-                  />
-                  <Tooltip
-                    cursor={{ fill: 'var(--elevated)', opacity: 0.45 }}
-                    content={({ active, payload }) => (
-                      <CapitalBenchmarkTooltip
-                        active={active}
-                        payload={payload as readonly { payload?: CapitalBenchmarkItem }[]}
-                        coin={coin}
-                        isPrivateMode={isPrivateMode}
-                      />
-                    )}
-                  />
+          <div
+            role="group"
+            aria-label={t('hedgePro.hedgePerformance.chart.benchmarkAria', 'Benchmark bars visibility')}
+            className="flex flex-wrap items-center gap-3.5 text-xs"
+          >
+            {(
+              [
+                {
+                  key: 'initial' as const,
+                  checked: benchmarkVisibility.initial,
+                  label: t('hedgePro.hedgePerformance.kpi.initialCapital', 'Initial Capital'),
+                  boxClass: 'border-fg-muted/70 bg-fg-muted/15 text-fg-muted',
+                  swatchClass: 'w-2.5 h-2.5 rounded-[2px] bg-fg-muted',
+                },
+                {
+                  key: 'hold' as const,
+                  checked: benchmarkVisibility.hold,
+                  label: t('hedgePro.hedgePerformance.chart.holdLabel', 'Hold Only (Adj.)'),
+                  boxClass: 'border-warning/70 bg-warning/15 text-warning',
+                  swatchClass: 'w-2.5 h-2.5 rounded-[2px] bg-warning',
+                },
+                {
+                  key: 'withTrade' as const,
+                  checked: benchmarkVisibility.withTrade,
+                  label: t('hedgePro.hedgePerformance.chart.withTradeLabel', 'With Hedge / Trade'),
+                  boxClass: 'border-accent/70 bg-accent/15 text-accent',
+                  swatchClass: 'w-2.5 h-2.5 rounded-[2px] bg-accent',
+                },
+              ] as const
+            ).map((item) => (
+              <label
+                key={item.key}
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer select-none transition-opacity ${
+                  item.checked ? 'text-fg' : 'text-fg-muted/65'
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={item.checked}
+                  onChange={() => toggleBenchmark(item.key)}
+                  className="sr-only peer"
+                />
+                <span
+                  className={`w-3.5 h-3.5 rounded-[4px] border flex items-center justify-center transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-accent/60 ${
+                    item.checked ? item.boxClass : 'border-line-strong bg-elevated text-transparent'
+                  }`}
+                  aria-hidden="true"
+                >
+                  <Check className="w-2.5 h-2.5 stroke-[3]" />
+                </span>
+                <span className={`inline-block shrink-0 ${item.swatchClass}`} aria-hidden="true" />
+                <span>{item.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div className="h-56 w-full">
+          {dailyRows.length === 0 ? (
+            <div className="h-full w-full flex items-center justify-center text-xs text-fg-muted">
+              {emptyPointsText}
+            </div>
+          ) : visibleBenchmarkData.length === 0 ? (
+            <div className="h-full w-full flex items-center justify-center text-xs text-fg-muted">
+              {t('hedgePro.hedgePerformance.chart.noBarsSelected', 'Select at least one bar above to display.')}
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={visibleBenchmarkData} margin={{ top: 10, right: 12, left: 4, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
+                <XAxis
+                  dataKey="label"
+                  stroke="var(--fg-muted)"
+                  fontSize={11}
+                  tickLine={false}
+                />
+                <YAxis
+                  width={isPrivateMode ? 48 : benchmarkUsesUsd ? 68 : 82}
+                  domain={benchmarkDomain}
+                  stroke="var(--fg-muted)"
+                  fontSize={11}
+                  tickLine={false}
+                  tickFormatter={formatBenchmarkTick}
+                />
+                <Tooltip
+                  cursor={{ fill: 'var(--elevated)', opacity: 0.45 }}
+                  content={({ active, payload }) => (
+                    <CapitalBenchmarkTooltip
+                      active={active}
+                      payload={payload as readonly { payload?: CapitalBenchmarkItem }[]}
+                      coin={coin}
+                      isPrivateMode={isPrivateMode}
+                    />
+                  )}
+                />
+                {benchmarkVisibility.initial && (
                   <ReferenceLine
                     y={benchmarkUsesUsd ? summary.initialUsd ?? undefined : summary.initialCoin}
                     stroke="var(--fg-muted)"
                     strokeDasharray="4 4"
                   />
-                  <Bar dataKey="plotValue" radius={[6, 6, 0, 0]} maxBarSize={64} isAnimationActive={false}>
-                    {capitalBenchmarkData.map((entry) => (
-                      <Cell key={entry.key} fill={entry.color} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+                )}
+                <Bar dataKey="plotValue" radius={[6, 6, 0, 0]} maxBarSize={64} isAnimationActive={false}>
+                  {visibleBenchmarkData.map((entry) => (
+                    <Cell key={entry.key} fill={entry.color} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+      </div>
+
+      {/* Row 1B: Asset UTC Price Trajectory */}
+      <div className="bg-surface border border-line rounded-xl p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Activity className="w-4 h-4 text-tone-cyan shrink-0" aria-hidden="true" />
+            <h3 className="text-sm font-semibold text-fg">
+              {isHourly
+                ? t(
+                    'hedgePro.hedgePerformance.chart.hourlyPriceTrajectoryTitle',
+                    '{{coin}} Hourly UTC Price Trajectory',
+                    { coin }
+                  )
+                : t('hedgePro.hedgePerformance.chart.priceTrajectoryTitle', '{{coin}} UTC Price Trajectory', {
+                    coin,
+                  })}
+            </h3>
+          </div>
+          <div className="text-xs font-mono tabular-nums text-fg-muted">
+            <span className="text-fg font-semibold">
+              {formatUsdAmount(summary.initialPriceUsd)} → {formatUsdAmount(summary.finalPriceUsd)}
+            </span>
+            {summary.assetPriceChangePct !== null && (
+              <span
+                className={`ml-1.5 font-semibold ${
+                  summary.assetPriceChangePct >= 0 ? 'text-success' : 'text-danger'
+                }`}
+              >
+                ({summary.assetPriceChangePct >= 0 ? '+' : ''}
+                {summary.assetPriceChangePct.toFixed(2)}%)
+              </span>
             )}
           </div>
         </div>
 
-        {/* 1B: Asset UTC Price Trajectory */}
-        <div className="bg-surface border border-line rounded-xl p-4 flex flex-col justify-between gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4 text-tone-cyan shrink-0" aria-hidden="true" />
-              <h3 className="text-sm font-semibold text-fg">
-                {t('hedgePro.hedgePerformance.chart.priceTrajectoryTitle', '{{coin}} UTC Price Trajectory', {
-                  coin,
-                })}
-              </h3>
+        <div className="h-56 w-full">
+          {dailyRows.length === 0 || !hasUsdPrices ? (
+            <div className="h-full w-full flex items-center justify-center text-xs text-fg-muted">
+              {dailyRows.length === 0 ? emptyPointsText : noUsdPricesText}
             </div>
-            <div className="text-xs font-mono tabular-nums text-fg-muted">
-              <span className="text-fg font-semibold">
-                {formatUsdAmount(summary.initialPriceUsd)} → {formatUsdAmount(summary.finalPriceUsd)}
-              </span>
-              {summary.assetPriceChangePct !== null && (
-                <span
-                  className={`ml-1.5 font-semibold ${
-                    summary.assetPriceChangePct >= 0 ? 'text-success' : 'text-danger'
-                  }`}
-                >
-                  ({summary.assetPriceChangePct >= 0 ? '+' : ''}
-                  {summary.assetPriceChangePct.toFixed(2)}%)
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div className="h-56 w-full">
-            {dailyRows.length === 0 || !hasUsdPrices ? (
-              <div className="h-full w-full flex items-center justify-center text-xs text-fg-muted">
-                {t(
-                  'hedgePro.hedgePerformance.chart.noUsdPrices',
-                  'Official UTC daily prices are unavailable to render USD valuation.'
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={dailyRows} margin={{ top: 10, right: 12, left: 4, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="hedgePriceAreaFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="var(--tone-cyan)" stopOpacity={0.22} />
+                    <stop offset="95%" stopColor="var(--tone-cyan)" stopOpacity={0.01} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
+                <XAxis
+                  dataKey="dateLabel"
+                  minTickGap={timeTickGap}
+                  stroke="var(--fg-muted)"
+                  fontSize={11}
+                  tickLine={false}
+                />
+                <YAxis
+                  width={66}
+                  domain={priceDomain}
+                  stroke="var(--fg-muted)"
+                  fontSize={11}
+                  tickLine={false}
+                  tickFormatter={formatMarketPriceTick}
+                />
+                {summary.initialPriceUsd !== null && (
+                  <ReferenceLine
+                    y={summary.initialPriceUsd}
+                    stroke="var(--fg-muted)"
+                    strokeDasharray="4 4"
+                  />
                 )}
-              </div>
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={dailyRows} margin={{ top: 10, right: 12, left: 4, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="hedgePriceAreaFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="var(--tone-cyan)" stopOpacity={0.22} />
-                      <stop offset="95%" stopColor="var(--tone-cyan)" stopOpacity={0.01} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
-                  <XAxis
-                    dataKey="dateLabel"
-                    minTickGap={18}
-                    stroke="var(--fg-muted)"
-                    fontSize={11}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    width={66}
-                    domain={priceDomain}
-                    stroke="var(--fg-muted)"
-                    fontSize={11}
-                    tickLine={false}
-                    tickFormatter={formatMarketPriceTick}
-                  />
-                  {summary.initialPriceUsd !== null && (
-                    <ReferenceLine
-                      y={summary.initialPriceUsd}
-                      stroke="var(--fg-muted)"
-                      strokeDasharray="4 4"
+                <Tooltip
+                  content={({ active, payload }) => (
+                    <PriceChartTooltip
+                      active={active}
+                      payload={payload as readonly { payload?: HedgePerformanceDailyRow }[]}
+                      coin={coin}
+                      initialPriceUsd={summary.initialPriceUsd}
                     />
                   )}
-                  <Tooltip
-                    content={({ active, payload }) => (
-                      <PriceChartTooltip
-                        active={active}
-                        payload={payload as readonly { payload?: HedgePerformanceDailyRow }[]}
-                        coin={coin}
-                        initialPriceUsd={summary.initialPriceUsd}
-                      />
-                    )}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="priceUsd"
-                    stroke="var(--tone-cyan)"
-                    strokeWidth={2.2}
-                    fill="url(#hedgePriceAreaFill)"
-                    dot={dailyRows.length <= 10 ? { r: 2.5 } : false}
-                    activeDot={{ r: 4.5 }}
-                    connectNulls
-                    isAnimationActive={false}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            )}
-          </div>
+                />
+                <Area
+                  type="monotone"
+                  dataKey="priceUsd"
+                  stroke="var(--tone-cyan)"
+                  strokeWidth={2.2}
+                  fill="url(#hedgePriceAreaFill)"
+                  dot={dailyRows.length <= 10 ? { r: 2.5 } : false}
+                  activeDot={{ r: 4.5 }}
+                  connectNulls
+                  isAnimationActive={false}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          )}
         </div>
       </div>
 
@@ -614,11 +708,17 @@ export const HedgePerformanceCharts = React.memo(function HedgePerformanceCharts
           <div className="flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
             <h3 className="text-sm font-semibold text-fg">
-              {t(
-                'hedgePro.hedgePerformance.chart.mainTitle',
-                'Daily Hedge Performance — With Hedge vs. Hold ({{unit}})',
-                { unit: 'USD' }
-              )}
+              {isHourly
+                ? t(
+                    'hedgePro.hedgePerformance.chart.hourlyMainTitle',
+                    'Hourly Hedge Performance — With Hedge vs. Hold ({{unit}})',
+                    { unit: 'USD' }
+                  )
+                : t(
+                    'hedgePro.hedgePerformance.chart.mainTitle',
+                    'Daily Hedge Performance — With Hedge vs. Hold ({{unit}})',
+                    { unit: 'USD' }
+                  )}
             </h3>
           </div>
 
@@ -639,14 +739,11 @@ export const HedgePerformanceCharts = React.memo(function HedgePerformanceCharts
         <div className="h-64 w-full">
           {dailyRows.length === 0 ? (
             <div className="h-full w-full flex items-center justify-center text-xs text-fg-muted">
-              {t('hedgePro.hedgePerformance.chart.empty', 'No daily points available for the selected range.')}
+              {emptyPointsText}
             </div>
           ) : !hasUsdPrices ? (
             <div className="h-full w-full flex items-center justify-center text-xs text-fg-muted">
-              {t(
-                'hedgePro.hedgePerformance.chart.noUsdPrices',
-                'Official UTC daily prices are unavailable to render USD valuation.'
-              )}
+              {noUsdPricesText}
             </div>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
@@ -654,7 +751,7 @@ export const HedgePerformanceCharts = React.memo(function HedgePerformanceCharts
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
                 <XAxis
                   dataKey="dateLabel"
-                  minTickGap={18}
+                  minTickGap={timeTickGap}
                   stroke="var(--fg-muted)"
                   fontSize={11}
                   tickLine={false}
@@ -710,11 +807,17 @@ export const HedgePerformanceCharts = React.memo(function HedgePerformanceCharts
           <div className="flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
             <h3 className="text-sm font-semibold text-fg">
-              {t(
-                'hedgePro.hedgePerformance.chart.mainTitle',
-                'Daily Hedge Performance — With Hedge vs. Hold ({{unit}})',
-                { unit: coin }
-              )}
+              {isHourly
+                ? t(
+                    'hedgePro.hedgePerformance.chart.hourlyMainTitle',
+                    'Hourly Hedge Performance — With Hedge vs. Hold ({{unit}})',
+                    { unit: coin }
+                  )
+                : t(
+                    'hedgePro.hedgePerformance.chart.mainTitle',
+                    'Daily Hedge Performance — With Hedge vs. Hold ({{unit}})',
+                    { unit: coin }
+                  )}
             </h3>
           </div>
 
@@ -735,7 +838,7 @@ export const HedgePerformanceCharts = React.memo(function HedgePerformanceCharts
         <div className="h-64 w-full">
           {dailyRows.length === 0 ? (
             <div className="h-full w-full flex items-center justify-center text-xs text-fg-muted">
-              {t('hedgePro.hedgePerformance.chart.empty', 'No daily points available for the selected range.')}
+              {emptyPointsText}
             </div>
           ) : (
             <ResponsiveContainer width="100%" height="100%">
@@ -743,7 +846,7 @@ export const HedgePerformanceCharts = React.memo(function HedgePerformanceCharts
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
                 <XAxis
                   dataKey="dateLabel"
-                  minTickGap={18}
+                  minTickGap={timeTickGap}
                   stroke="var(--fg-muted)"
                   fontSize={11}
                   tickLine={false}
@@ -803,6 +906,11 @@ export const HedgePerformanceCharts = React.memo(function HedgePerformanceCharts
                 'hedgePro.hedgePerformance.chart.attributionTitle',
                 'Coin-M Alpha Attribution vs. Hold ({{coin}})',
                 { coin }
+              )}
+              {isHourly && (
+                <span className="ml-1.5 text-xs font-normal text-fg-muted">
+                  · {t('hedgePro.hedgePerformance.chart.hourlyScopeLabel', 'Hourly (UTC)')}
+                </span>
               )}
             </h3>
           </div>
@@ -874,7 +982,7 @@ export const HedgePerformanceCharts = React.memo(function HedgePerformanceCharts
         <div className="h-56 w-full">
           {dailyRows.length === 0 ? (
             <div className="h-full w-full flex items-center justify-center text-xs text-fg-muted">
-              {t('hedgePro.hedgePerformance.chart.empty', 'No daily points available for the selected range.')}
+              {emptyPointsText}
             </div>
           ) : !anyAttrSelected ? (
             <div className="h-full w-full flex items-center justify-center text-xs text-fg-muted">
@@ -886,7 +994,7 @@ export const HedgePerformanceCharts = React.memo(function HedgePerformanceCharts
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
                 <XAxis
                   dataKey="dateLabel"
-                  minTickGap={18}
+                  minTickGap={timeTickGap}
                   stroke="var(--fg-muted)"
                   fontSize={11}
                   tickLine={false}
@@ -916,7 +1024,7 @@ export const HedgePerformanceCharts = React.memo(function HedgePerformanceCharts
                     dataKey="cumNetTradePnlCoin"
                     stroke="var(--warning)"
                     strokeWidth={2}
-                    dot={false}
+                    dot={dailyRows.length <= 10 ? { r: 2 } : false}
                     activeDot={{ r: 4 }}
                     isAnimationActive={false}
                   />
@@ -927,7 +1035,7 @@ export const HedgePerformanceCharts = React.memo(function HedgePerformanceCharts
                     dataKey="cumFundingFeeCoin"
                     stroke="var(--success)"
                     strokeWidth={2}
-                    dot={false}
+                    dot={dailyRows.length <= 10 ? { r: 2 } : false}
                     activeDot={{ r: 4 }}
                     isAnimationActive={false}
                   />
@@ -938,7 +1046,7 @@ export const HedgePerformanceCharts = React.memo(function HedgePerformanceCharts
                     dataKey="cumTradingFeeCoin"
                     stroke="var(--danger)"
                     strokeWidth={2}
-                    dot={false}
+                    dot={dailyRows.length <= 10 ? { r: 2 } : false}
                     activeDot={{ r: 4 }}
                     isAnimationActive={false}
                   />
@@ -950,7 +1058,7 @@ export const HedgePerformanceCharts = React.memo(function HedgePerformanceCharts
                     stroke="var(--tone-cyan)"
                     strokeWidth={2}
                     strokeDasharray="5 3"
-                    dot={false}
+                    dot={dailyRows.length <= 10 ? { r: 2 } : false}
                     activeDot={{ r: 4 }}
                     isAnimationActive={false}
                   />
