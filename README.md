@@ -1,7 +1,7 @@
 # Crypto Portfolio Manager: Multi-Exchange
 
-[![Version](https://img.shields.io/badge/version-2.64.0-blue.svg)](package.json)
-[![Tests](https://img.shields.io/badge/tests-1011%20passed-success.svg)](specs/PRD.md)
+[![Version](https://img.shields.io/badge/version-2.67.0-blue.svg)](package.json)
+[![Tests](https://img.shields.io/badge/tests-1021%20passed-success.svg)](specs/PRD.md)
 [![License](https://img.shields.io/badge/license-Apache%202.0-green.svg)](LICENSE)
 [![Security](https://img.shields.io/badge/security-Zero--Trust%20Client-orange.svg)](user_manual/cpm_user_manual_pt-br.md)
 
@@ -22,7 +22,7 @@ O **Crypto Portfolio Manager (CPM)** foi construído com a premissa fundamental 
 ## ⚙️ Tecnologias Utilizadas (A Stack)
 
 - **Frontend & Interface**: React 19, TypeScript ~5.8, **Vite 6**, **Tailwind CSS v4**, **Lucide React** para ícones otimizados e Radix UI para tooltips conceituais.
-- **Internacionalização (i18n)**: **i18next** e **react-i18next** com suporte dinâmico a 6 idiomas completos (`pt-BR`, `pt-PT`, `en-US`, `en-GB`, `es-419`, `it-IT`) e paridade estrita de **3.140 chaves** por idioma, mantendo terminologias técnicas de mercado padronizadas.
+- **Internacionalização (i18n)**: **i18next** e **react-i18next** com suporte dinâmico a 6 idiomas completos (`pt-BR`, `pt-PT`, `en-US`, `en-GB`, `es-419`, `it-IT`) e paridade estrita de **3.166 chaves** por idioma, mantendo terminologias técnicas de mercado padronizadas.
 - **Sistema Multi-Temas & Personalização**: Motor de tokens CSS em Tailwind v4 (`themeMode.ts`) com **5 temas integrados** (*Terminal Dark*, *Terminal Light*, *Wise Dark*, *Wise Light*, *Customizado*), 4 predefinições rápidas, editor de 10 tokens de cor com prévia ao vivo, gerenciamento de temas salvos nomeados e inicialização sem flash visual (FOUC).
 - **Multi-Moedas & Câmbio Fiat**: Conversão cambial em tempo real integrada à **Frankfurter API v2** (USD, BRL, EUR, GBP) e paridade **USDT/USD** via **CoinGecko**, com cache offline resiliente e painel de diagnóstico de conectividade (`CurrencyApiDiagnostics`).
 - **Gerenciamento de Estado**: **Zustand 5.0** com arquitetura desacoplada de **14 micro-stores** de alta coesão:
@@ -42,7 +42,7 @@ O **Crypto Portfolio Manager (CPM)** foi construído com a premissa fundamental 
 - **Aritmética Financeira**: **Big.js** para cálculos de alta precisão em taxas de funding, ratios de hedge e fluxo de caixa contábil.
 - **Subsistema de IA**: `@google/genai` (SDK 1.29.0) para Google Gemini Cloud, client REST nativo para Ollama local (`localhost:11434`), `react-markdown` e `remark-gfm`.
 - **Relatórios & Gráficos**: **Recharts 3.8** (curvas de Open Interest, CVD, Hedge Pro e gráficos de tokens), **jsPDF** com **jsPDF-AutoTable** e **SheetJS (xlsx)**.
-- **Testes Automatizados**: **Vitest 4.1** com jsdom e `@testing-library/react`. Suíte abrangente com **119 arquivos de teste e 1011 testes unitários e de integração automatizados** 100% verdes.
+- **Testes Automatizados**: **Vitest 4.1** com jsdom e `@testing-library/react`. Suíte abrangente com **120 arquivos de teste e 1021 testes unitários e de integração automatizados** 100% verdes.
 
 ---
 
@@ -79,7 +79,7 @@ npm start
 # Validação estrita de tipagem TypeScript (zero erros)
 npm run lint
 
-# Execução completa da suíte de 1011 testes automatizados
+# Execução completa da suíte de 1021 testes automatizados
 npm test
 ```
 
@@ -98,14 +98,15 @@ npm test
 - **Telemetria Completa e Auditoria**: Gráfico diário de consumo de tokens, tempo de resposta, histórico de requisições com visualizador de JSON bruto e exportação de relatórios em JSON/CSV.
 - **Atalho Global**: Pressione **`Ctrl + J`** (ou **`Cmd + J`** no macOS) para alternar o drawer lateral.
 
-### 2. Hedge Pro Dashboard (Gestão Delta-Neutral em Contratos Inversos)
-- Promovido a módulo de primeiro nível na navegação lateral.
-- **Modelo de Risco Beyond-100%**:
-  - *Short em Contratos Inversos (COIN-M)*: Trava o valor em USD no preço de entrada (`entryPrice`), garantindo proteção do ativo base contra quedas de mercado até o limite do saldo.
-  - *Long em Contratos Inversos*: Representa exposição direcional pura com efeito de alavancagem.
-- **Portfolio Exposure Bar**: Barra visual tricolor destacando % Protegido, % Exposto e Extensão de Alavancagem.
-- **Tabela de Resumo por Moeda**: Acompanhamento de saldos, montante protegido/exposto e alertas visuais de sobre-exposição (*Overexposed*).
-- **Gráficos Decompostos**: `HedgeProBreakdownChart` e `HedgeProCapitalExposureChart` com gaveta expansível de posições individuais.
+### 2. Hedge Pro (Gestão Delta-Neutral & Hedge Performance em Contratos Inversos)
+- Módulo de primeiro nível na navegação lateral com duas visões dedicadas a contratos **COIN-M / Inversos**:
+  - **Hedge Pro (`HedgeProDashboard.tsx`)**:
+    - **Modelo de Risco Beyond-100%**: *Short em Contratos Inversos (COIN-M)* trava o valor em USD no preço de entrada (`entryPrice`), garantindo proteção do ativo base contra quedas até o limite do saldo; *Long em Contratos Inversos* representa exposição direcional com alavancagem.
+    - **Portfolio Exposure Bar & Tabela por Moeda**: Barra tricolor (% Protegido, % Exposto e Alavancagem), resumo por moeda com alertas *Overexposed* e gráficos `HedgeProBreakdownChart` / `HedgeProCapitalExposureChart` com gaveta expansível de posições individuais.
+  - **Hedge Performance (`HedgePerformance.tsx` & `hedgePerformanceEngine.ts`)**:
+    - **Evolução Realizada vs. Hold (Ajustado)**: Compara diariamente (fechamento UTC via `historicalDailyPrice.ts`) a curva patrimonial real em moeda base e USD contra o contrafactual *Hold* ajustado pelos mesmos depósitos, saques e transferências do período — um ativo por vez e no filtro padronizado de períodos.
+    - **Escopo de Saldo Alternável**: Permite alternar entre **Saldo Total** (todas as carteiras/contas da moeda, refletindo o patrimônio total com hedge/spot) e **Carteira Coin-M** (somente margem/contas de derivativos inversos).
+    - **Atribuição de Alpha, Posições Abertas & Exportação**: Gráfico diário de Alpha (Hedge − Hold) em USD e moeda, tabela expansível separando **Short**, **Long** e **Consolidado** (exposição líquida e bruto) com proteção Short e PnL não realizado quando há posições Inverse abertas, e tabela diária exportável em **CSV**, **Excel (.xlsx)** e **PDF**.
 
 ### 3. Portfolio Performance (Auditoria de Evolução Patrimonial e Métricas Institucionais)
 - Novo painel analítico no topo do menu **Analytics**, fiel ao modelo executivo de performance e glossário quantitativo:
@@ -156,7 +157,7 @@ npm test
   - **Mapeador Universal (10 Categorias)**: Trade & Orders, Funding Fee, Transfer In, Transfer Out, Liquidation, Interest, Rewards, Delivery, Others, All Types.
   - **Modal de Detalhes com Total Stats Summary**: Resumo consolidado de volume total, taxas líquidas e variação cambial.
   - Reconciliação contábil por fluxo de caixa: `Net Change = Cashflow + Funding - Fees`.
-  - **Filtro de Períodos Padronizado (12 Opções + 7 Dias Padrão)**: Todas as telas históricas e analíticas (`Consolidated Net Change`, `Bybit/Bitget/OKX Transactions`, `Closed Positions`, `Order History`, `Trade History`, `PnL by Symbol` e `Reports`) adotam o seletor unificado com 12 predefinições cronológicas (*Today*, *7 Days*, *14 Days*, *30 Days*, *90 Days*, *120 Days*, *6 Months*, *1 Year*, *MTD*, *YTD*, *Custom Range...* e *All Time*), janela inicial padrão de **7 Dias** e alerta não bloqueante `HistoryLimitWarning` para janelas >90 dias em OKX e Bitget.
+  - **Filtro de Períodos Padronizado (12 Opções + 7 Dias Padrão)**: Todas as telas históricas e analíticas (`Portfolio Performance`, `Consolidated Net Change`, `Bybit/Bitget/OKX Transactions`, `Closed Positions`, `Order History`, `Trade History`, `PnL by Symbol` e `Reports`) adotam o seletor unificado com 12 predefinições cronológicas (*Today*, *7 Days*, *14 Days*, *30 Days*, *90 Days*, *120 Days*, *6 Months*, *1 Year*, *MTD*, *YTD*, *Custom Range...* e *All Time*), janela inicial padrão de **7 Dias**, exibição padronizada da janela UTC-0 calculada (com contagem de dias ou indicação de histórico completo em *All Time*) logo abaixo do filtro e alerta não bloqueante `HistoryLimitWarning` para janelas >90 dias em OKX e Bitget.
 
 ### 7. Funding Fees Dashboard
 - Pipeline de agregação pré-calculada no serviço (`FundingService`) com armazenamento condensado (`FundingRateSummary`) no IndexedDB.
@@ -181,7 +182,7 @@ npm test
 - **Positions Ticker**: Marquee deslizante contínuo no topo espelhando posições em aberto e cotações ao vivo.
 
 ### 10. Internacionalização Completa (6 Idiomas Nativos), Multi-Moedas Fiat & Multi-Temas
-- **Suporte Nativo a 6 Idiomas (3.140 chaves em paridade estrita)**:
+- **Suporte Nativo a 6 Idiomas (3.166 chaves em paridade estrita)**:
   - `pt-BR` (Português do Brasil)
   - `pt-PT` (Português de Portugal)
   - `en-US` (English - US)

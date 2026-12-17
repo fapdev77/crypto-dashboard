@@ -1,6 +1,6 @@
 # 📘 Manual do Usuário - Crypto Portfolio Manager (CPM)
 
-> **Versão da Aplicação:** 2.64.0  
+> **Versão da Aplicação:** 2.67.0  
 > **Plataformas Suportadas:** Bybit (API V5 UTA), Bitget (API V2 Classic & UTA), OKX (API V5)  
 > **Arquitetura de Segurança:** Zero-Trust Client-Side (Criptografia Web Crypto PBKDF2 + AES-GCM 256-bit)
 
@@ -24,7 +24,8 @@ Nossa prioridade absoluta é a **segurança de nível zero-trust** e a **preserv
 7. [Guia de Telas e Navegação Diária](#7-guia-de-telas-e-navegação-diária)
    - [🏠 Dashboard Principal](#-dashboard-principal)
    - [⚡ Positions Ticker (Marquee em Tempo Real)](#-positions-ticker-marquee-em-tempo-real)
-   - [🛡️ Hedge Pro Dashboard (Gestão Delta-Neutral e Contratos Inversos)](#-hedge-pro-dashboard-gestão-delta-neutral-e-contratos-inversos)
+   - [🛡️ Hedge Pro (Gestão Delta-Neutral e Hedge Performance)](#-hedge-pro-gestão-delta-neutral-e-hedge-performance)
+     - [Hedge Performance (Evolução Realizada vs. Hold)](#hedge-performance-evolução-realizada-vs-hold)
    - [💼 Open Positions (Posições Ativas — Detailed & Lite)](#-open-positions-posições-ativas--detailed--lite)
    - [📂 Closed Positions (Histórico de Posições e Analytics)](#-closed-positions-histórico-de-posições-e-analytics)
    - [📝 Order Reports (Ordens Abertas e Histórico de Ordens)](#-order-reports-ordens-abertas-e-histórico-de-ordens)
@@ -175,7 +176,7 @@ A tela **Settings** é organizada em **10 cards modulares**: *Language & Currenc
 - **Predefinições & Gerenciamento de Temas Salvos**: Carregue 4 paletas prontas (*Wise Dark*, *Wise Light*, *Midnight Navy*, *Dracula*) ou salve, carregue e exclua múltiplos temas personalizados com nome próprio (exibido ao lado de *Customizado* no seletor do cabeçalho).
 
 ### 🌐 Idioma, Moedas Fiat & Diagnóstico de Câmbio
-- **6 Idiomas & 4 Moedas Fiat**: Cobertura completa em `pt-BR`, `pt-PT`, `en-US`, `en-GB`, `es-419` e `it-IT` (3.140 chaves por idioma) e exibição em **USD**, **BRL**, **EUR** e **GBP**.
+- **6 Idiomas & 4 Moedas Fiat**: Cobertura completa em `pt-BR`, `pt-PT`, `en-US`, `en-GB`, `es-419` e `it-IT` (3.166 chaves por idioma) e exibição em **USD**, **BRL**, **EUR** e **GBP**.
 - **Cotações Duplas & Diagnóstico (`CurrencyApiDiagnostics`)**: Consulta concorrentemente a **Frankfurter API v2** (`api.frankfurter.dev`) para taxas fiat e a **CoinGecko** (`api.coingecko.com`) para paridade **USDT/USD**, com TTL configurável (5 a 60 min), fallback em cache offline e monitoramento de latência/status em tempo real.
 
 ### 🔄 Sincronização, Retenção e Configurações de Cache (IndexedDB)
@@ -208,8 +209,10 @@ O centro de controle financeiro do seu portfólio:
 ### ⚡ Positions Ticker (Marquee em Tempo Real)
 Barra deslizante contínua fixada no topo de todas as telas que espelha as posições abertas com símbolo, direção (Long/Short), tamanho, preço atual e PnL não realizado dinâmico.
 
-### 🛡️ Hedge Pro Dashboard (Gestão Delta-Neutral e Contratos Inversos)
-Promovido a um **módulo de navegação de primeiro nível** no menu lateral, projetado especialmente para arbitragem de funding e estratégias delta-neutral em contratos COIN-M (Inversos):
+### 🛡️ Hedge Pro (Gestão Delta-Neutral e Hedge Performance)
+Módulo de primeiro nível no menu lateral dedicado a arbitragem de funding e gestão de contratos **COIN-M (Inversos)**, reunindo duas telas complementares:
+
+#### 🔹 Hedge Pro Dashboard (Risco & Exposição em Tempo Real)
 - **Modelo Matemático Beyond-100%**:
   - **Proteção Real (Locked USD Entry)**: Posições Short em contratos inversos travam o valor em USD no preço de entrada (`entryPrice`), garantindo proteção do capital contra desvalorização do ativo subjacente (limitado pelo saldo da moeda).
   - **Exposição Direcional e Alavancagem**: Posições Long em contratos inversos adicionam risco direcional e multiplicam a oscilação do patrimônio.
@@ -217,6 +220,16 @@ Promovido a um **módulo de navegação de primeiro nível** no menu lateral, pr
 - **Tabela Resumo por Moeda (`HedgeProCoinRows`)**: Mostra saldo em moeda, cotação atual, valor em USD, montante protegido, montante exposto, contagem de posições e tags de alerta para moedas sobre-expostas (*Overexposed*).
 - **Gráficos Decompostos**: `HedgeProBreakdownChart` e `HedgeProCapitalExposureChart` para análise visual rápida da carteira.
 - **Gaveta de Métricas por Moeda (`HedgeProCoinDrawerMetrics`)**: Permite expandir qualquer criptomoeda para inspecionar posições individuais, margens e taxas aplicadas.
+
+#### 🔹 Hedge Performance (Evolução Realizada vs. Hold)
+Auditoria histórica diária em **UTC-0** para comparar o resultado real de suas operações **Coin-M / Inversas** contra o cenário passivo de apenas manter o ativo (**Hold**), analisando **um ativo por vez** (ex.: BTC, ETH):
+- **Escopo de Saldo (`Saldo Total` vs. `Carteira Coin-M`)**:
+  - **Saldo Total**: Acompanha todo o saldo da moeda selecionada na corretora/conta (incluindo Spot, Unified e derivativos), ideal para medir o efeito completo de proteção sobre o patrimônio total.
+  - **Carteira Coin-M**: Isola exclusivamente os fluxos e o saldo das contas/margens de contratos inversos.
+- **Hold Ajustado por Fluxos Externos**: Depósitos, saques e transferências do período ajustam na mesma proporção tanto a curva real quanto o benchmark **Hold**, garantindo que aportes ou retiradas não distorçam o desempenho estratégico.
+- **Cotações Diárias Reais**: Cada dia exibe o preço de fechamento UTC real do ativo para valorizar em USD (ou moeda fiduciária selecionada) tanto o patrimônio com operações quanto o saldo equivalente em **Hold**, junto do **Alpha (Hedge − Hold)** diário e acumulado.
+- **Tabela de Posições Abertas (Short, Long e Consolidado)**: Quando existem posições Inverse abertas para o ativo no momento da consulta, uma tabela resumida separa **Short**, **Long** e o **Consolidado** (exibindo exposição líquida e bruto no detalhe, contratos, proteção Short em USD e PnL não realizado) com expansão por contrato, sem misturar estimativas flutuantes na série histórica realizada.
+- **Tabela Diária e Exportação**: Lista dia a dia o preço UTC, saldo real em moeda/USD, saldo Hold em moeda/USD, Alpha e fluxos externos, com exportação em **CSV**, **Excel (.xlsx)** e **PDF**.
 
 ### 💼 Open Positions (Posições Ativas — Detailed & Lite)
 - **Modos de Exibição**: Alterne entre a visão **Detailed** (com cartões informativos completos, Hedge/Exposição e painel expansível) e a visão **Lite**, que exibe cada posição em uma única linha com seis colunas: corretora/conta/símbolo, lado/alavancagem/modo, tamanho/valor, PnL realizado e não realizado, entrada/marcação/liquidação. No mobile cada coluna vira uma linha própria.
@@ -249,7 +262,7 @@ Posicionado estrategicamente como o **primeiro item do submenu Transactions Hist
   - **1º Nível (Corretora)**: Consolida Bybit, Bitget e OKX com seus respectivos totais de transações, taxas, funding e Net Change na moeda selecionada pelo usuário. Permite expandir e recolher cada exchange individualmente com os botões "Expand All" / "Collapse All" totalmente traduzidos.
   - **2º Nível (Ativo/Moeda)**: Dentro de cada corretora, os ativos (BTC, ETH, SOL, USDT, etc.) são desdobrados com métricas completas: contagem de operações, volume de trades, depósitos, saques, taxas pagas, funding e a variação líquida tanto na **moeda nativa** quanto convertida e formatada na **moeda fiduciária ativa (BRL, USD, EUR, GBP)** sem sobreposições ou sufixos monetários conflitantes.
 - **Filtro de Período Padronizado, Sincronismo e Privacidade**:
-  - Seletor cronológico unificado com **12 opções** e padrão inicial de **7 Dias** (compartilhado entre Consolidated Net Change, abas de transações por corretora, Closed Positions, Order/Trade History, PnL by Symbol e Reports), incluindo modal `Custom Range` adaptável a todos os temas e banner `HistoryLimitWarning`.
+  - Seletor cronológico unificado com **12 opções** e padrão inicial de **7 Dias** (compartilhado entre Portfolio Performance, Consolidated Net Change, abas de transações por corretora, Closed Positions, Order/Trade History, PnL by Symbol e Reports), exibindo logo abaixo do filtro a janela UTC-0 calculada com contagem de dias (ou indicação de histórico completo em *All Time*), além de modal `Custom Range` adaptável a todos os temas e banner `HistoryLimitWarning`.
   - Botão de sincronização manual com feedback de progresso e respeito aos dados cacheados via SWR.
   - Compatibilidade nativa com o **Modo Privacidade**, ofuscando montantes nominais sem prejudicar a usabilidade.
 - **Exportação Multiformato (Export Action)**:
@@ -280,7 +293,7 @@ Localizado no topo do menu **Analytics**, este painel quantitativo foi desenvolv
 
 #### 1. Barra de Filtros e Seletores
 - **Denominação Flexível**: Permite alternar entre a moeda nativa de um ativo selecionado (ex: *BTC Native*) ou a carteira consolidada em **USD**.
-- **Janelas Temporais**: Padrão inicial ultra-rápido de **7 Dias**, com alternativas para **30 Dias**, **90 Dias**, **180 Dias**, **1 Ano** e **All Time**.
+- **Janelas Temporais**: Padrão inicial ultra-rápido de **7 Dias** com as **12 opções cronológicas** padronizadas (`Today`, `7D`, `14D`, `30D`, `90D`, `120D`, `6M`, `1Y`, `MTD`, `YTD`, `Custom Range...` e `All Time`) e exibição automática do intervalo UTC-0 calculado logo abaixo da barra de filtros.
 - **Seletores de Corretora e Conta**: Filtre por corretora específica ou visualize todas de forma agregada.
 - **Exportação do Relatório de Performance**: Botão no topo para exportar o conjunto completo de métricas e tabelas em CSV, Excel ou PDF.
 
@@ -452,7 +465,7 @@ Para garantir que ativos na carteira de financiamento (Spot/Funding) ou moedas a
 - **Backoff Exponencial com Jitter para Falhas de Rede**: Em instabilidades transitórias de conexão, o sistema re-tenta com intervalos progressivos (5s $\to$ 10s $\to$ 20s $\to$ 40s $\to$ 60s) adicionados de variação aleatória (jitter), limitado a 5 tentativas antes de acionar o circuit breaker.
 - **Global Error Boundary**: Se ocorrer uma falha inesperada na árvore do React, a aplicação não quebra em tela branca. Uma tela de proteção graciosa (**Safe Recovery**) oferece diagnóstico do incidente e dois botões de restauração em um clique: **Reload Dashboard** e **Clear Cache & Reload**.
 - **Reset Automático de Scroll**: Ao navegar entre abas no menu lateral, o leitor de layout do React reseta instantaneamente a rolagem para o topo da página, garantindo foco imediato nas informações principais.
-- **Quality Gate no CI**: Pipeline automatizado no GitHub Actions executando checagem estrita de tipos TypeScript, compilação de produção e a suíte completa de **119 arquivos de teste com 1011 testes unitários e de integração**.
+- **Quality Gate no CI**: Pipeline automatizado no GitHub Actions executando checagem estrita de tipos TypeScript, compilação de produção e a suíte completa de **120 arquivos de teste com 1021 testes unitários e de integração**.
 
 ---
 

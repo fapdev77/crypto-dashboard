@@ -3,7 +3,7 @@ import { AppTooltip } from './Tooltip';
 import { Search, X, ChevronDown, Calendar, Users } from 'lucide-react';
 import { useApiKeysStore } from '../../store/apiKeysStore';
 import { ExchangeIcon } from './ExchangeIcon';
-import { formatDateOnly, getLocalizedTimePeriodOptions, parseDateStartOfDayUtc } from '../../utils/dateTimeHelper';
+import { formatDateOnly, formatUtcPeriodSummary, getLocalizedTimePeriodOptions, parseDateStartOfDayUtc } from '../../utils/dateTimeHelper';
 import { CustomDateRangeModal } from './CustomDateRangeModal';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -154,6 +154,17 @@ export function FilterBar({
     }));
   }, [period?.options, t]);
 
+  const periodSummary = useMemo(() => {
+    if (!period) return null;
+    return formatUtcPeriodSummary(
+      period.value,
+      period.customStartDate,
+      period.customEndDate,
+      t,
+      i18n.language
+    );
+  }, [period, t, i18n.language]);
+
   const toggleDropdown = (key: DropdownKey) => {
     setActiveDropdown(current => (current === key ? null : key));
   };
@@ -197,7 +208,8 @@ export function FilterBar({
   };
 
   return (
-    <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-start sm:justify-end gap-2 w-full">
+    <div className="flex flex-col gap-1.5 w-full">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-start sm:justify-end gap-2 w-full">
       {/* Prepend Component */}
       {prepend && (
         <div className="w-full sm:w-auto">
@@ -880,6 +892,17 @@ export function FilterBar({
         </div>
       )}
 
+      </div>
+
+      {periodSummary && (
+        <div
+          data-testid="filterbar-period-summary"
+          className="flex items-center justify-start sm:justify-end gap-1.5 text-xs text-fg-muted font-mono tabular-nums"
+        >
+          <Calendar className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>{periodSummary.text}</span>
+        </div>
+      )}
     </div>
   );
 }

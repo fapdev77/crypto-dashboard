@@ -1,6 +1,6 @@
 # 📘 Manuale Utente - Crypto Portfolio Manager (CPM)
 
-> **Versione dell'Applicazione:** 2.64.0  
+> **Versione dell'Applicazione:** 2.67.0  
 > **Piattaforme Supportate:** Bybit (API V5 UTA), Bitget (API V2 Classic & UTA), OKX (API V5)  
 > **Architettura di Sicurezza:** Zero-Trust Client-Side (Crittografia Web Crypto PBKDF2 + AES-GCM 256-bit)
 
@@ -24,7 +24,7 @@ La nostra priorità fondamentale è la **sicurezza zero-trust** e la **tutela as
 7. [Guida alle Schermate e Navigazione Quotidiana](#7-guida-alle-schermate-e-navigazione-quotidiana)
    - [🏠 Dashboard Principale](#-dashboard-principale)
    - [⚡ Positions Ticker (Striscia in Tempo Reale)](#-positions-ticker-striscia-in-tempo-reale)
-   - [🛡️ Hedge Pro Dashboard (Gestione Delta-Neutral e Contratti Inversi)](#-hedge-pro-dashboard-gestione-delta-neutral-e-contratti-inversi)
+   - [🛡️ Hedge Pro (Gestione Delta-Neutral e Hedge Performance)](#-hedge-pro-gestione-delta-neutral-e-hedge-performance)
    - [💼 Open Positions (Posizioni Attive — Detailed & Lite)](#-open-positions-posizioni-attive--detailed--lite)
    - [📂 Closed Positions (Storico Posizioni e Analisi)](#-closed-positions-storico-posizioni-e-analisi)
    - [📝 Report Ordini (Ordini Aperti e Storico Ordini)](#-report-ordini-ordini-aperti-e-storico-ordini)
@@ -120,10 +120,10 @@ La pagina **Settings** organizza la configurazione in **10 schede modulari**:
 - **Margine Utilizzato**: Rapporto tra margine impegnato e collaterale libero.
 - **Tabella Gerarchica dei Saldi (`ExchangeHierarchyTable`)**: Ripartizione dettagliata Exchange $\to$ Sottoconto $\to$ Asset.
 
-### 🛡️ Hedge Pro Dashboard (Gestione Delta-Neutral e Contratti Inversi)
-- Modulo dedicato all'arbitraggio dei tassi di finanziamento e alla copertura del rischio.
-- **Protezione Reale**: Le posizioni Short sui contratti inversi bloccano il controvalore in USD a `entryPrice`.
-- **Indicatore di Esposizione**: Barra grafica tricolore (% Protetto, % Esposto, % Leva).
+### 🛡️ Hedge Pro (Gestione Delta-Neutral e Hedge Performance)
+Modulo dedicato nella barra laterale per l'arbitraggio dei tassi di finanziamento e la gestione dei contratti inversi (**COIN-M**), composto da due schermate:
+- **Hedge Pro Dashboard**: Monitoraggio della **Protezione Reale** (le posizioni Short sui contratti inversi bloccano il controvalore in USD a `entryPrice`) e dell'**Indicatore di Esposizione** tricolore (% Protetto, % Esposto, % Leva).
+- **Hedge Performance (Rendimento Hedge)**: Audit storico giornaliero in **UTC-0** che confronta il patrimonio realizzato (in valuta base e USD/fiat con prezzi di chiusura giornalieri UTC) rispetto allo scenario **Hold** rettificato per depositi e prelievi, un asset alla volta, con selettore tra **Saldo Totale** e **Portafoglio Coin-M**, grafico **Alpha (Hedge − Hold)**, avviso per posizioni Inverse aperte ed esportazione in **CSV**, **Excel (.xlsx)** e **PDF**.
 
 ### 💼 Open Positions (Posizioni Attive — Detailed & Lite)
 - Visualizzazione dettagliata (tutte le metriche e pannello espandibile) o **Lite**, che mostra ogni posizione in un'unica riga con sei colonne: exchange/conto/simbolo, lato/leva/modalità, dimensione/valore, PnL realizzato e non realizzato, entrata/mark/liquidazione. Su mobile ogni colonna diventa una riga.
@@ -132,7 +132,7 @@ La pagina **Settings** organizza la configurazione in **10 schede modulari**:
 - Riepilogo delle posizioni chiuse con **Win Rate %**, **Profit Factor**, selettore standardizzato a **12 opzioni** con valore predefinito di **7 Giorni** (`Today` fino a `All Time`, `MTD`, `YTD`, finestra `Custom Range...` e avviso `HistoryLimitWarning` per OKX/Bitget oltre i 90 giorni) ed esportazione in **CSV**, **Excel** e **PDF**.
 
 ### 📜 Storico Transazioni e Variazione Netta Consolidata
-- Riepilogo consolidato di flussi di cassa, commissioni di negoziazione e accrediti di funding, dotato del filtro temporale standardizzato a 12 opzioni preimpostato su **7 Giorni** (condiviso con le schede transazioni, Order/Trade History, PnL by Symbol e Report).
+- Riepilogo consolidato di flussi di cassa, commissioni di negoziazione e accrediti di funding, dotato del filtro temporale standardizzato a 12 opzioni preimpostato su **7 Giorni** (condiviso con Portfolio Performance, le schede transazioni, Order/Trade History, PnL by Symbol e Report), mostrando la finestra UTC-0 calcolata e il conteggio dei giorni (o la nota di storico completo per *All Time*) sotto la barra dei filtri.
 
 ---
 

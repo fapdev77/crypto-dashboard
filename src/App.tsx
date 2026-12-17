@@ -42,29 +42,35 @@ import { LanguageCurrencyButton } from './components/ui/LanguageCurrencyButton';
 import { ThemeModeButton } from './components/ui/ThemeModeButton';
 import { CurrencyService } from './services/currency/CurrencyService';
 import { useTranslation } from 'react-i18next';
+import { lazyWithRetry, consumePendingReloadTab } from './utils/lazyWithRetry';
 
-// Code Splitting: Lazy-loaded secondary & heavy tabs with named exports
-const ClosedPositions = React.lazy(() => import('./components/ClosedPositions').then(m => ({ default: m.ClosedPositions })));
-const MarketAnalyticsDashboard = React.lazy(() => import('./components/analytics/MarketAnalytics/MarketAnalyticsDashboard').then(m => ({ default: m.MarketAnalyticsDashboard })));
-const PnLBySymbol = React.lazy(() => import('./components/analytics/PnLBySymbol').then(m => ({ default: m.PnLBySymbol })));
-const BybitTransactions = React.lazy(() => import('./components/transactions/BybitTransactions/BybitTransactions').then(m => ({ default: m.BybitTransactions })));
-const BitgetTransactions = React.lazy(() => import('./components/transactions/BitgetTransactions/BitgetTransactions').then(m => ({ default: m.BitgetTransactions })));
-const OkxTransactions = React.lazy(() => import('./components/transactions/OkxTransactions/OkxTransactions').then(m => ({ default: m.OkxTransactions })));
-const ConsolidatedTransactions = React.lazy(() => import('./components/transactions/ConsolidatedTransactions/ConsolidatedTransactions').then(m => ({ default: m.ConsolidatedTransactions })));
-const PortfolioPerformance = React.lazy(() => import('./components/analytics/PortfolioPerformance/PortfolioPerformance').then(m => ({ default: m.PortfolioPerformance })));
-const FundingDashboard = React.lazy(() => import('./components/analytics/FundingFees/FundingDashboard').then(m => ({ default: m.FundingDashboard })));
-const HedgeProDashboard = React.lazy(() => import('./components/HedgePro/HedgeProDashboard').then(m => ({ default: m.HedgeProDashboard })));
-const ReportsDashboard = React.lazy(() => import('./components/analytics/ReportsDashboard').then(m => ({ default: m.ReportsDashboard })));
-const OpenOrders = React.lazy(() => import('./components/analytics/OrderReports/OpenOrders').then(m => ({ default: m.OpenOrders })));
-const OrderHistory = React.lazy(() => import('./components/analytics/OrderReports/OrderHistory').then(m => ({ default: m.OrderHistory })));
-const TradeHistory = React.lazy(() => import('./components/trade/TradeHistory').then(m => ({ default: m.TradeHistory })));
-const ConnectionLogTerminal = React.lazy(() => import('./components/ConnectionLogTerminal').then(m => ({ default: m.ConnectionLogTerminal })));
-const AiSettings = React.lazy(() => import('./components/ai/AiSettings').then(m => ({ default: m.AiSettings })));
-const Settings = React.lazy(() => import('./components/Settings').then(m => ({ default: m.Settings })));
-const ApiTester = React.lazy(() => import('./components/ApiTester').then(m => ({ default: m.ApiTester })));
+// Code Splitting: Lazy-loaded secondary & heavy tabs with named exports + stale-chunk recovery
+const ClosedPositions = lazyWithRetry(() => import('./components/ClosedPositions').then(m => ({ default: m.ClosedPositions })), 'positions-history');
+const MarketAnalyticsDashboard = lazyWithRetry(() => import('./components/analytics/MarketAnalytics/MarketAnalyticsDashboard').then(m => ({ default: m.MarketAnalyticsDashboard })), 'analytics-market-advanced');
+const PnLBySymbol = lazyWithRetry(() => import('./components/analytics/PnLBySymbol').then(m => ({ default: m.PnLBySymbol })), 'analytics-pnl-symbol');
+const BybitTransactions = lazyWithRetry(() => import('./components/transactions/BybitTransactions/BybitTransactions').then(m => ({ default: m.BybitTransactions })), 'transactions-history-bybit');
+const BitgetTransactions = lazyWithRetry(() => import('./components/transactions/BitgetTransactions/BitgetTransactions').then(m => ({ default: m.BitgetTransactions })), 'transactions-history-bitget');
+const OkxTransactions = lazyWithRetry(() => import('./components/transactions/OkxTransactions/OkxTransactions').then(m => ({ default: m.OkxTransactions })), 'transactions-history-okx');
+const ConsolidatedTransactions = lazyWithRetry(() => import('./components/transactions/ConsolidatedTransactions/ConsolidatedTransactions').then(m => ({ default: m.ConsolidatedTransactions })), 'transactions-history-consolidated');
+const PortfolioPerformance = lazyWithRetry(() => import('./components/analytics/PortfolioPerformance/PortfolioPerformance').then(m => ({ default: m.PortfolioPerformance })), 'analytics-portfolio-performance');
+const HedgePerformance = lazyWithRetry(() => import('./components/HedgePro/HedgePerformance/HedgePerformance').then(m => ({ default: m.HedgePerformance })), 'hedge-pro-performance');
+const FundingDashboard = lazyWithRetry(() => import('./components/analytics/FundingFees/FundingDashboard').then(m => ({ default: m.FundingDashboard })), 'analytics-funding');
+const HedgeProDashboard = lazyWithRetry(() => import('./components/HedgePro/HedgeProDashboard').then(m => ({ default: m.HedgeProDashboard })), 'analytics-hedge-pro');
+const ReportsDashboard = lazyWithRetry(() => import('./components/analytics/ReportsDashboard').then(m => ({ default: m.ReportsDashboard })), 'reports');
+const OpenOrders = lazyWithRetry(() => import('./components/analytics/OrderReports/OpenOrders').then(m => ({ default: m.OpenOrders })), 'orders-open');
+const OrderHistory = lazyWithRetry(() => import('./components/analytics/OrderReports/OrderHistory').then(m => ({ default: m.OrderHistory })), 'orders-history');
+const TradeHistory = lazyWithRetry(() => import('./components/trade/TradeHistory').then(m => ({ default: m.TradeHistory })), 'trade-history');
+const ConnectionLogTerminal = lazyWithRetry(() => import('./components/ConnectionLogTerminal').then(m => ({ default: m.ConnectionLogTerminal })), 'logs');
+const AiSettings = lazyWithRetry(() => import('./components/ai/AiSettings').then(m => ({ default: m.AiSettings })), 'ai-settings');
+const Settings = lazyWithRetry(() => import('./components/Settings').then(m => ({ default: m.Settings })), 'settings');
+const ApiTester = lazyWithRetry(() => import('./components/ApiTester').then(m => ({ default: m.ApiTester })), 'api-tester');
+const SplitMatrixView = lazyWithRetry(() => import('./components/tests/SplitMatrixView').then(m => ({ default: m.SplitMatrixView })), 'tests-model-1');
+const PriceLadderView = lazyWithRetry(() => import('./components/tests/PriceLadderView').then(m => ({ default: m.PriceLadderView })), 'tests-model-2');
+const TerminalLedgerView = lazyWithRetry(() => import('./components/tests/TerminalLedgerView').then(m => ({ default: m.TerminalLedgerView })), 'tests-model-3');
+const PayoffSimulatorView = lazyWithRetry(() => import('./components/tests/PayoffSimulatorView').then(m => ({ default: m.PayoffSimulatorView })), 'tests-model-4');
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [activeTab, setActiveTab] = useState(() => consumePendingReloadTab() || 'dashboard');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const [isWelcomeOpen, setIsWelcomeOpen] = useState(false);
@@ -332,6 +338,7 @@ export default function App() {
                       {activeTab === 'transactions-history-okx' && <OkxTransactions />}
                       {activeTab === 'analytics-funding' && <FundingDashboard />}
                       {activeTab === 'analytics-hedge-pro' && <HedgeProDashboard />}
+                      {activeTab === 'hedge-pro-performance' && <HedgePerformance />}
                       {activeTab === 'reports' && <ReportsDashboard />}
                       {activeTab === 'orders-open' && <OpenOrders />}
                       {activeTab === 'orders-history' && <OrderHistory />}
@@ -341,6 +348,10 @@ export default function App() {
                       {isAiFeatureEnabled && activeTab === 'ai-settings' && <AiSettings />}
                       {activeTab === 'settings' && <Settings />}
                       {activeTab === 'api-tester' && <ApiTester />}
+                      {activeTab === 'tests-model-1' && <SplitMatrixView />}
+                      {activeTab === 'tests-model-2' && <PriceLadderView />}
+                      {activeTab === 'tests-model-3' && <TerminalLedgerView />}
+                      {activeTab === 'tests-model-4' && <PayoffSimulatorView />}
                     </Suspense>
                   </ErrorBoundary>
                 </div>

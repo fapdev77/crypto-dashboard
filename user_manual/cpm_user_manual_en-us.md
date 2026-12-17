@@ -1,6 +1,6 @@
 # 📘 User Manual - Crypto Portfolio Manager (CPM)
 
-> **Application Version:** 2.64.0  
+> **Application Version:** 2.67.0  
 > **Supported Exchanges:** Bybit (API V5 UTA), Bitget (API V2 Classic & UTA), OKX (API V5)  
 > **Security Architecture:** Zero-Trust Client-Side (Web Crypto PBKDF2 + AES-GCM 256-bit Encryption)
 
@@ -24,7 +24,8 @@ Our highest foundational priority is **zero-trust client security** and **uncomp
 7. [Screens & Daily Usability Guide](#7-screens--daily-usability-guide)
    - [🏠 Dashboard Home](#-dashboard-home)
    - [⚡ Positions Ticker (Real-Time Header Marquee)](#-positions-ticker-real-time-header-marquee)
-   - [🛡️ Hedge Pro Dashboard (Delta-Neutral & Inverse Contracts)](#-hedge-pro-dashboard-delta-neutral--inverse-contracts)
+   - [🛡️ Hedge Pro (Delta-Neutral & Hedge Performance)](#-hedge-pro-delta-neutral--hedge-performance)
+     - [Hedge Performance (Realized Trajectory vs. Hold)](#hedge-performance-realized-trajectory-vs-hold)
    - [💼 Open Positions (Active Positions — Detailed & Lite Modes)](#-open-positions-active-positions--detailed--lite-modes)
    - [📂 Closed Positions (Historical Positions & Analytics)](#-closed-positions-historical-positions--analytics)
    - [📝 Order Reports (Open Orders & Order History)](#-order-reports-open-orders--order-history)
@@ -175,7 +176,7 @@ The **Settings** screen organizes configuration across **10 modular cards**: *La
 - **Quick Presets & Saved Themes**: Load 4 curated presets (*Wise Dark*, *Wise Light*, *Midnight Navy*, *Dracula*) or save, load, and delete named custom themes (shown beside *Custom* in the header theme selector).
 
 ### 🌐 Language, Fiat Currency & API Diagnostics
-- **6 Locales & 4 Fiat Currencies**: Full coverage across `en-US`, `en-GB`, `pt-BR`, `pt-PT`, `es-419`, and `it-IT` (1,965 translation keys per locale) with live conversion to **USD**, **BRL**, **EUR**, and **GBP**.
+- **6 Locales & 4 Fiat Currencies**: Full coverage across `en-US`, `en-GB`, `pt-BR`, `pt-PT`, `es-419`, and `it-IT` (3,166 translation keys per locale) with live conversion to **USD**, **BRL**, **EUR**, and **GBP**.
 - **Dual-Provider Engine & Diagnostics (`CurrencyApiDiagnostics`)**: Concurrently queries **Frankfurter API v2** (`api.frankfurter.dev`) for FX rates and **CoinGecko** (`api.coingecko.com`) for the **USDT/USD** parity rate, with configurable cache TTL (5–60m), offline cache fallback, and live latency/status monitoring.
 
 ### 🔄 Synchronization, Retention & Cache Settings (IndexedDB)
@@ -208,8 +209,10 @@ The executive command center of your portfolio:
 ### ⚡ Positions Ticker (Real-Time Header Marquee)
 A continuously scrolling marquee bar anchored at the top of the interface displaying real-time quotes, side (Long/Short), size, and floating PnL for all active positions.
 
-### 🛡️ Hedge Pro Dashboard (Delta-Neutral & Inverse Contracts)
-Promoted to a **dedicated top-level module** in the sidebar, tailored for funding arbitrage and delta-neutral risk management in COIN-M (Inverse) contracts:
+### 🛡️ Hedge Pro (Delta-Neutral & Hedge Performance)
+A **dedicated top-level sidebar module** tailored for funding arbitrage and **COIN-M (Inverse)** contract management, bringing together two complementary views:
+
+#### 🔹 Hedge Pro Dashboard (Live Risk & Exposure)
 - **Beyond-100% Mathematical Risk Model**:
   - **Real Protection (Locked USD Entry)**: Short positions in inverse contracts lock the USD value at `entryPrice`, shielding the underlying base asset from market drops (up to the coin wallet balance).
   - **Directional Exposure & Leverage**: Long positions in inverse contracts add directional risk and amplify equity swings.
@@ -217,6 +220,16 @@ Promoted to a **dedicated top-level module** in the sidebar, tailored for fundin
 - **Coin Summaries Table (`HedgeProCoinRows`)**: Summarizes base coin balance, spot price, total USD, protected USD, exposed USD, position count, and visual badges for *Overexposed* assets.
 - **Decomposed Risk Charts**: `HedgeProBreakdownChart` and `HedgeProCapitalExposureChart` provide immediate visual clarity on portfolio balance.
 - **Coin Drawer Metrics (`HedgeProCoinDrawerMetrics`)**: Expand any coin row to inspect individual position levels, entry prices, and margin details.
+
+#### 🔹 Hedge Performance (Realized Trajectory vs. Hold)
+Daily **UTC-0** historical audit comparing the realized outcome of your **Coin-M / Inverse** strategy against a passive **Hold** counterfactual for **one asset at a time** (e.g., BTC, ETH):
+- **Balance Scope Toggle (`Total Account` vs. `Coin-M Wallet`)**:
+  - **Total Account**: Tracks your entire balance in the selected coin across Spot, Unified, and derivatives wallets—ideal for evaluating total hedged wealth protection.
+  - **Coin-M Wallet**: Isolates only inverse contract wallet balances and margin flows.
+- **Flow-Adjusted Hold Benchmark**: Deposits, withdrawals, and external transfers within the period adjust both the realized curve and the **Hold** counterfactual identically so cash movements never distort strategy performance.
+- **Real Daily UTC Prices**: Valuates both the active strategy balance and the **Hold** baseline at each day's UTC close price, highlighting daily and cumulative **Alpha (Hedge − Hold)** in both coin and USD/fiat.
+- **Open Positions Breakdown (Short, Long & Consolidated)**: When active Inverse positions exist for the selected asset, a compact table separates **Short**, **Long**, and a **Consolidated** row (showing net exposure with gross detail, contract count, Short USD protection, and unrealized PnL) with expandable per-contract rows, without mixing floating estimates into the settled daily ledger.
+- **Daily Breakdown Table & Export**: Day-by-day ledger of UTC close price, actual vs. Hold coin/USD balances, Alpha, and external flows, exportable to **CSV**, **Excel (.xlsx)**, and **PDF**.
 
 ### 💼 Open Positions (Active Positions — Detailed & Lite Modes)
 - **View Density Modes**: Switch between **Detailed** view (comprehensive cards with Hedge/Exposure and the expandable detail grid) and **Lite** view, which shows each position as a single row with six columns: broker/account/symbol, side/leverage/mode, size/value, realized and unrealized PnL, entry/mark/liquidation price. On mobile each column becomes its own line.
@@ -249,7 +262,7 @@ Positioned as the **first item at the top of the Transactions History submenu**,
   - **Tier 1 (By Exchange)**: Bybit, Bitget, and OKX summaries with total transactions, total fees, total funding, and USD Net Change. Each exchange group can be individually collapsed or expanded.
   - **Tier 2 (By Currency/Asset)**: Under each exchange, individual assets (BTC, ETH, SOL, USDT, etc.) are itemized with trade volume, deposit and withdrawal counts, fees paid, funding received, and net change in both the **base currency** and equivalent **USD**.
 - **Standardized Period Filter & Sync Coordination**:
-  - Unified **12-option** chronological period dropdown defaulting to **7 Days** (shared across Consolidated Net Change, exchange transaction tabs, Closed Positions, Order/Trade History, PnL by Symbol, and Reports), with a theme-aware `Custom Range` date modal and `HistoryLimitWarning` alerts.
+  - Unified **12-option** chronological period dropdown defaulting to **7 Days** (shared across Portfolio Performance, Consolidated Net Change, exchange transaction tabs, Closed Positions, Order/Trade History, PnL by Symbol, and Reports), displaying the calculated UTC-0 date window and day count (or full available history notice for *All Time*) directly below the filter bar, along with a theme-aware `Custom Range` date modal and `HistoryLimitWarning` alerts.
   - Integrated sync controls with real-time feedback and SWR cache invalidation.
   - Full **Privacy Mode** compatibility, replacing nominal values with secure masks.
 - **Comprehensive Multi-Format Export**:
@@ -280,7 +293,7 @@ Located at the top of the **Analytics** menu, this quantitative dashboard implem
 
 #### 1. Filter Controls & Denomination
 - **Denomination Selector**: Toggle between the native base asset (e.g., *BTC Native*) or consolidated **USD** portfolio denomination.
-- **Time Periods**: Ultra-fast default initial window of **7 Days**, with presets for **30 Days**, **90 Days**, **180 Days**, **1 Year**, and **All Time**.
+- **Time Periods**: Ultra-fast default initial window of **7 Days** across the standardized **12 chronological options** (`Today`, `7D`, `14D`, `30D`, `90D`, `120D`, `6M`, `1Y`, `MTD`, `YTD`, `Custom Range...`, and `All Time`), with the active UTC-0 period summary shown directly below the filter bar.
 - **Exchange & Account Filters**: Filter by specific exchange connection or evaluate cross-exchange combined portfolios.
 - **Export Report**: Export full metrics, tables, and distribution breakdowns to CSV, Excel, or PDF.
 
@@ -451,7 +464,7 @@ To ensure non-USDT funding balances and smaller cap tokens on Bitget and OKX are
 - **Exponential Backoff with Jitter for Network Drops**: Transient connectivity drops retry on an exponential delay schedule (5s $\to$ 10s $\to$ 20s $\to$ 40s $\to$ 60s) with random jitter, stopping after 5 attempts via circuit breaker.
 - **Global Error Boundary**: Unhandled React rendering errors trigger an intuitive **Safe Recovery** screen with error stack diagnostics and single-click recovery buttons: **Reload Dashboard** and **Clear Cache & Reload**.
 - **Instant Scroll Position Reset**: Tab transitions automatically reset scroll positions to top-left (`useLayoutEffect`), ensuring optimal viewing upon switching views.
-- **CI Quality Gate**: Automated GitHub Actions workflow enforcing strict TypeScript checks, production builds, and our full suite of **119 test files with 1011 unit and integration tests**.
+- **CI Quality Gate**: Automated GitHub Actions workflow enforcing strict TypeScript checks, production builds, and our full suite of **120 test files with 1021 unit and integration tests**.
 
 ---
 

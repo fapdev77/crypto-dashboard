@@ -1,6 +1,6 @@
 # 📘 Manual do Utilizador - Crypto Portfolio Manager (CPM)
 
-> **Versão da Aplicação:** 2.64.0  
+> **Versão da Aplicação:** 2.67.0  
 > **Plataformas Suportadas:** Bybit (API V5 UTA), Bitget (API V2 Classic & UTA), OKX (API V5)  
 > **Arquitetura de Segurança:** Zero-Trust Client-Side (Criptografia Web Crypto PBKDF2 + AES-GCM 256-bit)
 
@@ -24,7 +24,7 @@ A nossa prioridade absoluta é a **segurança de nível zero-trust** e a **prese
 7. [Guia de Ecrãs e Navegação Diária](#7-guia-de-ecrãs-e-navegação-diária)
    - [🏠 Painel Principal (Dashboard)](#-painel-principal-dashboard)
    - [⚡ Positions Ticker (Marquee em Tempo Real)](#-positions-ticker-marquee-em-tempo-real)
-   - [🛡️ Hedge Pro Dashboard (Gestão Delta-Neutral e Contratos Inversos)](#-hedge-pro-dashboard-gestão-delta-neutral-e-contratos-inversos)
+   - [🛡️ Hedge Pro (Gestão Delta-Neutral e Hedge Performance)](#-hedge-pro-gestão-delta-neutral-e-hedge-performance)
    - [💼 Open Positions (Posições Ativas — Detailed & Lite)](#-open-positions-posições-ativas--detailed--lite)
    - [📂 Closed Positions (Histórico de Posições e Analytics)](#-closed-positions-histórico-de-posições-e-analytics)
    - [📝 Relatórios de Ordens (Ordens Abertas e Histórico de Ordens)](#-relatórios-de-ordens-ordens-abertas-e-histórico-de-ordens)
@@ -167,10 +167,10 @@ O CPM funciona com o padrão **SWR (Stale-While-Revalidate)** suportado por **In
 ### ⚡ Positions Ticker (Marquee em Tempo Real)
 Barra contínua superior que apresenta cotações, sentido (Long/Short) e PnL flutuante das posições em aberto.
 
-### 🛡️ Hedge Pro Dashboard (Gestão Delta-Neutral e Contratos Inversos)
-Módulo dedicado na barra lateral concebido para arbitragem de taxas de financiamento e proteção de capital:
-- **Proteção Real**: Posições Short em contratos inversos fixam o valor em USD ao `entryPrice`, protegendo o ativo subjacente contra desvalorizações.
-- **Medidor de Exposição do Portefólio**: Barra gráfica tricolor (% Protegido, % Exposto, % Alavancagem).
+### 🛡️ Hedge Pro (Gestão Delta-Neutral e Hedge Performance)
+Módulo dedicado na barra lateral para arbitragem de taxas de financiamento e gestão de contratos **COIN-M (Inversos)**, composto por dois ecrãs:
+- **Hedge Pro Dashboard**: Monitoriza a **Proteção Real** (posições Short em contratos inversos fixam o valor em USD ao `entryPrice`) e o **Medidor de Exposição do Portefólio** tricolor (% Protegido, % Exposto, % Alavancagem).
+- **Hedge Performance (Desempenho do Hedge)**: Auditoria histórica diária em **UTC-0** que compara o património realizado na moeda e em USD/fiat (com cotações diárias de fecho UTC) face ao contrafactual **Hold** ajustado por depósitos e levantamentos, um ativo de cada vez, com alternância entre **Saldo Total** e **Carteira Coin-M**, gráfico de **Alpha (Hedge − Hold)**, aviso de posições Inverse em aberto e exportação em **CSV**, **Excel (.xlsx)** e **PDF**.
 
 ### 💼 Open Positions (Posições Ativas — Detailed & Lite)
 - Alternância entre visualização detalhada em cartões (com Hedge/Exposição e painel expansível) e formato **Lite**, que apresenta cada posição numa única linha com seis colunas (corretora/conta/símbolo, lado/alavancagem/modo, tamanho/valor, PnL realizado e não realizado, entrada/marcação/liquidação), empilhadas uma por linha no mobile.
@@ -183,7 +183,7 @@ Módulo dedicado na barra lateral concebido para arbitragem de taxas de financia
 - Monitorização de ordens ativas (Limit, Market, Stop Loss, Take Profit) e arquivo histórico de execuções com o mesmo filtro padronizado de 12 opções (padrão **7 Dias**, recálculo em intervalo personalizado e `HistoryLimitWarning`).
 
 ### 📜 Histórico de Transações e Variação Líquida Consolidada
-- Apresentação consolidada de fluxos de caixa, taxas pagas e funding recebido com agrupamento por corretora e ativo, partilhando o filtro cronológico padronizado de 12 opções com padrão de **7 Dias** (também aplicado a Trade History, PnL by Symbol e Relatórios).
+- Apresentação consolidada de fluxos de caixa, taxas pagas e funding recebido com agrupamento por corretora e ativo, partilhando o filtro cronológico padronizado de 12 opções com padrão de **7 Dias** (também aplicado a Portfolio Performance, Trade History, PnL by Symbol e Relatórios), exibindo o intervalo UTC-0 calculado e contagem de dias (ou indicação de histórico completo em *All Time*) abaixo da barra de filtros.
 
 ---
 

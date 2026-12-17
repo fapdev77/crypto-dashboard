@@ -1,3 +1,24 @@
+# [2.67.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.66.0...v2.67.0) (2026-12-17)
+
+
+### Features
+
+* **hedge-pro:** add hourly granularity support to hedge performance charts and tables ([b234d43](https://github.com/fapdev77/crypto-dashboard/commit/b234d432361c9dc87c1a340158f58f0dd1acf422))
+
+# [2.66.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.65.0...v2.66.0) (2026-12-17)
+
+
+### Features
+
+* **hedge-performance:** add open positions breakdown, split USD/coin charts, and lazy-import recovery ([3048924](https://github.com/fapdev77/crypto-dashboard/commit/30489241444a2e90f8b3e03e598ff9c389d0405c))
+
+# [2.65.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.64.0...v2.65.0) (2026-12-15)
+
+
+### Features
+
+* **ui:** display standardized UTC-0 period summary below FilterBar ([0244c5d](https://github.com/fapdev77/crypto-dashboard/commit/0244c5df78a66bfd0f1e5c7d0dc24c3a14616476))
+
 # [2.64.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.63.0...v2.64.0) (2026-12-14)
 
 

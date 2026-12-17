@@ -1,6 +1,6 @@
 # 📘 User Manual - Crypto Portfolio Manager (CPM)
 
-> **Application Version:** 2.64.0  
+> **Application Version:** 2.67.0  
 > **Supported Exchanges:** Bybit (API V5 UTA), Bitget (API V2 Classic & UTA), OKX (API V5)  
 > **Security Architecture:** Zero-Trust Client-Side (Web Crypto PBKDF2 + AES-GCM 256-bit Encryption)
 
@@ -24,7 +24,7 @@ Our highest foundational priority is **zero-trust client security** and **uncomp
 7. [Screens & Daily Usability Guide](#7-screens--daily-usability-guide)
    - [🏠 Dashboard Home](#-dashboard-home)
    - [⚡ Positions Ticker (Real-Time Header Marquee)](#-positions-ticker-real-time-header-marquee)
-   - [🛡️ Hedge Pro Dashboard (Delta-Neutral & Inverse Contracts)](#-hedge-pro-dashboard-delta-neutral--inverse-contracts)
+   - [🛡️ Hedge Pro (Delta-Neutral & Hedge Performance)](#-hedge-pro-delta-neutral--hedge-performance)
    - [💼 Open Positions (Active Positions — Detailed & Lite Modes)](#-open-positions-active-positions--detailed--lite-modes)
    - [📂 Closed Positions (Historical Positions & Analytics)](#-closed-positions-historical-positions--analytics)
    - [📝 Order Reports (Open Orders & Order History)](#-order-reports-open-orders--order-history)
@@ -176,10 +176,10 @@ The executive command centre of your portfolio:
 ### ⚡ Positions Ticker (Real-Time Header Marquee)
 A continuously scrolling marquee bar displaying real-time quotes, side (Long/Short), size, and floating PnL.
 
-### 🛡️ Hedge Pro Dashboard (Delta-Neutral & Inverse Contracts)
-Dedicated module for funding arbitrage and delta-neutral risk management in COIN-M (Inverse) contracts:
-- **Real Protection (Locked USD Entry)**: Short positions in inverse contracts lock the USD value at `entryPrice`, shielding the underlying base asset from market drops.
-- **Portfolio Exposure Bar**: Visual tri-colour gauge showing % Protected Capital (green), % Exposed Capital (yellow), and Leverage Extent (orange/red).
+### 🛡️ Hedge Pro (Delta-Neutral & Hedge Performance)
+Dedicated sidebar module for funding arbitrage and **COIN-M (Inverse)** contract management, comprising two views:
+- **Hedge Pro Dashboard**: Tracks **Real Protection (Locked USD Entry)** where inverse Short positions lock USD value at `entryPrice`, alongside the tri-colour **Portfolio Exposure Bar** (% Protected, % Exposed, Leverage Extent) and coin-level breakdown.
+- **Hedge Performance**: Daily **UTC-0** audit comparing realized **Coin-M / Inverse** equity (in coin and USD/fiat at daily UTC close prices) against a deposit/withdrawal-adjusted **Hold** counterfactual for one asset at a time, with a **Total Account** vs. **Coin-M Wallet** scope toggle, **Alpha (Hedge − Hold)** attribution chart, an informational banner for open Inverse positions, and **CSV**, **Excel (.xlsx)**, and **PDF** export.
 
 ### 💼 Open Positions (Active Positions — Detailed & Lite Modes)
 - Switch between **Detailed** view and **Lite** view: Lite shows each position as a single row with six columns (broker/account/symbol, side/leverage/mode, size/value, realized and unrealized PnL, entry/mark/liquidation price) with live mark prices and liquidation warnings, stacking one column per line on mobile.
@@ -188,7 +188,7 @@ Dedicated module for funding arbitrage and delta-neutral risk management in COIN
 - Auditable ledger of closed positions with **Win Rate %**, **Profit Factor**, standardised **12-option** period selector (default **7 Days**, `Today` to `All Time`, `MTD`, `YTD`, `Custom Range...` modal, and `HistoryLimitWarning` for OKX/Bitget above 90 days), and export to **CSV**, **Excel (.xlsx)**, and **PDF**.
 
 ### 📜 Consolidated Net Change & Multi-Exchange Transactions
-- Unified cross-exchange dashboard tracking cash flow, funding payments, trading fees, and net change in USD. Shares the standardised 12-option period filter defaulting to **7 Days** (alongside Transaction Logs, Order/Trade History, PnL by Symbol, and Reports) with theme-aware `Custom Range` selection and `HistoryLimitWarning`.
+- Unified cross-exchange dashboard tracking cash flow, funding payments, trading fees, and net change in USD. Shares the standardised 12-option period filter defaulting to **7 Days** (alongside Portfolio Performance, Transaction Logs, Order/Trade History, PnL by Symbol, and Reports), displaying the calculated UTC-0 date window and day count (or full available history notice for *All Time*) below the filter bar, with theme-aware `Custom Range` selection and `HistoryLimitWarning`.
 
 ---
 

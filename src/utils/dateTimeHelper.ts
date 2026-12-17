@@ -624,3 +624,98 @@ export function resolveUtcPeriodDateRange(
   return { startTime: null, endTime: null };
 }
 
+export interface PeriodDisplaySummary {
+  kind: 'all' | 'range' | 'from' | 'until' | 'unbounded';
+  startDateStr: string | null;
+  endDateStr: string | null;
+  daysCount: number | null;
+  text: string;
+}
+
+/**
+ * Resolves the active time period filter into a localized UTC-0 summary string
+ * showing the exact calculated date boundaries and inclusive calendar day count.
+ */
+export function formatUtcPeriodSummary(
+  timePeriod: number | string | undefined | null,
+  customStartDate?: string,
+  customEndDate?: string,
+  t: TFunction = i18n.t.bind(i18n),
+  locale?: string,
+  refDate?: Date
+): PeriodDisplaySummary {
+  const periodStr = String(timePeriod ?? '0').toLowerCase().trim();
+  const resolvedLocale = locale || i18n.language || undefined;
+  const { startTime, endTime } = resolveUtcPeriodDateRange(timePeriod, customStartDate, customEndDate, refDate);
+
+  if (periodStr === '0' || periodStr === 'all' || (periodStr === '' && startTime === null && endTime === null)) {
+    return {
+      kind: 'all',
+      startDateStr: null,
+      endDateStr: null,
+      daysCount: null,
+      text: t('common.filters.periodSummaryAllTime', 'Period (UTC): All Time (full available history)'),
+    };
+  }
+
+  if (startTime !== null && endTime !== null) {
+    const startDateStr = formatDateOnly(startTime, { locale: resolvedLocale, timeZone: 'UTC' });
+    const endDateStr = formatDateOnly(endTime, { locale: resolvedLocale, timeZone: 'UTC' });
+    const sDate = new Date(startTime);
+    const eDate = new Date(endTime);
+    const startUtcMidnight = Date.UTC(sDate.getUTCFullYear(), sDate.getUTCMonth(), sDate.getUTCDate());
+    const endUtcMidnight = Date.UTC(eDate.getUTCFullYear(), eDate.getUTCMonth(), eDate.getUTCDate());
+    const daysCount = Math.max(1, Math.round((endUtcMidnight - startUtcMidnight) / ONE_DAY_MS) + 1);
+    const unit =
+      daysCount === 1
+        ? t('common.filters.daySingular', 'day')
+        : t('common.filters.dayPlural', 'days');
+
+    return {
+      kind: 'range',
+      startDateStr,
+      endDateStr,
+      daysCount,
+      text: t('common.filters.periodSummaryRange', 'Period (UTC): {{start}} to {{end}} ({{count}} {{unit}})', {
+        start: startDateStr,
+        end: endDateStr,
+        count: daysCount,
+        unit,
+      }),
+    };
+  }
+
+  if (startTime !== null) {
+    const startDateStr = formatDateOnly(startTime, { locale: resolvedLocale, timeZone: 'UTC' });
+    return {
+      kind: 'from',
+      startDateStr,
+      endDateStr: null,
+      daysCount: null,
+      text: t('common.filters.periodSummaryFrom', 'Period (UTC): From {{start}}', {
+        start: startDateStr,
+      }),
+    };
+  }
+
+  if (endTime !== null) {
+    const endDateStr = formatDateOnly(endTime, { locale: resolvedLocale, timeZone: 'UTC' });
+    return {
+      kind: 'until',
+      startDateStr: null,
+      endDateStr,
+      daysCount: null,
+      text: t('common.filters.periodSummaryUntil', 'Period (UTC): Until {{end}}', {
+        end: endDateStr,
+      }),
+    };
+  }
+
+  return {
+    kind: 'unbounded',
+    startDateStr: null,
+    endDateStr: null,
+    daysCount: null,
+    text: t('common.filters.periodSummarySelectDates', 'Period (UTC): Select start and end dates'),
+  };
+}

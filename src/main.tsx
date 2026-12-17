@@ -6,6 +6,7 @@ import './i18n/config';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LogManager } from './services/LogManager';
 import { applyThemeMode, readStoredThemeMode } from './utils/themeMode';
+import { isDynamicImportError, canAttemptDynamicImportReload } from './utils/lazyWithRetry';
 
 // Aplica o modo visual salvo antes do primeiro paint, evitando flash de tema
 const { mode: initialMode, customTokens: initialTokens } = readStoredThemeMode();
@@ -33,8 +34,10 @@ window.addEventListener('error', (e) => {
   }
 
   const msg = e.message || '';
-  if (msg.includes('Failed to fetch dynamically imported module') || msg.includes('chunk')) {
-    window.location.reload();
+  if (isDynamicImportError(e.error || msg)) {
+    if (canAttemptDynamicImportReload()) {
+      window.location.reload();
+    }
     return;
   }
 

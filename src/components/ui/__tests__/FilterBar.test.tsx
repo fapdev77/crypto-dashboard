@@ -101,11 +101,16 @@ describe('FilterBar period selector', () => {
     // Reopen dropdown and check localized Edit label
     fireEvent.click(activeTrigger);
     expect(screen.getByText('Edit')).toBeInTheDocument();
+
+    const summary = screen.getByTestId('filterbar-period-summary');
+    expect(summary).toHaveTextContent('Period (UTC): 04/01/2026 to 04/15/2026 (15 days)');
   });
 
-  it('renders localized period labels and Edit badge in pt-BR', () => {
+  it('renders localized period labels, Edit badge, and period summary in pt-BR', () => {
     i18n.changeLanguage('pt-BR');
     render(<FilterBarHarness />);
+
+    expect(screen.getByTestId('filterbar-period-summary')).toHaveTextContent(/Período \(UTC\): .* \(7 dias\)/);
 
     fireEvent.click(screen.getByRole('button', { name: /7 Dias/i }));
     expect(screen.getByText('Hoje')).toBeInTheDocument();
@@ -117,7 +122,32 @@ describe('FilterBar period selector', () => {
     fireEvent.change(screen.getByLabelText(/Data Final/i), { target: { value: '2026-04-15' } });
     fireEvent.click(screen.getByRole('button', { name: /Aplicar Período/i }));
 
+    expect(screen.getByTestId('filterbar-period-summary')).toHaveTextContent('Período (UTC): 01/04/2026 a 15/04/2026 (15 dias)');
+
     fireEvent.click(screen.getByRole('button', { name: /01\/04\/2026 ~ 15\/04\/2026/i }));
     expect(screen.getByText('Editar')).toBeInTheDocument();
+  });
+
+  it('updates summary for Today, All Time, and omits summary when period prop is not passed', () => {
+    render(<FilterBarHarness />);
+
+    expect(screen.getByTestId('filterbar-period-summary')).toHaveTextContent(/Period \(UTC\): .* \(7 days\)/);
+
+    fireEvent.click(screen.getByRole('button', { name: /7 Days/i }));
+    fireEvent.click(screen.getByText('Today'));
+    expect(screen.getByTestId('filterbar-period-summary')).toHaveTextContent(/\(1 day\)/);
+
+    fireEvent.click(screen.getByRole('button', { name: /Today/i }));
+    fireEvent.click(screen.getByText('All Time'));
+    expect(screen.getByTestId('filterbar-period-summary')).toHaveTextContent('Period (UTC): All Time (full available history)');
+
+    const { unmount } = render(
+      <TooltipProvider>
+        <FilterBar search={{ value: '', onChange: () => {} }} />
+      </TooltipProvider>
+    );
+    // The second FilterBar without period should not add another summary element
+    expect(screen.getAllByTestId('filterbar-period-summary')).toHaveLength(1);
+    unmount();
   });
 });
