@@ -229,4 +229,25 @@ describe('HedgePerformanceExecutiveCard', () => {
     expect(screen.getByText('Comparativo Hold vs. Hedge')).toBeInTheDocument();
     expect(screen.getByTestId('executive-primary-verdict')).toHaveTextContent('Muito Bem');
   });
+
+  it('shows geometry-matched skeleton loader and hides stale values while loading', () => {
+    renderCard(
+      <HedgePerformanceExecutiveCard
+        summary={summaryFixture}
+        openPositionsNotice={openNoticeWithShort}
+        isPrivateMode={false}
+        isLoading={true}
+      />
+    );
+
+    const loadingRegion = screen.getByTestId('executive-summary-loading');
+    expect(loadingRegion).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByText('Fetching daily UTC prices...')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Future Price Simulator/i })).toBeDisabled();
+
+    // No stale USD/percentage figures should leak while loading
+    expect(screen.queryByText('$50,000.00')).not.toBeInTheDocument();
+    expect(screen.queryByText('$46,800.00')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('executive-primary-verdict')).not.toBeInTheDocument();
+  });
 });

@@ -107,10 +107,19 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
     return !hasCached;
   });
 
-  const [pricesByDate, setPricesByDate] = useState<Record<string, DailyUtcPriceCandle>>({});
-  const [pricesByHour, setPricesByHour] = useState<Record<string, HourlyUtcPriceCandle>>({});
-  const [openingAnchorPriceUsd, setOpeningAnchorPriceUsd] = useState<number | null>(null);
-  const [priceSourceUsed, setPriceSourceUsed] = useState<DailyPriceExchangeSource | null>(null);
+  const [priceState, setPriceState] = useState<{
+    key: string;
+    pricesByDate: Record<string, DailyUtcPriceCandle>;
+    pricesByHour: Record<string, HourlyUtcPriceCandle>;
+    openingAnchorPriceUsd: number | null;
+    sourceUsed: DailyPriceExchangeSource | null;
+  }>({
+    key: '',
+    pricesByDate: {},
+    pricesByHour: {},
+    openingAnchorPriceUsd: null,
+    sourceUsed: null,
+  });
   const [isLoadingPrices, setIsLoadingPrices] = useState(false);
 
   // Sync live coordinator log updates immediately
@@ -322,6 +331,30 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
     };
   }, [filters.coin, unifiedEntries, utcRange, effectiveNowMs, useMockData]);
 
+  const currentPriceKey = useMemo(
+    () =>
+      [
+        priceFetchWindow.coin,
+        priceFetchWindow.isSingleUtcDay ? '1h' : '1d',
+        priceFetchWindow.startTimeMs,
+        priceFetchWindow.endTimeMs,
+        priceFetchWindow.startMidnightMs,
+        priceFetchWindow.hourlyEndTimeMs,
+        filters.exchange,
+        useMockData ? 'mock' : 'live',
+      ].join('|'),
+    [
+      priceFetchWindow.coin,
+      priceFetchWindow.isSingleUtcDay,
+      priceFetchWindow.startTimeMs,
+      priceFetchWindow.endTimeMs,
+      priceFetchWindow.startMidnightMs,
+      priceFetchWindow.hourlyEndTimeMs,
+      filters.exchange,
+      useMockData,
+    ]
+  );
+
   // Fetch real daily (or 1H UTC when single-day filter) candles for selected coin & period
   useEffect(() => {
     if (!priceFetchWindow.coin) return;
@@ -342,13 +375,24 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
       })
         .then((res) => {
           if (!isMounted || controller.signal.aborted) return;
-          setPricesByHour(res.pricesByHour);
-          setOpeningAnchorPriceUsd(res.openingAnchorPriceUsd);
-          setPriceSourceUsed(res.sourceUsed);
+          setPriceState({
+            key: currentPriceKey,
+            pricesByDate: {},
+            pricesByHour: res.pricesByHour,
+            openingAnchorPriceUsd: res.openingAnchorPriceUsd,
+            sourceUsed: res.sourceUsed,
+          });
         })
         .catch((err) => {
           if (!isMounted || controller.signal.aborted) return;
           console.warn('Historical hourly prices fetch error:', err);
+          setPriceState({
+            key: currentPriceKey,
+            pricesByDate: {},
+            pricesByHour: {},
+            openingAnchorPriceUsd: null,
+            sourceUsed: null,
+          });
         })
         .finally(() => {
           if (isMounted && !controller.signal.aborted) {
@@ -356,7 +400,6 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
           }
         });
     } else {
-      setOpeningAnchorPriceUsd(null);
       fetchHistoricalDailyPrices({
         coin: priceFetchWindow.coin,
         startTimeMs: priceFetchWindow.startTimeMs,
@@ -368,12 +411,24 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
       })
         .then((res) => {
           if (!isMounted || controller.signal.aborted) return;
-          setPricesByDate(res.pricesByDate);
-          setPriceSourceUsed(res.sourceUsed);
+          setPriceState({
+            key: currentPriceKey,
+            pricesByDate: res.pricesByDate,
+            pricesByHour: {},
+            openingAnchorPriceUsd: null,
+            sourceUsed: res.sourceUsed,
+          });
         })
         .catch((err) => {
           if (!isMounted || controller.signal.aborted) return;
           console.warn('Historical daily prices fetch error:', err);
+          setPriceState({
+            key: currentPriceKey,
+            pricesByDate: {},
+            pricesByHour: {},
+            openingAnchorPriceUsd: null,
+            sourceUsed: null,
+          });
         })
         .finally(() => {
           if (isMounted && !controller.signal.aborted) {
@@ -387,6 +442,7 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
       controller.abort();
     };
   }, [
+    currentPriceKey,
     priceFetchWindow.coin,
     priceFetchWindow.isSingleUtcDay,
     priceFetchWindow.startTimeMs,
@@ -397,14 +453,21 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
     useMockData,
   ]);
 
+  const isPriceDataStale = Boolean(priceFetchWindow.coin) && priceState.key !== currentPriceKey;
+  const effectivePricesByDate = isPriceDataStale ? {} : priceState.pricesByDate;
+  const effectivePricesByHour = isPriceDataStale ? {} : priceState.pricesByHour;
+  const effectiveOpeningAnchorPriceUsd = isPriceDataStale ? null : priceState.openingAnchorPriceUsd;
+  const effectivePriceSourceUsed = isPriceDataStale ? null : priceState.sourceUsed;
+  const effectiveIsLoadingPrices = isLoadingPrices || isPriceDataStale;
+
   const performanceResult = useMemo<HedgePerformanceResult>(
     () =>
       computeHedgePerformance({
         unifiedEntries,
         filters,
-        pricesByDate,
-        pricesByHour,
-        openingAnchorPriceUsd,
+        pricesByDate: effectivePricesByDate,
+        pricesByHour: effectivePricesByHour,
+        openingAnchorPriceUsd: effectiveOpeningAnchorPriceUsd,
         balances: activeBalances,
         positions: activePositions,
         dateRange: utcRange,
@@ -414,9 +477,9 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
     [
       unifiedEntries,
       filters,
-      pricesByDate,
-      pricesByHour,
-      openingAnchorPriceUsd,
+      effectivePricesByDate,
+      effectivePricesByHour,
+      effectiveOpeningAnchorPriceUsd,
       activeBalances,
       activePositions,
       utcRange,
@@ -432,9 +495,9 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
     performanceResult,
     availableCoins,
     effectiveNowMs,
-    priceSourceUsed,
+    priceSourceUsed: effectivePriceSourceUsed,
     isLoading: isLoadingLogs,
-    isLoadingPrices,
+    isLoadingPrices: effectiveIsLoadingPrices,
     isSyncing,
     error: syncError,
   };

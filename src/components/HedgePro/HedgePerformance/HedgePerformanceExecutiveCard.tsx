@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Loader2,
   Minus,
   RotateCcw,
   SlidersHorizontal,
@@ -30,6 +31,7 @@ interface Props {
   summary: HedgePerformanceSummary;
   openPositionsNotice: OpenInversePositionsNotice;
   isPrivateMode: boolean;
+  isLoading?: boolean;
 }
 
 const SHOCK_PRESETS = [-20, -10, -5, 5, 10, 20] as const;
@@ -254,6 +256,7 @@ export const HedgePerformanceExecutiveCard = React.memo(function HedgePerformanc
   summary,
   openPositionsNotice,
   isPrivateMode,
+  isLoading = false,
 }: Props) {
   const { t } = useTranslation();
   const mask = (text: string) => (isPrivateMode ? '****' : text);
@@ -350,6 +353,190 @@ export const HedgePerformanceExecutiveCard = React.memo(function HedgePerformanc
       isHighlighted: metrics.hasOpenPositions,
     },
   ];
+
+  if (isLoading) {
+    const isHourly = summary.granularity === 'hourly';
+    const loadingText = isHourly
+      ? t('hedgePro.hedgePerformance.loadingHourlyPrices', 'Fetching 1H UTC prices...')
+      : t('hedgePro.hedgePerformance.loadingPrices', 'Fetching daily UTC prices...');
+
+    return (
+      <section
+        aria-labelledby="executive-summary-heading"
+        aria-busy="true"
+        role="status"
+        data-testid="executive-summary-loading"
+        className="space-y-4"
+      >
+        {/* Lightweight unboxed section bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-0.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h3 id="executive-summary-heading" className="text-sm font-semibold text-fg">
+              {t('hedgePro.hedgePerformance.executive.title', 'Executive Hedge Summary')}
+            </h3>
+            <span className="inline-flex items-center gap-1.5 text-xs text-accent">
+              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
+              <span>{loadingText}</span>
+            </span>
+          </div>
+
+          <button
+            type="button"
+            disabled
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-elevated border border-line rounded-lg text-fg opacity-45 cursor-not-allowed whitespace-nowrap shrink-0"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
+            <span>
+              {t('hedgePro.hedgePerformance.executive.playground.toggle', 'Future Price Simulator')}
+            </span>
+            <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* Top Row: 3 skeleton cards matching real card geometry */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch motion-safe:animate-pulse">
+          {/* Card 1 Skeleton: Initial Capital */}
+          <div className="bg-surface border border-line rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div className="flex items-center justify-between gap-2 text-xs text-fg-muted">
+              <span className="font-medium">
+                {t('hedgePro.hedgePerformance.executive.startCapital', 'Initial Capital')}
+              </span>
+              <span className="h-3 w-28 bg-line/70 rounded" />
+            </div>
+            <div className="space-y-2">
+              <div className="h-8 w-40 bg-line rounded" />
+              <div className="h-3.5 w-44 bg-line/60 rounded" />
+            </div>
+            <div className="flex items-center justify-between gap-2 pt-3 border-t border-line/60">
+              <div className="h-3 w-28 bg-line/60 rounded" />
+              <div className="h-3.5 w-32 bg-line/70 rounded" />
+            </div>
+          </div>
+
+          {/* Card 2 Skeleton: Final Capital */}
+          <div className="bg-surface border border-line rounded-xl p-5 flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between gap-2 text-xs text-fg-muted">
+              <span className="font-medium">
+                {t('hedgePro.hedgePerformance.executive.finalCapital', 'Final Capital')}
+              </span>
+              <span className="h-3 w-28 bg-line/70 rounded" />
+            </div>
+            <div className="space-y-3 flex-1 flex flex-col justify-center">
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-xs text-fg-muted pt-1">
+                  {t('hedgePro.hedgePerformance.executive.realizedOnlyShort', 'Realized only')}
+                </span>
+                <div className="flex flex-col items-end space-y-1.5">
+                  <div className="h-6 w-28 bg-line rounded" />
+                  <div className="h-3 w-24 bg-line/60 rounded" />
+                </div>
+              </div>
+              <div className="border-t border-line/60" />
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-xs text-fg-muted pt-1">
+                  {t(
+                    'hedgePro.hedgePerformance.executive.includingOpenPositions',
+                    'Including open positions'
+                  )}
+                </span>
+                <div className="flex flex-col items-end space-y-1.5">
+                  <div className="h-6 w-28 bg-line rounded" />
+                  <div className="h-3 w-24 bg-line/60 rounded" />
+                  <div className="h-2.5 w-20 bg-line/50 rounded" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Card 3 Skeleton: Target Price to Recover Initial USD */}
+          <div className="bg-surface border border-line rounded-xl p-5 flex flex-col justify-between gap-3">
+            <span className="text-xs font-medium text-fg-muted">
+              {t(
+                'hedgePro.hedgePerformance.executive.breakEven.recoverTitle',
+                'Target Price to Recover Initial USD'
+              )}
+            </span>
+            <div className="space-y-2.5 flex-1 flex flex-col justify-center">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="flex items-center justify-between gap-3 py-1">
+                  <div className="h-3 w-36 bg-line/60 rounded" />
+                  <div className="h-4 w-28 bg-line rounded" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Comparison Table Skeleton */}
+        <div className="space-y-2.5">
+          <div className="px-0.5">
+            <h4 className="text-sm font-semibold text-fg">
+              {t('hedgePro.hedgePerformance.executive.comparisonTitle', 'Hold vs. Hedge Comparison')}
+            </h4>
+          </div>
+          <div className="bg-surface border border-line rounded-xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-elevated/45 border-b border-line/60 text-xs text-fg-muted">
+                    <th className="py-2.5 px-4 font-medium whitespace-nowrap">
+                      {t('hedgePro.hedgePerformance.executive.colScenario', 'Scenario')}
+                    </th>
+                    <th className="py-2.5 px-4 font-medium text-right whitespace-nowrap">
+                      {t('hedgePro.hedgePerformance.executive.colInitialUsd', 'Initial USD')}
+                    </th>
+                    <th className="py-2.5 px-4 font-medium text-right whitespace-nowrap">
+                      {t('hedgePro.hedgePerformance.executive.colFinalUsd', 'Final USD')}
+                    </th>
+                    <th className="py-2.5 px-4 font-medium text-right whitespace-nowrap">
+                      {t('hedgePro.hedgePerformance.executive.colChangeUsd', 'Change (USD)')}
+                    </th>
+                    <th className="py-2.5 px-4 font-medium text-right whitespace-nowrap">
+                      {t(
+                        'hedgePro.hedgePerformance.executive.colPctOfInitial',
+                        '% of Initial Capital'
+                      )}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line/60 motion-safe:animate-pulse">
+                  {[0, 1, 2].map((i) => (
+                    <tr key={i}>
+                      <td className="py-3.5 px-4">
+                        <div className="h-4 w-48 bg-line/70 rounded" />
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <div className="h-4 w-20 bg-line/60 rounded ml-auto" />
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <div className="h-4 w-20 bg-line rounded ml-auto" />
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <div className="h-4 w-20 bg-line/80 rounded ml-auto" />
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <div className="h-5 w-16 bg-line rounded ml-auto" />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 px-0.5 pt-0.5 motion-safe:animate-pulse">
+            <div className="space-y-1.5">
+              <span className="text-xs font-medium text-fg-muted">
+                {t('hedgePro.hedgePerformance.executive.hedgeVsHoldAlpha', 'Hedge vs. Hold (Alpha)')}
+              </span>
+              <div className="h-3 w-72 max-w-full bg-line/60 rounded" />
+            </div>
+            <div className="h-5 w-40 bg-line rounded shrink-0" />
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section aria-labelledby="executive-summary-heading" className="space-y-4">

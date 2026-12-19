@@ -344,6 +344,7 @@ export function HedgePerformance() {
             summary={summary}
             openPositionsNotice={openPositionsNotice}
             isPrivateMode={isPrivateMode}
+            isLoading={isLoadingPrices}
           />
           <HedgePerformanceCharts
             dailyRows={dailyRows}
