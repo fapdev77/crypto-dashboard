@@ -1,3 +1,10 @@
+# [2.69.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.68.0...v2.69.0) (2026-12-19)
+
+
+### Features
+
+* **hedge-pro:** add loading state to HedgePerformanceExecutiveCard ([9b5d525](https://github.com/fapdev77/crypto-dashboard/commit/9b5d52590cb11c75639984d240ce168281c0bfd7))
+
 # [2.68.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.67.0...v2.68.0) (2026-12-19)
 
 
