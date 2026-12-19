@@ -1,0 +1,253 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import React from 'react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import { TooltipProvider } from '@radix-ui/react-tooltip';
+import i18n from '../../i18n/config';
+import { HedgePerformanceExecutiveCard } from '../HedgePro/HedgePerformance/HedgePerformanceExecutiveCard';
+
+function renderCard(ui: React.ReactElement) {
+  return render(<TooltipProvider>{ui}</TooltipProvider>);
+}
+import type {
+  HedgePerformanceSummary,
+  OpenInversePositionNoticeItem,
+  OpenInversePositionsNotice,
+} from '../../utils/hedgePerformanceEngine';
+
+const summaryFixture: HedgePerformanceSummary = {
+  coin: 'BTC',
+  balanceScope: 'total',
+  granularity: 'daily',
+  startDateKey: '2026-12-01',
+  endDateKey: '2026-12-07',
+  durationDays: 7,
+  initialPriceUsd: 50000,
+  finalPriceUsd: 45000,
+  assetPriceChangePct: -10,
+  initialCoin: 1.0,
+  finalWithTradeCoin: 1.04,
+  finalHoldCoin: 1.0,
+  netCashFlowCoin: 0.1,
+  depositsCoin: 0.1,
+  withdrawalsCoin: 0,
+  initialUsd: 50000,
+  finalWithTradeUsd: 46800,
+  finalHoldUsd: 45000,
+  withTradeUsdChange: -3200,
+  withTradeUsdChangePct: -6.4,
+  holdUsdChange: -5000,
+  holdUsdChangePct: -10,
+  alphaCoin: 0.04,
+  alphaCoinPct: 4.0,
+  alphaUsd: 1800,
+  alphaUsdPct: 4.0,
+  grossTradePnlCoin: 0.035,
+  tradingFeeCoin: -0.001,
+  netTradePnlCoin: 0.034,
+  fundingFeeCoin: 0.006,
+  otherCoinMCoin: 0,
+  totalCoinMTrades: 4,
+  totalCoinMNetCoin: 0.04,
+  totalCoinMNetUsdAtFinalPrice: 1800,
+  hasMissingPrices: false,
+  missingPriceDates: [],
+};
+
+const shortItem: OpenInversePositionNoticeItem = {
+  id: 'btc-short-1',
+  exchange: 'bybit',
+  label: 'Bybit Main',
+  symbol: 'BTCUSD',
+  side: 'short',
+  sizeCoin: 0.5,
+  notionalUsd: 22500,
+  protectedUsd: 22500,
+  entryPrice: 46875,
+  markPrice: 45000,
+  unrealizedPnlCoin: 0.02,
+  unrealizedPnlUsd: 900,
+  leverage: 1,
+};
+
+const openNoticeWithShort: OpenInversePositionsNotice = {
+  count: 1,
+  totalOpenSizeCoin: 0.5,
+  totalNotionalUsd: 22500,
+  totalProtectedUsd: 22500,
+  totalUnrealizedPnlCoin: 0.02,
+  totalUnrealizedPnlUsd: 900,
+  shortGroup: {
+    side: 'short',
+    count: 1,
+    sizeCoin: 0.5,
+    notionalUsd: 22500,
+    protectedUsd: 22500,
+    unrealizedPnlCoin: 0.02,
+    unrealizedPnlUsd: 900,
+    items: [shortItem],
+  },
+  longGroup: {
+    side: 'long',
+    count: 0,
+    sizeCoin: 0,
+    notionalUsd: 0,
+    protectedUsd: 0,
+    unrealizedPnlCoin: 0,
+    unrealizedPnlUsd: 0,
+    items: [],
+  },
+  consolidated: {
+    count: 1,
+    netSide: 'short',
+    netSizeCoin: 0.5,
+    netNotionalUsd: 22500,
+    signedNetCoin: -0.5,
+    signedNetUsd: -22500,
+    grossSizeCoin: 0.5,
+    grossNotionalUsd: 22500,
+    protectedUsd: 22500,
+    unrealizedPnlCoin: 0.02,
+    unrealizedPnlUsd: 900,
+  },
+  items: [shortItem],
+};
+
+describe('HedgePerformanceExecutiveCard', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('en-US');
+  });
+
+  it('renders 3-card header, Target Price to Recover Initial USD, Hold vs. Hedge Comparison table, and 5-tier alpha verdict', () => {
+    renderCard(
+      <HedgePerformanceExecutiveCard
+        summary={summaryFixture}
+        openPositionsNotice={openNoticeWithShort}
+        isPrivateMode={false}
+      />
+    );
+
+    expect(screen.getByText('Executive Hedge Summary')).toBeInTheDocument();
+    expect(screen.getByText('Initial Capital')).toBeInTheDocument();
+    expect(screen.getByText('Final Capital')).toBeInTheDocument();
+    expect(screen.getByText('Realized only')).toBeInTheDocument();
+    expect(screen.getByText('Including open positions')).toBeInTheDocument();
+    expect(screen.getByText('Target Price to Recover Initial USD')).toBeInTheDocument();
+    expect(screen.getByText('Hold vs. Hedge Comparison')).toBeInTheDocument();
+    expect(screen.getByText('Hedge vs. Hold (Alpha)')).toBeInTheDocument();
+
+    // Primary verdict is Very Good (+6.00% combined alpha with open unrealized)
+    const primaryVerdict = screen.getByTestId('executive-primary-verdict');
+    expect(primaryVerdict).toHaveTextContent('Very Good');
+    expect(primaryVerdict).toHaveTextContent('+$2,700.00');
+    expect(primaryVerdict).toHaveTextContent('+6.00%');
+
+    // Initial capital ($50,000.00), Realized ($46,800.00) & With Open ($47,700.00)
+    expect(screen.getAllByText('$50,000.00').length).toBeGreaterThanOrEqual(4);
+    expect(screen.getAllByText('$46,800.00').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('$47,700.00').length).toBeGreaterThanOrEqual(2);
+
+    // Table percentages clearly highlighted
+    expect(screen.getByText('-10.00%')).toBeInTheDocument();
+    expect(screen.getByText('-6.40%')).toBeInTheDocument();
+    expect(screen.getByText('-4.60%')).toBeInTheDocument();
+
+    // External flows shown because depositsCoin = 0.1
+    expect(screen.getByText(/External Flows \(Adj\.\)/)).toBeInTheDocument();
+
+    // Realized Break-Even = 50000 / 1.04 = $48,076.92
+    expect(screen.getByText('$48,076.92')).toBeInTheDocument();
+  });
+
+  it('expands the Future Price Playground, applies presets/break-even, and toggles open positions', () => {
+    renderCard(
+      <HedgePerformanceExecutiveCard
+        summary={summaryFixture}
+        openPositionsNotice={openNoticeWithShort}
+        isPrivateMode={false}
+      />
+    );
+
+    // Collapsed by default
+    expect(screen.queryByText('Simulated Price')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Future Price Simulator/i }));
+    expect(screen.getByText('Simulated Price')).toBeInTheDocument();
+
+    // Click +20% preset -> 45000 * 1.2 = 54000
+    fireEvent.click(screen.getByRole('button', { name: '+20%' }));
+    const input = screen.getByLabelText(/Target Future BTC Price/i) as HTMLInputElement;
+    expect(input.value).toBe('54000');
+
+    // Projected Hold USD = 1.0 * 54000 = $54,000.00
+    expect(screen.getAllByText('$54,000.00').length).toBeGreaterThanOrEqual(1);
+
+    // Uncheck "Include open Coin-M positions" -> projected With Hedge = 1.04 * 54000 = $56,160.00
+    const checkbox = screen.getByRole('checkbox');
+    expect(checkbox).toBeChecked();
+    fireEvent.click(checkbox);
+    expect(screen.getByText('$56,160.00')).toBeInTheDocument();
+  });
+
+  it('masks balances and USD equity in Privacy Mode while keeping market prices and percentages visible', () => {
+    renderCard(
+      <HedgePerformanceExecutiveCard
+        summary={summaryFixture}
+        openPositionsNotice={openNoticeWithShort}
+        isPrivateMode={true}
+      />
+    );
+
+    // Balances & USD equity hidden while Period Open Price ($50,000.00) & Current Price ($45,000.00) remain visible
+    expect(screen.queryByText('$46,800.00')).not.toBeInTheDocument();
+    expect(screen.queryByText('$47,700.00')).not.toBeInTheDocument();
+    expect(screen.getAllByText('****').length).toBeGreaterThanOrEqual(8);
+
+    // Market prices & percentages remain visible
+    expect(screen.getByText('$45,000.00')).toBeInTheDocument();
+    expect(screen.getByText('$48,076.92')).toBeInTheDocument();
+    expect(screen.getByText('-10.00%')).toBeInTheDocument();
+    expect(screen.getByTestId('executive-primary-verdict')).toHaveTextContent('+6.00%');
+  });
+
+  it('renders localized Portuguese labels in pt-BR', async () => {
+    await i18n.changeLanguage('pt-BR');
+    renderCard(
+      <HedgePerformanceExecutiveCard
+        summary={summaryFixture}
+        openPositionsNotice={openNoticeWithShort}
+        isPrivateMode={false}
+      />
+    );
+
+    expect(screen.getByText('Resumo Executivo do Hedge')).toBeInTheDocument();
+    expect(screen.getByText('Capital Inicial')).toBeInTheDocument();
+    expect(screen.getByText('Capital Final')).toBeInTheDocument();
+    expect(screen.getByText('Somente realizado')).toBeInTheDocument();
+    expect(screen.getByText('Incluindo posições abertas')).toBeInTheDocument();
+    expect(screen.getByText('Preço-Alvo para Recuperar o USD Inicial')).toBeInTheDocument();
+    expect(screen.getByText('Comparativo Hold vs. Hedge')).toBeInTheDocument();
+    expect(screen.getByTestId('executive-primary-verdict')).toHaveTextContent('Muito Bem');
+  });
+
+  it('shows geometry-matched skeleton loader and hides stale values while loading', () => {
+    renderCard(
+      <HedgePerformanceExecutiveCard
+        summary={summaryFixture}
+        openPositionsNotice={openNoticeWithShort}
+        isPrivateMode={false}
+        isLoading={true}
+      />
+    );
+
+    const loadingRegion = screen.getByTestId('executive-summary-loading');
+    expect(loadingRegion).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByText('Fetching daily UTC prices...')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Future Price Simulator/i })).toBeDisabled();
+
+    // No stale USD/percentage figures should leak while loading
+    expect(screen.queryByText('$50,000.00')).not.toBeInTheDocument();
+    expect(screen.queryByText('$46,800.00')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('executive-primary-verdict')).not.toBeInTheDocument();
+  });
+});

@@ -1,3 +1,10 @@
+# [2.68.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.67.0...v2.68.0) (2026-12-19)
+
+
+### Features
+
+* **hedge-performance:** add executive summary and future price simulator ([598b36e](https://github.com/fapdev77/crypto-dashboard/commit/598b36eb0672a769a7b7577c273ebd9f23866377))
+
 # [2.67.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.66.0...v2.67.0) (2026-12-17)
 
 
