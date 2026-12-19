@@ -19,6 +19,7 @@ import { StatusAndSyncBadge } from '../../ui/StatusAndSyncBadge';
 import { TabLoadingSkeleton } from '../../ui/TabLoadingSkeleton';
 import { HedgePerformanceFilters } from './HedgePerformanceFilters';
 import { HedgePerformanceSummaryCards } from './HedgePerformanceSummaryCards';
+import { HedgePerformanceExecutiveCard } from './HedgePerformanceExecutiveCard';
 import { formatCoinAmount, formatUsdAmount } from './hedgePerformanceFormatters';
 import { HedgePerformanceCharts } from './HedgePerformanceCharts';
 import { HedgePerformanceDailyTable } from './HedgePerformanceDailyTable';
@@ -335,6 +336,11 @@ export function HedgePerformance() {
       ) : (
         <>
           <HedgePerformanceSummaryCards
+            summary={summary}
+            openPositionsNotice={openPositionsNotice}
+            isPrivateMode={isPrivateMode}
+          />
+          <HedgePerformanceExecutiveCard
             summary={summary}
             openPositionsNotice={openPositionsNotice}
             isPrivateMode={isPrivateMode}
