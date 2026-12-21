@@ -1,3 +1,10 @@
+# [2.70.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.69.0...v2.70.0) (2026-12-21)
+
+
+### Features
+
+* **mock:** refresh mock fixtures for full feature coverage and fix simulation filters ([de7cf50](https://github.com/fapdev77/crypto-dashboard/commit/de7cf5093aaefa3daddf06d52eea6909660460e4))
+
 # [2.69.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.68.0...v2.69.0) (2026-12-19)
 
 
