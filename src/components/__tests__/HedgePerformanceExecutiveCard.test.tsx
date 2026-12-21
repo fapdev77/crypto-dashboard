@@ -118,7 +118,7 @@ describe('HedgePerformanceExecutiveCard', () => {
     await i18n.changeLanguage('en-US');
   });
 
-  it('renders 3-card header, Target Price to Recover Initial USD, Hold vs. Hedge Comparison table, and 5-tier alpha verdict', () => {
+  it('renders Modelo 1E layout with 3 scenario cards, Target Price 3-column card, Proportional Comparison bars, and 5-tier alpha verdict', () => {
     renderCard(
       <HedgePerformanceExecutiveCard
         summary={summaryFixture}
@@ -128,29 +128,32 @@ describe('HedgePerformanceExecutiveCard', () => {
     );
 
     expect(screen.getByText('Executive Hedge Summary')).toBeInTheDocument();
-    expect(screen.getByText('Initial Capital')).toBeInTheDocument();
-    expect(screen.getByText('Final Capital')).toBeInTheDocument();
-    expect(screen.getByText('Realized only')).toBeInTheDocument();
-    expect(screen.getByText('Including open positions')).toBeInTheDocument();
+    expect(screen.getByText(/2026-12-01 → 2026-12-07/)).toBeInTheDocument();
+    expect(screen.getAllByText('Hold Only').length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByText('With Hedge (realized only)').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('With Hedge (incl. open positions)').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('Target Price to Recover Initial USD')).toBeInTheDocument();
-    expect(screen.getByText('Hold vs. Hedge Comparison')).toBeInTheDocument();
-    expect(screen.getByText('Hedge vs. Hold (Alpha)')).toBeInTheDocument();
+    expect(
+      screen.getByText('Proportional Comparison: Realized vs. Open vs. Hold')
+    ).toBeInTheDocument();
 
-    // Primary verdict is Very Good (+6.00% combined alpha with open unrealized)
-    const primaryVerdict = screen.getByTestId('executive-primary-verdict');
-    expect(primaryVerdict).toHaveTextContent('Very Good');
-    expect(primaryVerdict).toHaveTextContent('+$2,700.00');
-    expect(primaryVerdict).toHaveTextContent('+6.00%');
-
-    // Initial capital ($50,000.00), Realized ($46,800.00) & With Open ($47,700.00)
-    expect(screen.getAllByText('$50,000.00').length).toBeGreaterThanOrEqual(4);
-    expect(screen.getAllByText('$46,800.00').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByText('$47,700.00').length).toBeGreaterThanOrEqual(2);
-
-    // Table percentages clearly highlighted
+    // USD Change & Asset Change percentages prominently rendered
     expect(screen.getByText('-10.00%')).toBeInTheDocument();
     expect(screen.getByText('-6.40%')).toBeInTheDocument();
     expect(screen.getByText('-4.60%')).toBeInTheDocument();
+    expect(screen.getByText('+4.00%')).toBeInTheDocument();
+    expect(screen.getByText('+6.00%')).toBeInTheDocument();
+
+    // Final USD values rendered in cards
+    expect(screen.getByText('$45,000.00')).toBeInTheDocument();
+    expect(screen.getByText('$46,800.00')).toBeInTheDocument();
+    expect(screen.getByText('$47,700.00')).toBeInTheDocument();
+
+    // Primary verdict shows Very Good + Total impact (+$2,700.00) + Realized impact (+$1,800.00)
+    const primaryVerdict = screen.getByTestId('executive-primary-verdict');
+    expect(primaryVerdict).toHaveTextContent('Very Good');
+    expect(primaryVerdict).toHaveTextContent('+$2,700.00');
+    expect(primaryVerdict).toHaveTextContent('+$1,800.00');
 
     // External flows shown because depositsCoin = 0.1
     expect(screen.getByText(/External Flows \(Adj\.\)/)).toBeInTheDocument();
@@ -198,13 +201,12 @@ describe('HedgePerformanceExecutiveCard', () => {
       />
     );
 
-    // Balances & USD equity hidden while Period Open Price ($50,000.00) & Current Price ($45,000.00) remain visible
+    // Balances & USD equity hidden
     expect(screen.queryByText('$46,800.00')).not.toBeInTheDocument();
     expect(screen.queryByText('$47,700.00')).not.toBeInTheDocument();
     expect(screen.getAllByText('****').length).toBeGreaterThanOrEqual(8);
 
     // Market prices & percentages remain visible
-    expect(screen.getByText('$45,000.00')).toBeInTheDocument();
     expect(screen.getByText('$48,076.92')).toBeInTheDocument();
     expect(screen.getByText('-10.00%')).toBeInTheDocument();
     expect(screen.getByTestId('executive-primary-verdict')).toHaveTextContent('+6.00%');
@@ -221,12 +223,13 @@ describe('HedgePerformanceExecutiveCard', () => {
     );
 
     expect(screen.getByText('Resumo Executivo do Hedge')).toBeInTheDocument();
-    expect(screen.getByText('Capital Inicial')).toBeInTheDocument();
-    expect(screen.getByText('Capital Final')).toBeInTheDocument();
-    expect(screen.getByText('Somente realizado')).toBeInTheDocument();
-    expect(screen.getByText('Incluindo posições abertas')).toBeInTheDocument();
+    expect(screen.getAllByText('Hold Only').length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByText('Com Hedge (somente realizado)').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('Com Hedge (incl. posições abertas)').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('Preço-Alvo para Recuperar o USD Inicial')).toBeInTheDocument();
-    expect(screen.getByText('Comparativo Hold vs. Hedge')).toBeInTheDocument();
+    expect(
+      screen.getByText('Comparativo Proporcional: Realizado vs. Aberto vs. Hold')
+    ).toBeInTheDocument();
     expect(screen.getByTestId('executive-primary-verdict')).toHaveTextContent('Muito Bem');
   });
 
