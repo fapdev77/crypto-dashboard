@@ -4,6 +4,7 @@ import { useOrdersStore } from '../store/ordersStore';
 import { useBalancesStore } from '../store/balancesStore';
 import { useApiKeysStore } from '../store/apiKeysStore';
 import { useSettingsStore } from '../store/settingsStore';
+import mockAccounts from '../mock/accounts.json';
 import {
   buildProjectedTradeGroups,
   createSampleComplexScenario,
@@ -35,11 +36,17 @@ export function useTradeProjections() {
 
   const accountLabels = useMemo(() => {
     const map: Record<string, string> = {};
-    keys.forEach(k => {
-      map[k.id] = k.label || k.exchange;
-    });
+    if (useMockData) {
+      mockAccounts.forEach(a => {
+        map[a.connectionId] = a.label;
+      });
+    } else {
+      keys.forEach(k => {
+        map[k.id] = k.label || k.exchange;
+      });
+    }
     return map;
-  }, [keys]);
+  }, [keys, useMockData]);
 
   const rawData = useMemo(() => {
     if (useSampleScenario) {

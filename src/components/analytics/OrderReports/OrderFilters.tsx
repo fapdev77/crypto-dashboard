@@ -1,7 +1,9 @@
 import React, { useMemo } from 'react';
 import { OrderFilters as FilterState } from '../../../hooks/useOrderReports';
 import { useApiKeysStore } from '../../../store/apiKeysStore';
+import { useSettingsStore } from '../../../store/settingsStore';
 import { FilterBar } from '../../ui/FilterBar';
+import mockAccounts from '../../../mock/accounts.json';
 
 interface Props {
   filters: FilterState;
@@ -19,13 +21,27 @@ export function OrderFilters({ filters, setFilters, showPeriod = false, showStat
   const { t } = useTranslation();
   const { keys } = useApiKeysStore();
 
+  const useMockData = useSettingsStore(state => state.useMockData);
+
   const instrumentsAvailable = useMemo(() => {
     return ['All', 'PERP', 'INVERSE', 'SPOT', 'FUTURES', 'OPTION'];
   }, []);
 
-  const activeKeys = useMemo(() => {
-    return keys.filter(k => k.isActive && (filters.exchange === 'All' || k.exchange === filters.exchange));
-  }, [keys, filters.exchange]);
+  const accountOptions = useMemo(() => {
+    if (useMockData) {
+      return mockAccounts
+        .filter(a => filters.exchange === 'All' || a.exchange.toLowerCase() === filters.exchange.toLowerCase())
+        .map(a => ({
+          id: a.connectionId,
+          label: a.label,
+          exchange: a.exchange,
+          accountType: (a as { accountType?: string }).accountType,
+        }));
+    }
+    return keys
+      .filter(k => k.isActive && (filters.exchange === 'All' || k.exchange === filters.exchange))
+      .map(k => ({ id: k.id, label: k.label || k.exchange, exchange: k.exchange, accountType: k.accountType }));
+  }, [keys, useMockData, filters.exchange]);
 
   // Handle cross-exchange instrument reset
   React.useEffect(() => {
@@ -34,10 +50,10 @@ export function OrderFilters({ filters, setFilters, showPeriod = false, showStat
     }
     if (filters.exchange === 'All' && filters.accountId !== 'All') {
       setFilters(p => ({ ...p, accountId: 'All' }));
-    } else if (filters.accountId !== 'All' && !activeKeys.some(k => k.id === filters.accountId)) {
+    } else if (filters.accountId !== 'All' && !accountOptions.some(k => k.id === filters.accountId)) {
       setFilters(p => ({ ...p, accountId: 'All' }));
     }
-  }, [filters.exchange, filters.instrument, filters.accountId, instrumentsAvailable, activeKeys, setFilters]);
+  }, [filters.exchange, filters.instrument, filters.accountId, instrumentsAvailable, accountOptions, setFilters]);
 
   const searchConfig = {
     value: filters.symbols,
@@ -54,7 +70,7 @@ export function OrderFilters({ filters, setFilters, showPeriod = false, showStat
   const accountConfig = {
     value: filters.accountId,
     onChange: (val: string) => setFilters(p => ({ ...p, accountId: val })),
-    options: activeKeys.map(k => ({ id: k.id, label: k.label || k.exchange, exchange: k.exchange, accountType: k.accountType })),
+    options: accountOptions,
     disabled: filters.exchange === 'All',
     labelAll: t('orders.allAccounts', 'All Accounts'),
   };

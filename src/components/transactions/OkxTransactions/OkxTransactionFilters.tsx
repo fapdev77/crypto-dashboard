@@ -2,8 +2,10 @@ import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { OkxTxFilters } from '../../../hooks/useOkxTransactions';
 import { useApiKeysStore } from '../../../store/apiKeysStore';
+import { useSettingsStore } from '../../../store/settingsStore';
 import { FilterBar } from '../../ui/FilterBar';
 import { UNIVERSAL_TX_FILTER_OPTIONS } from '../../../utils/transactionTypeMapper';
+import mockAccounts from '../../../mock/accounts.json';
 
 export const OKX_TX_TYPES = UNIVERSAL_TX_FILTER_OPTIONS.map(opt => ({
   value: opt.value,
@@ -92,7 +94,17 @@ export function OkxTransactionFilters({ filters, setFilters, availableCurrencies
     label: t(`transactions.types.${opt.value}`, opt.label),
     tooltip: t(`transactions.typeDescriptions.${opt.value}`, opt.tooltip)
   })), [t]);
-  const okxKeys = keys.filter(k => k.exchange === 'okx' && k.isActive);
+  const useMockData = useSettingsStore(state => state.useMockData);
+  const okxAccountOptions = useMemo(() => {
+    if (useMockData) {
+      return mockAccounts
+        .filter(a => a.exchange === 'okx')
+        .map(a => ({ id: a.connectionId, label: a.label, exchange: 'okx' }));
+    }
+    return keys
+      .filter(k => k.exchange === 'okx' && k.isActive)
+      .map(k => ({ id: k.id, label: k.label || k.exchange, exchange: 'okx' }));
+  }, [keys, useMockData]);
 
   return (
     <FilterBar
@@ -122,7 +134,7 @@ export function OkxTransactionFilters({ filters, setFilters, availableCurrencies
       account={{
         value: filters.accountId,
         onChange: (v) => setFilters(prev => ({ ...prev, accountId: v })),
-        options: okxKeys.map(k => ({ id: k.id, label: k.label || k.exchange, exchange: 'okx' })),
+        options: okxAccountOptions,
         labelAll: t('transactions.filters.allAccounts', 'All Accounts'),
       }}
       period={{

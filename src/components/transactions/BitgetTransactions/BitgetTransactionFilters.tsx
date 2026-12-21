@@ -2,8 +2,10 @@ import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BitgetTxFilters } from '../../../hooks/useBitgetTransactions';
 import { useApiKeysStore } from '../../../store/apiKeysStore';
+import { useSettingsStore } from '../../../store/settingsStore';
 import { FilterBar } from '../../ui/FilterBar';
 import { UNIVERSAL_TX_FILTER_OPTIONS } from '../../../utils/transactionTypeMapper';
+import mockAccounts from '../../../mock/accounts.json';
 
 export const BITGET_TX_TYPES = UNIVERSAL_TX_FILTER_OPTIONS.map(opt => ({
   value: opt.value,
@@ -126,7 +128,22 @@ export function BitgetTransactionFilters({ filters, setFilters, availableCurrenc
     label: t(`transactions.types.${opt.value}`, opt.label),
     tooltip: t(`transactions.typeDescriptions.${opt.value}`, opt.description)
   })), [t]);
-  const bitgetKeys = keys.filter(k => k.exchange === 'bitget' && k.isActive);
+  const useMockData = useSettingsStore(state => state.useMockData);
+  const bitgetAccountOptions = useMemo(() => {
+    if (useMockData) {
+      return mockAccounts
+        .filter(a => a.exchange === 'bitget')
+        .map(a => ({
+          id: a.connectionId,
+          label: a.label,
+          exchange: 'bitget',
+          accountType: (a as { accountType?: string }).accountType,
+        }));
+    }
+    return keys
+      .filter(k => k.exchange === 'bitget' && k.isActive)
+      .map(k => ({ id: k.id, label: k.label || k.exchange, exchange: 'bitget', accountType: k.accountType }));
+  }, [keys, useMockData]);
 
   return (
     <FilterBar
@@ -156,7 +173,7 @@ export function BitgetTransactionFilters({ filters, setFilters, availableCurrenc
       account={{
         value: filters.accountId,
         onChange: (v) => setFilters(prev => ({ ...prev, accountId: v })),
-        options: bitgetKeys.map(k => ({ id: k.id, label: k.label || k.exchange, exchange: 'bitget', accountType: k.accountType })),
+        options: bitgetAccountOptions,
         labelAll: t('transactions.filters.allBitgetAccounts', 'All Bitget Accounts'),
       }}
       period={{

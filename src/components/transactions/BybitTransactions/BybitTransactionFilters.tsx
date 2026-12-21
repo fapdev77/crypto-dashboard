@@ -2,8 +2,10 @@ import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TxFilters } from '../../../hooks/useBybitTransactions';
 import { useApiKeysStore } from '../../../store/apiKeysStore';
+import { useSettingsStore } from '../../../store/settingsStore';
 import { FilterBar } from '../../ui/FilterBar';
 import { UNIVERSAL_TX_FILTER_OPTIONS } from '../../../utils/transactionTypeMapper';
+import mockAccounts from '../../../mock/accounts.json';
 
 export const TX_TYPES = UNIVERSAL_TX_FILTER_OPTIONS.map(opt => ({
   value: opt.value,
@@ -98,7 +100,17 @@ export function BybitTransactionFilters({ filters, setFilters, availableCurrenci
     label: t(`transactions.types.${opt.value}`, opt.label),
     tooltip: t(`transactions.typeDescriptions.${opt.value}`, opt.description)
   })), [t]);
-  const bybitKeys = keys.filter(k => k.exchange === 'bybit' && k.isActive);
+  const useMockData = useSettingsStore(state => state.useMockData);
+  const bybitAccountOptions = useMemo(() => {
+    if (useMockData) {
+      return mockAccounts
+        .filter(a => a.exchange === 'bybit')
+        .map(a => ({ id: a.connectionId, label: a.label, exchange: 'bybit' }));
+    }
+    return keys
+      .filter(k => k.exchange === 'bybit' && k.isActive)
+      .map(k => ({ id: k.id, label: k.label || k.exchange, exchange: 'bybit' }));
+  }, [keys, useMockData]);
 
   return (
     <FilterBar
@@ -132,7 +144,7 @@ export function BybitTransactionFilters({ filters, setFilters, availableCurrenci
       account={{
         value: filters.accountId,
         onChange: (val) => setFilters(p => ({ ...p, accountId: val })),
-        options: bybitKeys.map(k => ({ id: k.id, label: k.label || k.exchange, exchange: 'bybit' })),
+        options: bybitAccountOptions,
         labelAll: t('transactions.filters.allAccounts', 'All Accounts'),
       }}
       // Period filter
