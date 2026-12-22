@@ -1,3 +1,10 @@
+# [2.72.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.71.1...v2.72.0) (2026-12-22)
+
+
+### Features
+
+* **hedge-pro:** display reference prices in future simulator labels ([83c0af5](https://github.com/fapdev77/crypto-dashboard/commit/83c0af5d8ebb4f40f919b817fd822314e2941240))
+
 ## [2.71.1](https://github.com/fapdev77/crypto-dashboard/compare/v2.71.0...v2.71.1) (2026-12-22)
 
 
