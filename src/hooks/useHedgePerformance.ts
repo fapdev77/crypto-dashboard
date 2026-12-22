@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import mockBybitTxData from '../mock/bybit-transactions.json';
 import mockBitgetTxData from '../mock/bitget-transactions.json';
@@ -164,6 +164,8 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
     sourceUsed: null,
   });
   const [isLoadingPrices, setIsLoadingPrices] = useState(false);
+  const [priceRefreshCount, setPriceRefreshCount] = useState(0);
+  const bypassNextLiveCacheRef = useRef(false);
   const priceSnapshotCacheRef = useRef<Map<string, PriceSnapshotState>>(new Map());
 
   // Track the current UTC hour bucket in live mode so background syncs never churn effectiveNowMs
@@ -447,6 +449,9 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
       setPriceState((prev) => (prev.key === cachedSnapshot.key ? prev : cachedSnapshot));
     }
 
+    const bypassLiveCache = bypassNextLiveCacheRef.current;
+    bypassNextLiveCacheRef.current = false;
+
     setIsLoadingPrices(true);
 
     if (priceFetchWindow.isSingleUtcDay) {
@@ -457,6 +462,7 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
         preferredExchange: filters.exchange,
         isSimulation: useMockData,
         simulationAnchorPricesByHour: priceFetchWindow.anchorPricesByHour,
+        bypassLiveCache,
         signal: controller.signal,
       })
         .then((res) => {
@@ -501,6 +507,7 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
         preferredExchange: filters.exchange,
         isSimulation: useMockData,
         simulationAnchorPrices: priceFetchWindow.anchorPrices,
+        bypassLiveCache,
         signal: controller.signal,
       })
         .then((res) => {
@@ -554,6 +561,7 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
     priceFetchWindow.hourlyEndTimeMs,
     filters.exchange,
     useMockData,
+    priceRefreshCount,
   ]);
 
   const cachedForCurrentKey = priceSnapshotCacheRef.current.get(currentPriceKey);
@@ -605,6 +613,12 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
     ]
   );
 
+  const refreshCurrentPrice = useCallback(() => {
+    if (useMockData || !priceFetchWindow.coin) return;
+    bypassNextLiveCacheRef.current = true;
+    setPriceRefreshCount((c) => c + 1);
+  }, [useMockData, priceFetchWindow.coin]);
+
   const isSyncing = isBybitTxSyncing || isBitgetTxSyncing || isOkxTxSyncing;
   const syncError = bybitTxSyncError || bitgetTxSyncError || okxTxSyncError || null;
 
@@ -613,6 +627,7 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
     availableCoins,
     effectiveNowMs,
     priceSourceUsed: effectivePriceSourceUsed,
+    refreshCurrentPrice,
     isLoading: isLoadingLogs,
     isLoadingPrices: effectiveIsLoadingPrices,
     isLoadingPriceSkeleton,

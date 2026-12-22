@@ -23,6 +23,8 @@ interface HedgeFutureSimulatorProps {
   metrics: HedgeExecutiveMetrics;
   isPrivateMode: boolean;
   preferredBreakEvenPrice: number | null;
+  onRefreshCurrentPrice?: () => void;
+  isRefreshingPrice?: boolean;
 }
 
 const SHOCK_PRESETS = [-30, -20, -10, 10, 20, 30] as const;
@@ -102,6 +104,8 @@ export const HedgeFutureSimulator = React.memo(function HedgeFutureSimulator({
   metrics,
   isPrivateMode,
   preferredBreakEvenPrice,
+  onRefreshCurrentPrice,
+  isRefreshingPrice = false,
 }: HedgeFutureSimulatorProps) {
   const { t } = useTranslation();
   const mask = (text: string) => (isPrivateMode ? '****' : text);
@@ -356,11 +360,22 @@ export const HedgeFutureSimulator = React.memo(function HedgeFutureSimulator({
 
               <button
                 type="button"
-                disabled={metrics.currentPriceUsd === null}
-                onClick={() => setTargetPriceInput(formatInputPrice(metrics.currentPriceUsd))}
+                disabled={
+                  (metrics.currentPriceUsd === null && !onRefreshCurrentPrice) || isRefreshingPrice
+                }
+                aria-busy={isRefreshingPrice || undefined}
+                onClick={() => {
+                  if (metrics.currentPriceUsd !== null) {
+                    setTargetPriceInput(formatInputPrice(metrics.currentPriceUsd));
+                  }
+                  onRefreshCurrentPrice?.();
+                }}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs bg-elevated border border-line text-fg-muted rounded-lg hover:text-fg hover:bg-line/50 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
               >
-                <RotateCcw className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <RotateCcw
+                  className={`w-3 h-3 shrink-0 ${isRefreshingPrice ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
                 <span>
                   {t('hedgePro.hedgePerformance.executive.playground.resetBtn', 'Current')}
                 </span>

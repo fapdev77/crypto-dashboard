@@ -36,6 +36,7 @@ export interface FetchHistoricalDailyPricesParams {
   preferredExchange?: string;
   isSimulation?: boolean;
   simulationAnchorPrices?: Record<string, number>;
+  bypassLiveCache?: boolean;
   signal?: AbortSignal;
 }
 
@@ -53,6 +54,7 @@ export interface FetchHistoricalHourlyPricesParams {
   preferredExchange?: string;
   isSimulation?: boolean;
   simulationAnchorPricesByHour?: Record<string, number>;
+  bypassLiveCache?: boolean;
   signal?: AbortSignal;
 }
 
@@ -156,12 +158,18 @@ function buildCandle(
   };
 }
 
-function getCachedCandle(venue: PriceExchange, coin: string, dateKey: string): DailyUtcPriceCandle | null {
+function getCachedCandle(
+  venue: PriceExchange,
+  coin: string,
+  dateKey: string,
+  bypassLiveCache = false
+): DailyUtcPriceCandle | null {
   const todayKey = getTodayUtcKey();
   const key = `${venue}:${coin}:${dateKey}`;
   if (dateKey < todayKey) {
     return closedCandleCache.get(key) ?? null;
   }
+  if (bypassLiveCache) return null;
   const live = liveTodayCache.get(key);
   if (live && Date.now() - live.fetchedAt < TODAY_CACHE_TTL_MS) {
     return live.candle;
@@ -534,7 +542,7 @@ export async function fetchHistoricalDailyPrices(
     const missingForThisLookup: string[] = [];
     for (const dateKey of requestedKeys) {
       if (pricesByDate[dateKey]) continue;
-      const cached = getCachedCandle(venue, coin, dateKey);
+      const cached = getCachedCandle(venue, coin, dateKey, Boolean(params.bypassLiveCache));
       if (cached) {
         pricesByDate[dateKey] = cached;
         if (!sourceUsed) sourceUsed = cached.source;
@@ -633,13 +641,19 @@ function buildHourlyCandle(
   };
 }
 
-function getCachedHourlyCandle(venue: PriceExchange, coin: string, hourKey: string): HourlyUtcPriceCandle | null {
+function getCachedHourlyCandle(
+  venue: PriceExchange,
+  coin: string,
+  hourKey: string,
+  bypassLiveCache = false
+): HourlyUtcPriceCandle | null {
   const currentHourKey = getCurrentUtcHourKey();
   const key = `${venue}:${coin}:${hourKey}`;
   if (hourKey < currentHourKey) {
     const closed = closedHourlyCandleCache.get(key);
     if (closed) return closed;
   }
+  if (bypassLiveCache) return null;
   const live = liveHourlyCache.get(key);
   if (live && Date.now() - live.fetchedAt < TODAY_CACHE_TTL_MS) {
     return live.candle;
@@ -992,7 +1006,7 @@ export async function fetchHistoricalHourlyPrices(
     const missingForThisLookup: string[] = [];
     for (const hourKey of allLookupKeys) {
       if (fetchedByKey[hourKey]) continue;
-      const cached = getCachedHourlyCandle(venue, coin, hourKey);
+      const cached = getCachedHourlyCandle(venue, coin, hourKey, Boolean(params.bypassLiveCache));
       if (cached) {
         fetchedByKey[hourKey] = cached;
         if (!sourceUsed) sourceUsed = cached.source;
