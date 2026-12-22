@@ -22,6 +22,7 @@ import {
   getOkxTxLogCache,
 } from '../services/historyCache';
 import {
+  ONE_HOUR_MS,
   fetchHistoricalDailyPrices,
   fetchHistoricalHourlyPrices,
   toUtcDateKey,
@@ -46,6 +47,51 @@ export {
   type HedgePerformanceFilters,
   type HedgePerformanceResult,
 };
+
+interface PriceSnapshotState {
+  key: string;
+  coin: string;
+  granularity: '1h' | '1d';
+  mode: 'mock' | 'live';
+  pricesByDate: Record<string, DailyUtcPriceCandle>;
+  pricesByHour: Record<string, HourlyUtcPriceCandle>;
+  openingAnchorPriceUsd: number | null;
+  sourceUsed: DailyPriceExchangeSource | null;
+}
+
+const MAX_PRICE_SNAPSHOT_CACHE = 24;
+
+export function floorToUtcHourMs(ms: number): number {
+  return Math.floor(ms / ONE_HOUR_MS) * ONE_HOUR_MS;
+}
+
+function getTxEntryFingerprint(entry: unknown): string {
+  if (!entry || typeof entry !== 'object') return '';
+  const rec = entry as Record<string, unknown>;
+  return [
+    rec.transactionTime ?? '',
+    rec.id ?? rec.billId ?? rec.orderId ?? rec.tradeId ?? rec.clOrdId ?? '',
+    rec.cashFlow ?? rec.change ?? rec.balChg ?? '',
+    rec.pnl ?? rec.fillPnl ?? '',
+    rec.fee ?? '',
+  ].join(':');
+}
+
+export function areTxLogArraysEquivalent<T>(prev: T[], next: T[]): boolean {
+  if (prev === next) return true;
+  if (prev.length !== next.length) return false;
+  for (let i = 0; i < prev.length; i++) {
+    if (prev[i] === next[i]) continue;
+    if (getTxEntryFingerprint(prev[i]) !== getTxEntryFingerprint(next[i])) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function sortByTxTimeDesc<T extends { transactionTime: number }>(entries: T[]): T[] {
+  return [...entries].sort((a, b) => b.transactionTime - a.transactionTime);
+}
 
 export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHedgePerformanceFilters) {
   const { i18n } = useTranslation();
@@ -107,32 +153,44 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
     return !hasCached;
   });
 
-  const [priceState, setPriceState] = useState<{
-    key: string;
-    pricesByDate: Record<string, DailyUtcPriceCandle>;
-    pricesByHour: Record<string, HourlyUtcPriceCandle>;
-    openingAnchorPriceUsd: number | null;
-    sourceUsed: DailyPriceExchangeSource | null;
-  }>({
+  const [priceState, setPriceState] = useState<PriceSnapshotState>({
     key: '',
+    coin: '',
+    granularity: '1d',
+    mode: useMockData ? 'mock' : 'live',
     pricesByDate: {},
     pricesByHour: {},
     openingAnchorPriceUsd: null,
     sourceUsed: null,
   });
   const [isLoadingPrices, setIsLoadingPrices] = useState(false);
+  const priceSnapshotCacheRef = useRef<Map<string, PriceSnapshotState>>(new Map());
 
-  // Sync live coordinator log updates immediately
+  // Track the current UTC hour bucket in live mode so background syncs never churn effectiveNowMs
+  const [liveHourBucketMs, setLiveHourBucketMs] = useState<number>(() => floorToUtcHourMs(Date.now()));
+  useEffect(() => {
+    if (useMockData) return;
+    const intervalId = window.setInterval(() => {
+      const nextBucket = floorToUtcHourMs(Date.now());
+      setLiveHourBucketMs((prev) => (prev === nextBucket ? prev : nextBucket));
+    }, 60 * 1000);
+    return () => window.clearInterval(intervalId);
+  }, [useMockData]);
+
+  // Sync live coordinator log updates only when content actually changes
   useEffect(() => {
     if (useMockData) return;
     if (cachedTxLog && cachedTxLog.length > 0) {
-      setBybitEntries([...cachedTxLog].sort((a, b) => b.transactionTime - a.transactionTime));
+      const sorted = sortByTxTimeDesc(cachedTxLog);
+      setBybitEntries((prev) => (areTxLogArraysEquivalent(prev, sorted) ? prev : sorted));
     }
     if (cachedBitgetTxLog && cachedBitgetTxLog.length > 0) {
-      setBitgetEntries([...cachedBitgetTxLog].sort((a, b) => b.transactionTime - a.transactionTime));
+      const sorted = sortByTxTimeDesc(cachedBitgetTxLog);
+      setBitgetEntries((prev) => (areTxLogArraysEquivalent(prev, sorted) ? prev : sorted));
     }
     if (cachedOkxTxLog && cachedOkxTxLog.length > 0) {
-      setOkxEntries([...cachedOkxTxLog].sort((a, b) => b.transactionTime - a.transactionTime));
+      const sorted = sortByTxTimeDesc(cachedOkxTxLog);
+      setOkxEntries((prev) => (areTxLogArraysEquivalent(prev, sorted) ? prev : sorted));
     }
   }, [useMockData, cachedTxLog, cachedBitgetTxLog, cachedOkxTxLog]);
 
@@ -196,13 +254,19 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
 
         if (!isMounted) return;
 
-        const mergedBybit = bybitRes.flat().sort((a, b) => b.transactionTime - a.transactionTime);
-        const mergedBitget = bitgetRes.flat().sort((a, b) => b.transactionTime - a.transactionTime);
-        const mergedOkx = okxRes.flat().sort((a, b) => b.transactionTime - a.transactionTime);
+        const mergedBybit = sortByTxTimeDesc(bybitRes.flat());
+        const mergedBitget = sortByTxTimeDesc(bitgetRes.flat());
+        const mergedOkx = sortByTxTimeDesc(okxRes.flat());
 
-        if (mergedBybit.length > 0 || (cachedTxLog?.length ?? 0) === 0) setBybitEntries(mergedBybit);
-        if (mergedBitget.length > 0 || (cachedBitgetTxLog?.length ?? 0) === 0) setBitgetEntries(mergedBitget);
-        if (mergedOkx.length > 0 || (cachedOkxTxLog?.length ?? 0) === 0) setOkxEntries(mergedOkx);
+        if (mergedBybit.length > 0 || (cachedTxLog?.length ?? 0) === 0) {
+          setBybitEntries((prev) => (areTxLogArraysEquivalent(prev, mergedBybit) ? prev : mergedBybit));
+        }
+        if (mergedBitget.length > 0 || (cachedBitgetTxLog?.length ?? 0) === 0) {
+          setBitgetEntries((prev) => (areTxLogArraysEquivalent(prev, mergedBitget) ? prev : mergedBitget));
+        }
+        if (mergedOkx.length > 0 || (cachedOkxTxLog?.length ?? 0) === 0) {
+          setOkxEntries((prev) => (areTxLogArraysEquivalent(prev, mergedOkx) ? prev : mergedOkx));
+        }
       } catch (err) {
         console.error('Error loading hedge performance transaction logs:', err);
       } finally {
@@ -259,12 +323,13 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
     [unifiedEntries, activeBalances, activePositions, filters.exchange, filters.accountId]
   );
 
-  // Reference clock: in Simulation Mode, anchor relative presets (7D, 30D, etc.) to latest mock activity
+  // Reference clock: in live mode use the stable UTC hour bucket (no ms churn on background syncs);
+  // in Simulation Mode anchor relative presets (7D, 30D, etc.) to latest mock activity.
   const effectiveNowMs = useMemo(() => {
-    if (!useMockData) return Date.now();
-    if (unifiedEntries.length === 0) return Date.now();
+    if (!useMockData) return liveHourBucketMs;
+    if (unifiedEntries.length === 0) return liveHourBucketMs;
     return unifiedEntries[unifiedEntries.length - 1].transactionTime;
-  }, [useMockData, unifiedEntries]);
+  }, [useMockData, unifiedEntries, liveHourBucketMs]);
 
   const utcRange = useMemo(
     () =>
@@ -301,12 +366,13 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
     const isSingleUtcDay = startMidnightMs === endMidnightMs;
     const todayUtcKey = toUtcDateKey(effectiveNowMs);
     const singleDayKey = toUtcDateKey(startMidnightMs);
-    const hourlyEndTimeMs =
+    const rawHourlyEndTimeMs =
       singleDayKey === todayUtcKey
         ? Math.min(endTimeMs, Math.max(startMidnightMs, effectiveNowMs))
         : singleDayKey < todayUtcKey
           ? startMidnightMs + ONE_DAY_MS - 1
           : startMidnightMs;
+    const hourlyEndTimeMs = floorToUtcHourMs(rawHourlyEndTimeMs);
 
     const anchorPrices: Record<string, number> = {};
     const anchorPricesByHour: Record<string, number> = {};
@@ -331,27 +397,30 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
     };
   }, [filters.coin, unifiedEntries, utcRange, effectiveNowMs, useMockData]);
 
+  const currentGranularity: '1h' | '1d' = priceFetchWindow.isSingleUtcDay ? '1h' : '1d';
+  const currentMode: 'mock' | 'live' = useMockData ? 'mock' : 'live';
+
   const currentPriceKey = useMemo(
     () =>
       [
         priceFetchWindow.coin,
-        priceFetchWindow.isSingleUtcDay ? '1h' : '1d',
+        currentGranularity,
         priceFetchWindow.startTimeMs,
         priceFetchWindow.endTimeMs,
         priceFetchWindow.startMidnightMs,
         priceFetchWindow.hourlyEndTimeMs,
         filters.exchange,
-        useMockData ? 'mock' : 'live',
+        currentMode,
       ].join('|'),
     [
       priceFetchWindow.coin,
-      priceFetchWindow.isSingleUtcDay,
+      currentGranularity,
       priceFetchWindow.startTimeMs,
       priceFetchWindow.endTimeMs,
       priceFetchWindow.startMidnightMs,
       priceFetchWindow.hourlyEndTimeMs,
       filters.exchange,
-      useMockData,
+      currentMode,
     ]
   );
 
@@ -360,6 +429,23 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
     if (!priceFetchWindow.coin) return;
     const controller = new AbortController();
     let isMounted = true;
+
+    const commitSnapshot = (snapshot: PriceSnapshotState) => {
+      const cache = priceSnapshotCacheRef.current;
+      cache.delete(snapshot.key);
+      cache.set(snapshot.key, snapshot);
+      if (cache.size > MAX_PRICE_SNAPSHOT_CACHE) {
+        const oldestKey = cache.keys().next().value;
+        if (oldestKey) cache.delete(oldestKey);
+      }
+      setPriceState(snapshot);
+    };
+
+    // Hydrate cached snapshot immediately for zero-flash period toggling
+    const cachedSnapshot = priceSnapshotCacheRef.current.get(currentPriceKey);
+    if (cachedSnapshot) {
+      setPriceState((prev) => (prev.key === cachedSnapshot.key ? prev : cachedSnapshot));
+    }
 
     setIsLoadingPrices(true);
 
@@ -375,8 +461,11 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
       })
         .then((res) => {
           if (!isMounted || controller.signal.aborted) return;
-          setPriceState({
+          commitSnapshot({
             key: currentPriceKey,
+            coin: priceFetchWindow.coin,
+            granularity: '1h',
+            mode: currentMode,
             pricesByDate: {},
             pricesByHour: res.pricesByHour,
             openingAnchorPriceUsd: res.openingAnchorPriceUsd,
@@ -386,13 +475,18 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
         .catch((err) => {
           if (!isMounted || controller.signal.aborted) return;
           console.warn('Historical hourly prices fetch error:', err);
-          setPriceState({
-            key: currentPriceKey,
-            pricesByDate: {},
-            pricesByHour: {},
-            openingAnchorPriceUsd: null,
-            sourceUsed: null,
-          });
+          if (!cachedSnapshot) {
+            setPriceState({
+              key: currentPriceKey,
+              coin: priceFetchWindow.coin,
+              granularity: '1h',
+              mode: currentMode,
+              pricesByDate: {},
+              pricesByHour: {},
+              openingAnchorPriceUsd: null,
+              sourceUsed: null,
+            });
+          }
         })
         .finally(() => {
           if (isMounted && !controller.signal.aborted) {
@@ -411,8 +505,11 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
       })
         .then((res) => {
           if (!isMounted || controller.signal.aborted) return;
-          setPriceState({
+          commitSnapshot({
             key: currentPriceKey,
+            coin: priceFetchWindow.coin,
+            granularity: '1d',
+            mode: currentMode,
             pricesByDate: res.pricesByDate,
             pricesByHour: {},
             openingAnchorPriceUsd: null,
@@ -422,13 +519,18 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
         .catch((err) => {
           if (!isMounted || controller.signal.aborted) return;
           console.warn('Historical daily prices fetch error:', err);
-          setPriceState({
-            key: currentPriceKey,
-            pricesByDate: {},
-            pricesByHour: {},
-            openingAnchorPriceUsd: null,
-            sourceUsed: null,
-          });
+          if (!cachedSnapshot) {
+            setPriceState({
+              key: currentPriceKey,
+              coin: priceFetchWindow.coin,
+              granularity: '1d',
+              mode: currentMode,
+              pricesByDate: {},
+              pricesByHour: {},
+              openingAnchorPriceUsd: null,
+              sourceUsed: null,
+            });
+          }
         })
         .finally(() => {
           if (isMounted && !controller.signal.aborted) {
@@ -443,6 +545,7 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
     };
   }, [
     currentPriceKey,
+    currentMode,
     priceFetchWindow.coin,
     priceFetchWindow.isSingleUtcDay,
     priceFetchWindow.startTimeMs,
@@ -453,12 +556,26 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
     useMockData,
   ]);
 
+  const cachedForCurrentKey = priceSnapshotCacheRef.current.get(currentPriceKey);
+  const displaySnapshot =
+    priceState.key === currentPriceKey
+      ? priceState
+      : cachedForCurrentKey ??
+        (priceState.coin === priceFetchWindow.coin &&
+        priceState.granularity === currentGranularity &&
+        priceState.mode === currentMode
+          ? priceState
+          : null);
+
+  const effectivePricesByDate = displaySnapshot?.pricesByDate ?? {};
+  const effectivePricesByHour = displaySnapshot?.pricesByHour ?? {};
+  const effectiveOpeningAnchorPriceUsd = displaySnapshot?.openingAnchorPriceUsd ?? null;
+  const effectivePriceSourceUsed = displaySnapshot?.sourceUsed ?? null;
+
   const isPriceDataStale = Boolean(priceFetchWindow.coin) && priceState.key !== currentPriceKey;
-  const effectivePricesByDate = isPriceDataStale ? {} : priceState.pricesByDate;
-  const effectivePricesByHour = isPriceDataStale ? {} : priceState.pricesByHour;
-  const effectiveOpeningAnchorPriceUsd = isPriceDataStale ? null : priceState.openingAnchorPriceUsd;
-  const effectivePriceSourceUsed = isPriceDataStale ? null : priceState.sourceUsed;
-  const effectiveIsLoadingPrices = isLoadingPrices || isPriceDataStale;
+  const effectiveIsLoadingPrices = isLoadingPrices || (isPriceDataStale && !cachedForCurrentKey);
+  // Reserve full skeleton loader strictly for initial load or coin/mode/granularity changes with no cached snapshot
+  const isLoadingPriceSkeleton = Boolean(priceFetchWindow.coin) && !displaySnapshot && effectiveIsLoadingPrices;
 
   const performanceResult = useMemo<HedgePerformanceResult>(
     () =>
@@ -498,6 +615,7 @@ export function useHedgePerformance(filters: HedgePerformanceFilters = defaultHe
     priceSourceUsed: effectivePriceSourceUsed,
     isLoading: isLoadingLogs,
     isLoadingPrices: effectiveIsLoadingPrices,
+    isLoadingPriceSkeleton,
     isSyncing,
     error: syncError,
   };

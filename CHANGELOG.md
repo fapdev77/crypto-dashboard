@@ -1,3 +1,31 @@
+## [2.71.1](https://github.com/fapdev77/crypto-dashboard/compare/v2.71.0...v2.71.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **hedge-performance:** eliminate Today filter loading flicker and cache hourly updates ([d98db60](https://github.com/fapdev77/crypto-dashboard/commit/d98db606e18f9f1bb1a3c6055368c14d9e5e8f20))
+
+# [2.71.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.70.0...v2.71.0) (2026-12-22)
+
+
+### Features
+
+* **hedge:** make future price simulator always visible with short coverage slider and scenario matrix ([dec2011](https://github.com/fapdev77/crypto-dashboard/commit/dec2011971f75c96415001a755cb34d186a0c0ea))
+
+# [2.70.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.69.0...v2.70.0) (2026-12-21)
+
+
+### Features
+
+* **mock:** refresh mock fixtures for full feature coverage and fix simulation filters ([de7cf50](https://github.com/fapdev77/crypto-dashboard/commit/de7cf5093aaefa3daddf06d52eea6909660460e4))
+
+# [2.69.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.68.0...v2.69.0) (2026-12-19)
+
+
+### Features
+
+* **hedge-pro:** add loading state to HedgePerformanceExecutiveCard ([9b5d525](https://github.com/fapdev77/crypto-dashboard/commit/9b5d52590cb11c75639984d240ce168281c0bfd7))
+
 # [2.68.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.67.0...v2.68.0) (2026-12-19)
 
 

@@ -637,7 +637,8 @@ function getCachedHourlyCandle(venue: PriceExchange, coin: string, hourKey: stri
   const currentHourKey = getCurrentUtcHourKey();
   const key = `${venue}:${coin}:${hourKey}`;
   if (hourKey < currentHourKey) {
-    return closedHourlyCandleCache.get(key) ?? null;
+    const closed = closedHourlyCandleCache.get(key);
+    if (closed) return closed;
   }
   const live = liveHourlyCache.get(key);
   if (live && Date.now() - live.fetchedAt < TODAY_CACHE_TTL_MS) {
@@ -651,7 +652,8 @@ function storeCachedHourlyCandle(venue: PriceExchange, coin: string, candle: Hou
   const key = `${venue}:${coin}:${candle.hourKey}`;
   if (candle.isConfirmed && candle.hourKey < currentHourKey) {
     closedHourlyCandleCache.set(key, candle);
-  } else if (candle.hourKey === currentHourKey) {
+    liveHourlyCache.delete(key);
+  } else if (candle.hourKey <= currentHourKey) {
     liveHourlyCache.set(key, { candle, fetchedAt: Date.now() });
   }
 }
@@ -1018,6 +1020,11 @@ export async function fetchHistoricalHourlyPrices(
 
     const stillMissing = allLookupKeys.filter((k) => !fetchedByKey[k]);
     if (stillMissing.length === 0) break;
+    // Skip cascading to secondary exchanges when only the open current UTC hour is pending
+    // (it will be filled below via the lightweight live spot ticker fallback).
+    if (fetched.size > 0 && stillMissing.length === 1 && stillMissing[0] === getCurrentUtcHourKey()) {
+      break;
+    }
   }
 
   // Fill live current UTC hour from spot ticker if candle bar hasn't emitted yet
@@ -1026,7 +1033,7 @@ export async function fetchHistoricalHourlyPrices(
     const livePrice = await getUsdPrice(coin, { exchange: venues[0], silent: true });
     if (livePrice !== null && livePrice > 0) {
       const ts = utcHourKeyToMs(currentHourKey);
-      fetchedByKey[currentHourKey] = {
+      const tickerCandle: HourlyUtcPriceCandle = {
         hourKey: currentHourKey,
         dateTimeLabel: formatUtcHourDateTimeLabel(ts),
         timestamp: ts,
@@ -1037,6 +1044,8 @@ export async function fetchHistoricalHourlyPrices(
         source: venues[0],
         isConfirmed: false,
       };
+      fetchedByKey[currentHourKey] = tickerCandle;
+      storeCachedHourlyCandle(venues[0], coin, tickerCandle);
       if (!sourceUsed) sourceUsed = venues[0];
     }
   }

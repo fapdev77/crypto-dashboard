@@ -7,6 +7,7 @@ import { FilterBar } from '../../ui/FilterBar';
 import { UNIVERSAL_TX_FILTER_OPTIONS } from '../../../utils/transactionTypeMapper';
 import { CoinIcon } from '../../ui/CoinIcon';
 import { getLocalizedTimePeriodOptions } from '../../../utils/dateTimeHelper';
+import mockAccounts from '../../../mock/accounts.json';
 
 export const TX_TYPES = UNIVERSAL_TX_FILTER_OPTIONS.map(opt => ({
   value: opt.value,
@@ -60,11 +61,14 @@ export function ConsolidatedTransactionFilters({ filters, setFilters, availableC
   // Account options filtered by selected exchange if one is chosen
   const accountOptions = useMemo(() => {
     if (useMockData) {
-      return [
-        { id: 'mock-bybit', label: 'Bybit Demo Account', exchange: 'bybit' },
-        { id: 'mock-bitget', label: 'Bitget Demo Account', exchange: 'bitget' },
-        { id: 'mock-okx', label: 'OKX Demo Account', exchange: 'okx' },
-      ].filter(a => filters.exchange.toLowerCase() === 'all' || a.exchange === filters.exchange.toLowerCase());
+      return mockAccounts
+        .map((a) => ({
+          id: a.connectionId,
+          label: a.label,
+          exchange: a.exchange.toLowerCase(),
+          accountType: (a as { accountType?: string }).accountType,
+        }))
+        .filter(a => filters.exchange.toLowerCase() === 'all' || a.exchange === filters.exchange.toLowerCase());
     }
 
     return keys

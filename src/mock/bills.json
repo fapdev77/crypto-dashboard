@@ -4,10 +4,13 @@
     "connectionId": "mocked-data-bybit-1",
     "exchange": "bybit",
     "label": "Mock BYBIT 1",
-    "type": "withdrawal",
-    "amount": -22.2584,
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "global",
+    "type": "deposit",
+    "amount": 56.1397,
     "ccy": "SOL",
-    "timestamp": 1782231429640.826,
+    "timestamp": 1797858753256,
     "raw": {
       "mockData": true
     }
@@ -17,10 +20,13 @@
     "connectionId": "mocked-data-bybit-1",
     "exchange": "bybit",
     "label": "Mock BYBIT 1",
-    "type": "deposit",
-    "amount": 0.1511,
-    "ccy": "BTC",
-    "timestamp": 1786284645411.7966,
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "global",
+    "type": "withdrawal",
+    "amount": -8035.77,
+    "ccy": "USDC",
+    "timestamp": 1797692187231,
     "raw": {
       "mockData": true
     }
@@ -30,10 +36,13 @@
     "connectionId": "mocked-data-bybit-1",
     "exchange": "bybit",
     "label": "Mock BYBIT 1",
-    "type": "deposit",
-    "amount": 2765.53,
-    "ccy": "USDT",
-    "timestamp": 1786254747998.3577,
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "global",
+    "type": "funding",
+    "amount": 0.000178,
+    "ccy": "BTC",
+    "timestamp": 1791642034766,
     "raw": {
       "mockData": true
     }
@@ -43,10 +52,13 @@
     "connectionId": "mocked-data-bybit-1",
     "exchange": "bybit",
     "label": "Mock BYBIT 1",
-    "type": "deposit",
-    "amount": 2.2142,
-    "ccy": "ETH",
-    "timestamp": 1788440702039.0432,
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "global",
+    "type": "funding",
+    "amount": -0.000233,
+    "ccy": "BTC",
+    "timestamp": 1797864168309,
     "raw": {
       "mockData": true
     }
@@ -56,10 +68,13 @@
     "connectionId": "mocked-data-bybit-1",
     "exchange": "bybit",
     "label": "Mock BYBIT 1",
-    "type": "deposit",
-    "amount": 23476.05,
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "global",
+    "type": "fee",
+    "amount": -20.6239,
     "ccy": "USDC",
-    "timestamp": 1788526608429.9863,
+    "timestamp": 1797535210944,
     "raw": {
       "mockData": true
     }
@@ -69,608 +84,1284 @@
     "connectionId": "mocked-data-bybit-1",
     "exchange": "bybit",
     "label": "Mock BYBIT 1",
-    "type": "deposit",
-    "amount": 1.9503,
-    "ccy": "ETH",
-    "timestamp": 1785020199077.765,
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "global",
+    "type": "transfer",
+    "amount": 2159.13,
+    "ccy": "USDT",
+    "timestamp": 1796549951557,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-7",
-    "connectionId": "mocked-data-bybit-2",
+    "connectionId": "mocked-data-bybit-1",
     "exchange": "bybit",
-    "label": "Mock BYBIT 2",
-    "type": "deposit",
-    "amount": 35.6916,
-    "ccy": "SOL",
-    "timestamp": 1787097903244.0073,
+    "label": "Mock BYBIT 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "global",
+    "type": "funding",
+    "amount": -2.7127,
+    "ccy": "USDC",
+    "timestamp": 1793333321281,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-8",
-    "connectionId": "mocked-data-bybit-2",
+    "connectionId": "mocked-data-bybit-1",
     "exchange": "bybit",
-    "label": "Mock BYBIT 2",
-    "type": "deposit",
-    "amount": 29.3509,
+    "label": "Mock BYBIT 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "global",
+    "type": "withdrawal",
+    "amount": -36.8015,
     "ccy": "SOL",
-    "timestamp": 1785629430790.0667,
+    "timestamp": 1797694129155,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-9",
-    "connectionId": "mocked-data-bybit-2",
+    "connectionId": "mocked-data-bybit-1",
     "exchange": "bybit",
-    "label": "Mock BYBIT 2",
-    "type": "withdrawal",
-    "amount": -1.241,
-    "ccy": "ETH",
-    "timestamp": 1782620967170.021,
+    "label": "Mock BYBIT 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "global",
+    "type": "transfer",
+    "amount": -0.0158,
+    "ccy": "BTC",
+    "timestamp": 1792277045152,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-10",
-    "connectionId": "mocked-data-bybit-2",
+    "connectionId": "mocked-data-bybit-1",
     "exchange": "bybit",
-    "label": "Mock BYBIT 2",
-    "type": "deposit",
-    "amount": 45.8271,
-    "ccy": "SOL",
-    "timestamp": 1783993236442.0137,
+    "label": "Mock BYBIT 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "global",
+    "type": "withdrawal",
+    "amount": -6711.12,
+    "ccy": "USDC",
+    "timestamp": 1797306547969,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-11",
-    "connectionId": "mocked-data-bybit-2",
+    "connectionId": "mocked-data-bybit-1",
     "exchange": "bybit",
-    "label": "Mock BYBIT 2",
+    "label": "Mock BYBIT 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "global",
     "type": "withdrawal",
-    "amount": -4103.71,
-    "ccy": "USDC",
-    "timestamp": 1784422868710.0425,
+    "amount": -4566.22,
+    "ccy": "USDT",
+    "timestamp": 1797442063462,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-12",
-    "connectionId": "mocked-data-bybit-3",
+    "connectionId": "mocked-data-bybit-2",
     "exchange": "bybit",
-    "label": "Mock BYBIT 3",
+    "label": "Mock BYBIT 2",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "brazil",
     "type": "deposit",
-    "amount": 0.1056,
+    "amount": 0.1093,
     "ccy": "BTC",
-    "timestamp": 1788804378794.3394,
+    "timestamp": 1797845362109,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-13",
-    "connectionId": "mocked-data-bybit-3",
+    "connectionId": "mocked-data-bybit-2",
     "exchange": "bybit",
-    "label": "Mock BYBIT 3",
-    "type": "deposit",
-    "amount": 7224.85,
-    "ccy": "USDT",
-    "timestamp": 1784585379492.4004,
+    "label": "Mock BYBIT 2",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "brazil",
+    "type": "withdrawal",
+    "amount": -0.8373,
+    "ccy": "ETH",
+    "timestamp": 1797801802675,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-14",
-    "connectionId": "mocked-data-bybit-3",
+    "connectionId": "mocked-data-bybit-2",
     "exchange": "bybit",
-    "label": "Mock BYBIT 3",
-    "type": "deposit",
-    "amount": 2305.23,
-    "ccy": "USDC",
-    "timestamp": 1785859063453.315,
+    "label": "Mock BYBIT 2",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "brazil",
+    "type": "funding",
+    "amount": -1.615,
+    "ccy": "USDT",
+    "timestamp": 1796026327005,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-15",
-    "connectionId": "mocked-data-bybit-3",
+    "connectionId": "mocked-data-bybit-2",
     "exchange": "bybit",
-    "label": "Mock BYBIT 3",
-    "type": "withdrawal",
-    "amount": -1484.87,
-    "ccy": "USDT",
-    "timestamp": 1785735308296.2585,
+    "label": "Mock BYBIT 2",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "brazil",
+    "type": "funding",
+    "amount": 8.3865,
+    "ccy": "USDC",
+    "timestamp": 1796625340096,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-16",
-    "connectionId": "mocked-data-bybit-3",
+    "connectionId": "mocked-data-bybit-2",
     "exchange": "bybit",
-    "label": "Mock BYBIT 3",
-    "type": "withdrawal",
-    "amount": -31.4858,
-    "ccy": "SOL",
-    "timestamp": 1788840123290.3748,
+    "label": "Mock BYBIT 2",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "brazil",
+    "type": "fee",
+    "amount": -21.6394,
+    "ccy": "USDT",
+    "timestamp": 1797827908536,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-17",
-    "connectionId": "mocked-data-bybit-3",
+    "connectionId": "mocked-data-bybit-2",
     "exchange": "bybit",
-    "label": "Mock BYBIT 3",
-    "type": "deposit",
-    "amount": 12688.8,
-    "ccy": "USDC",
-    "timestamp": 1788875398566.2363,
+    "label": "Mock BYBIT 2",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "brazil",
+    "type": "transfer",
+    "amount": -4.3537,
+    "ccy": "SOL",
+    "timestamp": 1795787579972,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-18",
-    "connectionId": "mocked-data-bybit-3",
+    "connectionId": "mocked-data-bybit-2",
     "exchange": "bybit",
-    "label": "Mock BYBIT 3",
-    "type": "withdrawal",
-    "amount": -0.5808,
+    "label": "Mock BYBIT 2",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "brazil",
+    "type": "fee",
+    "amount": -0.004488,
     "ccy": "ETH",
-    "timestamp": 1786765046539.1716,
+    "timestamp": 1795756925921,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-19",
-    "connectionId": "mocked-data-bitget-1",
-    "exchange": "bitget",
-    "label": "Mock BITGET 1",
-    "type": "deposit",
-    "amount": 5.6678,
-    "ccy": "ETH",
-    "timestamp": 1782918032600.618,
+    "connectionId": "mocked-data-bybit-2",
+    "exchange": "bybit",
+    "label": "Mock BYBIT 2",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "brazil",
+    "type": "transfer",
+    "amount": 26.8854,
+    "ccy": "SOL",
+    "timestamp": 1791122287444,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-20",
-    "connectionId": "mocked-data-bitget-1",
-    "exchange": "bitget",
-    "label": "Mock BITGET 1",
-    "type": "deposit",
-    "amount": 23795.96,
-    "ccy": "USDT",
-    "timestamp": 1789301307829.7363,
+    "connectionId": "mocked-data-bybit-2",
+    "exchange": "bybit",
+    "label": "Mock BYBIT 2",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "brazil",
+    "type": "funding",
+    "amount": -0.000063,
+    "ccy": "BTC",
+    "timestamp": 1790497453909,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-21",
-    "connectionId": "mocked-data-bitget-1",
-    "exchange": "bitget",
-    "label": "Mock BITGET 1",
-    "type": "deposit",
-    "amount": 4.4893,
+    "connectionId": "mocked-data-bybit-2",
+    "exchange": "bybit",
+    "label": "Mock BYBIT 2",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "bybitRegion": "brazil",
+    "type": "fee",
+    "amount": -0.004557,
     "ccy": "ETH",
-    "timestamp": 1785733229071.2856,
+    "timestamp": 1797796762495,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-22",
-    "connectionId": "mocked-data-bitget-1",
-    "exchange": "bitget",
-    "label": "Mock BITGET 1",
+    "connectionId": "mocked-data-bybit-3",
+    "exchange": "bybit",
+    "label": "Mock BYBIT 3",
+    "accountType": "uta",
+    "environment": "testnet",
+    "bybitRegion": "brazil_int",
     "type": "deposit",
-    "amount": 6749.49,
-    "ccy": "USDC",
-    "timestamp": 1786649960382.794,
+    "amount": 0.2829,
+    "ccy": "BTC",
+    "timestamp": 1797820918327,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-23",
-    "connectionId": "mocked-data-bitget-1",
-    "exchange": "bitget",
-    "label": "Mock BITGET 1",
-    "type": "deposit",
-    "amount": 0.154,
-    "ccy": "BTC",
-    "timestamp": 1788304681968.6252,
+    "connectionId": "mocked-data-bybit-3",
+    "exchange": "bybit",
+    "label": "Mock BYBIT 3",
+    "accountType": "uta",
+    "environment": "testnet",
+    "bybitRegion": "brazil_int",
+    "type": "withdrawal",
+    "amount": -2928.02,
+    "ccy": "USDT",
+    "timestamp": 1797863467470,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-24",
-    "connectionId": "mocked-data-bitget-1",
-    "exchange": "bitget",
-    "label": "Mock BITGET 1",
-    "type": "withdrawal",
-    "amount": -0.0831,
-    "ccy": "BTC",
-    "timestamp": 1784261285619.7288,
+    "connectionId": "mocked-data-bybit-3",
+    "exchange": "bybit",
+    "label": "Mock BYBIT 3",
+    "accountType": "uta",
+    "environment": "testnet",
+    "bybitRegion": "brazil_int",
+    "type": "funding",
+    "amount": -1.3544,
+    "ccy": "USDC",
+    "timestamp": 1797801309210,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-25",
-    "connectionId": "mocked-data-bitget-2",
-    "exchange": "bitget",
-    "label": "Mock BITGET 2",
-    "type": "withdrawal",
-    "amount": -13.9198,
-    "ccy": "SOL",
-    "timestamp": 1783020477901.7896,
+    "connectionId": "mocked-data-bybit-3",
+    "exchange": "bybit",
+    "label": "Mock BYBIT 3",
+    "accountType": "uta",
+    "environment": "testnet",
+    "bybitRegion": "brazil_int",
+    "type": "funding",
+    "amount": -0.000002,
+    "ccy": "BTC",
+    "timestamp": 1796607750955,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-26",
-    "connectionId": "mocked-data-bitget-2",
-    "exchange": "bitget",
-    "label": "Mock BITGET 2",
-    "type": "deposit",
-    "amount": 0.8134,
-    "ccy": "ETH",
-    "timestamp": 1785064284216.077,
+    "connectionId": "mocked-data-bybit-3",
+    "exchange": "bybit",
+    "label": "Mock BYBIT 3",
+    "accountType": "uta",
+    "environment": "testnet",
+    "bybitRegion": "brazil_int",
+    "type": "fee",
+    "amount": -0.000092,
+    "ccy": "BTC",
+    "timestamp": 1797419437777,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-27",
-    "connectionId": "mocked-data-bitget-2",
-    "exchange": "bitget",
-    "label": "Mock BITGET 2",
-    "type": "deposit",
-    "amount": 9370.7,
-    "ccy": "USDC",
-    "timestamp": 1789018618925.121,
+    "connectionId": "mocked-data-bybit-3",
+    "exchange": "bybit",
+    "label": "Mock BYBIT 3",
+    "accountType": "uta",
+    "environment": "testnet",
+    "bybitRegion": "brazil_int",
+    "type": "transfer",
+    "amount": 2988.39,
+    "ccy": "USDT",
+    "timestamp": 1797735398238,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-28",
-    "connectionId": "mocked-data-bitget-2",
-    "exchange": "bitget",
-    "label": "Mock BITGET 2",
-    "type": "deposit",
-    "amount": 7591.05,
-    "ccy": "USDC",
-    "timestamp": 1789610104953.1921,
+    "connectionId": "mocked-data-bybit-3",
+    "exchange": "bybit",
+    "label": "Mock BYBIT 3",
+    "accountType": "uta",
+    "environment": "testnet",
+    "bybitRegion": "brazil_int",
+    "type": "funding",
+    "amount": 0.000412,
+    "ccy": "BTC",
+    "timestamp": 1797758346207,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-29",
-    "connectionId": "mocked-data-bitget-2",
-    "exchange": "bitget",
-    "label": "Mock BITGET 2",
-    "type": "deposit",
-    "amount": 29.0466,
-    "ccy": "SOL",
-    "timestamp": 1787854221014.1562,
+    "connectionId": "mocked-data-bybit-3",
+    "exchange": "bybit",
+    "label": "Mock BYBIT 3",
+    "accountType": "uta",
+    "environment": "testnet",
+    "bybitRegion": "brazil_int",
+    "type": "transfer",
+    "amount": 0.7539,
+    "ccy": "ETH",
+    "timestamp": 1795727709668,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-30",
-    "connectionId": "mocked-data-bitget-3",
-    "exchange": "bitget",
-    "label": "Mock BITGET 3",
+    "connectionId": "mocked-data-bybit-3",
+    "exchange": "bybit",
+    "label": "Mock BYBIT 3",
+    "accountType": "uta",
+    "environment": "testnet",
+    "bybitRegion": "brazil_int",
     "type": "withdrawal",
-    "amount": -3164.41,
+    "amount": -1565.99,
     "ccy": "USDC",
-    "timestamp": 1786508817245.7422,
+    "timestamp": 1796726696147,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-31",
-    "connectionId": "mocked-data-bitget-3",
-    "exchange": "bitget",
-    "label": "Mock BITGET 3",
-    "type": "deposit",
-    "amount": 0.0403,
+    "connectionId": "mocked-data-bybit-3",
+    "exchange": "bybit",
+    "label": "Mock BYBIT 3",
+    "accountType": "uta",
+    "environment": "testnet",
+    "bybitRegion": "brazil_int",
+    "type": "funding",
+    "amount": 0.000333,
     "ccy": "BTC",
-    "timestamp": 1788813995580.302,
+    "timestamp": 1790457688429,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-32",
-    "connectionId": "mocked-data-bitget-3",
-    "exchange": "bitget",
-    "label": "Mock BITGET 3",
-    "type": "deposit",
-    "amount": 16697.97,
-    "ccy": "USDT",
-    "timestamp": 1788555305467.4216,
+    "connectionId": "mocked-data-bybit-3",
+    "exchange": "bybit",
+    "label": "Mock BYBIT 3",
+    "accountType": "uta",
+    "environment": "testnet",
+    "bybitRegion": "brazil_int",
+    "type": "funding",
+    "amount": 14.5175,
+    "ccy": "USDC",
+    "timestamp": 1790290531607,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-33",
-    "connectionId": "mocked-data-bitget-3",
+    "connectionId": "mocked-data-bitget-1",
     "exchange": "bitget",
-    "label": "Mock BITGET 3",
-    "type": "withdrawal",
-    "amount": -0.1153,
-    "ccy": "BTC",
-    "timestamp": 1784352009007.028,
+    "label": "Mock BITGET 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "deposit",
+    "amount": 1.885,
+    "ccy": "ETH",
+    "timestamp": 1797876851500,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-34",
-    "connectionId": "mocked-data-bitget-3",
+    "connectionId": "mocked-data-bitget-1",
     "exchange": "bitget",
-    "label": "Mock BITGET 3",
-    "type": "deposit",
-    "amount": 1.6553,
+    "label": "Mock BITGET 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "withdrawal",
+    "amount": -0.5429,
     "ccy": "ETH",
-    "timestamp": 1784504335054.478,
+    "timestamp": 1797894583471,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-35",
-    "connectionId": "mocked-data-okx-1",
-    "exchange": "okx",
-    "label": "Mock OKX 1",
-    "type": "withdrawal",
-    "amount": -6683.78,
+    "connectionId": "mocked-data-bitget-1",
+    "exchange": "bitget",
+    "label": "Mock BITGET 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": -9.4791,
     "ccy": "USDT",
-    "timestamp": 1785212232642.2742,
+    "timestamp": 1797100369167,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-36",
-    "connectionId": "mocked-data-okx-1",
-    "exchange": "okx",
-    "label": "Mock OKX 1",
-    "type": "deposit",
-    "amount": 0.0646,
+    "connectionId": "mocked-data-bitget-1",
+    "exchange": "bitget",
+    "label": "Mock BITGET 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": -0.00008,
     "ccy": "BTC",
-    "timestamp": 1783292267747.026,
+    "timestamp": 1797861879334,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-37",
-    "connectionId": "mocked-data-okx-1",
-    "exchange": "okx",
-    "label": "Mock OKX 1",
-    "type": "deposit",
-    "amount": 89.938,
-    "ccy": "SOL",
-    "timestamp": 1784494745634.4685,
+    "connectionId": "mocked-data-bitget-1",
+    "exchange": "bitget",
+    "label": "Mock BITGET 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "fee",
+    "amount": -0.003574,
+    "ccy": "ETH",
+    "timestamp": 1797300282913,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-38",
-    "connectionId": "mocked-data-okx-1",
-    "exchange": "okx",
-    "label": "Mock OKX 1",
-    "type": "deposit",
-    "amount": 24.268,
-    "ccy": "SOL",
-    "timestamp": 1786212147028.167,
+    "connectionId": "mocked-data-bitget-1",
+    "exchange": "bitget",
+    "label": "Mock BITGET 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "transfer",
+    "amount": 3065.26,
+    "ccy": "USDC",
+    "timestamp": 1795672589101,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-39",
-    "connectionId": "mocked-data-okx-1",
-    "exchange": "okx",
-    "label": "Mock OKX 1",
-    "type": "deposit",
-    "amount": 1.6001,
-    "ccy": "ETH",
-    "timestamp": 1789351688956.9683,
+    "connectionId": "mocked-data-bitget-1",
+    "exchange": "bitget",
+    "label": "Mock BITGET 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "withdrawal",
+    "amount": -8927.64,
+    "ccy": "USDT",
+    "timestamp": 1795851783637,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-40",
-    "connectionId": "mocked-data-okx-1",
-    "exchange": "okx",
-    "label": "Mock OKX 1",
-    "type": "deposit",
-    "amount": 24.7899,
-    "ccy": "SOL",
-    "timestamp": 1784371256924.5232,
+    "connectionId": "mocked-data-bitget-1",
+    "exchange": "bitget",
+    "label": "Mock BITGET 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "fee",
+    "amount": -0.003961,
+    "ccy": "ETH",
+    "timestamp": 1797298004172,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-41",
-    "connectionId": "mocked-data-okx-2",
-    "exchange": "okx",
-    "label": "Mock OKX 2",
+    "connectionId": "mocked-data-bitget-2",
+    "exchange": "bitget",
+    "label": "Mock BITGET 2",
+    "accountType": "classic",
+    "environment": "mainnet",
     "type": "deposit",
-    "amount": 4.2992,
+    "amount": 5.5052,
     "ccy": "ETH",
-    "timestamp": 1788375374230.0889,
+    "timestamp": 1797781681508,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-42",
-    "connectionId": "mocked-data-okx-2",
-    "exchange": "okx",
-    "label": "Mock OKX 2",
+    "connectionId": "mocked-data-bitget-2",
+    "exchange": "bitget",
+    "label": "Mock BITGET 2",
+    "accountType": "classic",
+    "environment": "mainnet",
     "type": "withdrawal",
-    "amount": -0.0197,
-    "ccy": "BTC",
-    "timestamp": 1785811986086.0977,
+    "amount": -4357.4,
+    "ccy": "USDT",
+    "timestamp": 1797779735858,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-43",
-    "connectionId": "mocked-data-okx-2",
-    "exchange": "okx",
-    "label": "Mock OKX 2",
-    "type": "withdrawal",
-    "amount": -23.555,
-    "ccy": "SOL",
-    "timestamp": 1786520141930.4954,
+    "connectionId": "mocked-data-bitget-2",
+    "exchange": "bitget",
+    "label": "Mock BITGET 2",
+    "accountType": "classic",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": -0.003293,
+    "ccy": "ETH",
+    "timestamp": 1797376754370,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-44",
-    "connectionId": "mocked-data-okx-2",
-    "exchange": "okx",
-    "label": "Mock OKX 2",
-    "type": "deposit",
-    "amount": 8308.2,
+    "connectionId": "mocked-data-bitget-2",
+    "exchange": "bitget",
+    "label": "Mock BITGET 2",
+    "accountType": "classic",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": 28.8712,
     "ccy": "USDC",
-    "timestamp": 1785948017197.9753,
+    "timestamp": 1795109370669,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-45",
-    "connectionId": "mocked-data-okx-2",
-    "exchange": "okx",
-    "label": "Mock OKX 2",
-    "type": "deposit",
-    "amount": 4621.38,
-    "ccy": "USDT",
-    "timestamp": 1786233555516.2979,
+    "connectionId": "mocked-data-bitget-2",
+    "exchange": "bitget",
+    "label": "Mock BITGET 2",
+    "accountType": "classic",
+    "environment": "mainnet",
+    "type": "fee",
+    "amount": -6.5862,
+    "ccy": "USDC",
+    "timestamp": 1793012656761,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-46",
-    "connectionId": "mocked-data-okx-3",
-    "exchange": "okx",
-    "label": "Mock OKX 3",
-    "type": "deposit",
-    "amount": 96.6007,
-    "ccy": "SOL",
-    "timestamp": 1783065503259.6182,
+    "connectionId": "mocked-data-bitget-2",
+    "exchange": "bitget",
+    "label": "Mock BITGET 2",
+    "accountType": "classic",
+    "environment": "mainnet",
+    "type": "transfer",
+    "amount": -102.76,
+    "ccy": "USDT",
+    "timestamp": 1797717232540,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-47",
-    "connectionId": "mocked-data-okx-3",
-    "exchange": "okx",
-    "label": "Mock OKX 3",
-    "type": "deposit",
-    "amount": 0.1352,
+    "connectionId": "mocked-data-bitget-2",
+    "exchange": "bitget",
+    "label": "Mock BITGET 2",
+    "accountType": "classic",
+    "environment": "mainnet",
+    "type": "withdrawal",
+    "amount": -0.0224,
     "ccy": "BTC",
-    "timestamp": 1786648198113.9602,
+    "timestamp": 1797475885836,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-48",
-    "connectionId": "mocked-data-okx-3",
-    "exchange": "okx",
-    "label": "Mock OKX 3",
-    "type": "withdrawal",
-    "amount": -2771.22,
-    "ccy": "USDT",
-    "timestamp": 1782651691086.3162,
+    "connectionId": "mocked-data-bitget-2",
+    "exchange": "bitget",
+    "label": "Mock BITGET 2",
+    "accountType": "classic",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": -0.003853,
+    "ccy": "ETH",
+    "timestamp": 1795879986851,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-49",
-    "connectionId": "mocked-data-okx-3",
-    "exchange": "okx",
-    "label": "Mock OKX 3",
-    "type": "deposit",
-    "amount": 66.5209,
-    "ccy": "SOL",
-    "timestamp": 1789069138093.4912,
+    "connectionId": "mocked-data-bitget-2",
+    "exchange": "bitget",
+    "label": "Mock BITGET 2",
+    "accountType": "classic",
+    "environment": "mainnet",
+    "type": "withdrawal",
+    "amount": -7373.96,
+    "ccy": "USDT",
+    "timestamp": 1797745553012,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-50",
-    "connectionId": "mocked-data-okx-3",
-    "exchange": "okx",
-    "label": "Mock OKX 3",
-    "type": "deposit",
-    "amount": 7931.81,
+    "connectionId": "mocked-data-bitget-2",
+    "exchange": "bitget",
+    "label": "Mock BITGET 2",
+    "accountType": "classic",
+    "environment": "mainnet",
+    "type": "fee",
+    "amount": -11.6971,
     "ccy": "USDT",
-    "timestamp": 1786461199739.8494,
+    "timestamp": 1796195531917,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-51",
-    "connectionId": "mocked-data-okx-3",
-    "exchange": "okx",
-    "label": "Mock OKX 3",
-    "type": "withdrawal",
-    "amount": -0.0258,
-    "ccy": "BTC",
-    "timestamp": 1784659066287.5852,
+    "connectionId": "mocked-data-bitget-2",
+    "exchange": "bitget",
+    "label": "Mock BITGET 2",
+    "accountType": "classic",
+    "environment": "mainnet",
+    "type": "fee",
+    "amount": -10.6795,
+    "ccy": "USDT",
+    "timestamp": 1797613511181,
     "raw": {
       "mockData": true
     }
   },
   {
     "id": "bill-52",
+    "connectionId": "mocked-data-bitget-3",
+    "exchange": "bitget",
+    "label": "Mock BITGET 3",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "deposit",
+    "amount": 5557.36,
+    "ccy": "USDT",
+    "timestamp": 1797887445960,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-53",
+    "connectionId": "mocked-data-bitget-3",
+    "exchange": "bitget",
+    "label": "Mock BITGET 3",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "withdrawal",
+    "amount": -0.0913,
+    "ccy": "BTC",
+    "timestamp": 1797749831940,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-54",
+    "connectionId": "mocked-data-bitget-3",
+    "exchange": "bitget",
+    "label": "Mock BITGET 3",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": 0.000054,
+    "ccy": "BTC",
+    "timestamp": 1797459059221,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-55",
+    "connectionId": "mocked-data-bitget-3",
+    "exchange": "bitget",
+    "label": "Mock BITGET 3",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": 15.9816,
+    "ccy": "USDT",
+    "timestamp": 1797458610991,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-56",
+    "connectionId": "mocked-data-bitget-3",
+    "exchange": "bitget",
+    "label": "Mock BITGET 3",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "fee",
+    "amount": -0.000071,
+    "ccy": "BTC",
+    "timestamp": 1797727584244,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-57",
+    "connectionId": "mocked-data-bitget-3",
+    "exchange": "bitget",
+    "label": "Mock BITGET 3",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "transfer",
+    "amount": 0.0388,
+    "ccy": "BTC",
+    "timestamp": 1795566022613,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-58",
+    "connectionId": "mocked-data-bitget-3",
+    "exchange": "bitget",
+    "label": "Mock BITGET 3",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": 10.1752,
+    "ccy": "USDC",
+    "timestamp": 1797438152394,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-59",
+    "connectionId": "mocked-data-bitget-3",
+    "exchange": "bitget",
+    "label": "Mock BITGET 3",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "deposit",
+    "amount": 3.7717,
+    "ccy": "ETH",
+    "timestamp": 1797720561564,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-60",
+    "connectionId": "mocked-data-bitget-3",
+    "exchange": "bitget",
+    "label": "Mock BITGET 3",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": 0.000173,
+    "ccy": "BTC",
+    "timestamp": 1797396069955,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-61",
+    "connectionId": "mocked-data-okx-1",
+    "exchange": "okx",
+    "label": "Mock OKX 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "deposit",
+    "amount": 11195.36,
+    "ccy": "USDC",
+    "timestamp": 1797677744090,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-62",
+    "connectionId": "mocked-data-okx-1",
+    "exchange": "okx",
+    "label": "Mock OKX 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "withdrawal",
+    "amount": -4788.22,
+    "ccy": "USDT",
+    "timestamp": 1797851522205,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-63",
+    "connectionId": "mocked-data-okx-1",
+    "exchange": "okx",
+    "label": "Mock OKX 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": -11.1686,
+    "ccy": "USDC",
+    "timestamp": 1796455092961,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-64",
+    "connectionId": "mocked-data-okx-1",
+    "exchange": "okx",
+    "label": "Mock OKX 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": 13.1004,
+    "ccy": "USDT",
+    "timestamp": 1797790176566,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-65",
+    "connectionId": "mocked-data-okx-1",
+    "exchange": "okx",
+    "label": "Mock OKX 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "fee",
+    "amount": -11.5757,
+    "ccy": "USDT",
+    "timestamp": 1795688931222,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-66",
+    "connectionId": "mocked-data-okx-1",
+    "exchange": "okx",
+    "label": "Mock OKX 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "transfer",
+    "amount": -0.0088,
+    "ccy": "BTC",
+    "timestamp": 1795613274132,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-67",
+    "connectionId": "mocked-data-okx-1",
+    "exchange": "okx",
+    "label": "Mock OKX 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": 0.001286,
+    "ccy": "ETH",
+    "timestamp": 1797767805025,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-68",
+    "connectionId": "mocked-data-okx-1",
+    "exchange": "okx",
+    "label": "Mock OKX 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": 0.007849,
+    "ccy": "ETH",
+    "timestamp": 1793746815149,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-69",
+    "connectionId": "mocked-data-okx-1",
+    "exchange": "okx",
+    "label": "Mock OKX 1",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "transfer",
+    "amount": -0.04,
+    "ccy": "BTC",
+    "timestamp": 1795588782883,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-70",
+    "connectionId": "mocked-data-okx-2",
+    "exchange": "okx",
+    "label": "Mock OKX 2",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "deposit",
+    "amount": 0.0676,
+    "ccy": "BTC",
+    "timestamp": 1797842109696,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-71",
+    "connectionId": "mocked-data-okx-2",
+    "exchange": "okx",
+    "label": "Mock OKX 2",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "withdrawal",
+    "amount": -0.0348,
+    "ccy": "BTC",
+    "timestamp": 1797779631718,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-72",
+    "connectionId": "mocked-data-okx-2",
+    "exchange": "okx",
+    "label": "Mock OKX 2",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": -12.8419,
+    "ccy": "USDT",
+    "timestamp": 1796918509442,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-73",
+    "connectionId": "mocked-data-okx-2",
+    "exchange": "okx",
+    "label": "Mock OKX 2",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": 27.1025,
+    "ccy": "USDT",
+    "timestamp": 1796957518350,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-74",
+    "connectionId": "mocked-data-okx-2",
+    "exchange": "okx",
+    "label": "Mock OKX 2",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "fee",
+    "amount": -0.000221,
+    "ccy": "BTC",
+    "timestamp": 1795265230813,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-75",
+    "connectionId": "mocked-data-okx-2",
+    "exchange": "okx",
+    "label": "Mock OKX 2",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "transfer",
+    "amount": 2632.37,
+    "ccy": "USDT",
+    "timestamp": 1797469186527,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-76",
+    "connectionId": "mocked-data-okx-2",
+    "exchange": "okx",
+    "label": "Mock OKX 2",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": -13.4107,
+    "ccy": "USDC",
+    "timestamp": 1792816686887,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-77",
+    "connectionId": "mocked-data-okx-2",
+    "exchange": "okx",
+    "label": "Mock OKX 2",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": -0.000098,
+    "ccy": "BTC",
+    "timestamp": 1795415995042,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-78",
+    "connectionId": "mocked-data-okx-2",
+    "exchange": "okx",
+    "label": "Mock OKX 2",
+    "accountType": "uta",
+    "environment": "mainnet",
+    "type": "transfer",
+    "amount": -0.01,
+    "ccy": "BTC",
+    "timestamp": 1795727230893,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-79",
     "connectionId": "mocked-data-okx-3",
     "exchange": "okx",
     "label": "Mock OKX 3",
+    "accountType": "classic",
+    "environment": "mainnet",
     "type": "deposit",
-    "amount": 0.0483,
+    "amount": 0.254,
     "ccy": "BTC",
-    "timestamp": 1785882648135.743,
+    "timestamp": 1797741946877,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-80",
+    "connectionId": "mocked-data-okx-3",
+    "exchange": "okx",
+    "label": "Mock OKX 3",
+    "accountType": "classic",
+    "environment": "mainnet",
+    "type": "withdrawal",
+    "amount": -21.8817,
+    "ccy": "SOL",
+    "timestamp": 1797767002281,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-81",
+    "connectionId": "mocked-data-okx-3",
+    "exchange": "okx",
+    "label": "Mock OKX 3",
+    "accountType": "classic",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": 0.000448,
+    "ccy": "BTC",
+    "timestamp": 1795644385804,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-82",
+    "connectionId": "mocked-data-okx-3",
+    "exchange": "okx",
+    "label": "Mock OKX 3",
+    "accountType": "classic",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": 21.6914,
+    "ccy": "USDT",
+    "timestamp": 1797719127959,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-83",
+    "connectionId": "mocked-data-okx-3",
+    "exchange": "okx",
+    "label": "Mock OKX 3",
+    "accountType": "classic",
+    "environment": "mainnet",
+    "type": "fee",
+    "amount": -0.000509,
+    "ccy": "ETH",
+    "timestamp": 1797889393457,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-84",
+    "connectionId": "mocked-data-okx-3",
+    "exchange": "okx",
+    "label": "Mock OKX 3",
+    "accountType": "classic",
+    "environment": "mainnet",
+    "type": "transfer",
+    "amount": 3487.15,
+    "ccy": "USDT",
+    "timestamp": 1791535025309,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-85",
+    "connectionId": "mocked-data-okx-3",
+    "exchange": "okx",
+    "label": "Mock OKX 3",
+    "accountType": "classic",
+    "environment": "mainnet",
+    "type": "withdrawal",
+    "amount": -0.0477,
+    "ccy": "BTC",
+    "timestamp": 1797875414800,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-86",
+    "connectionId": "mocked-data-okx-3",
+    "exchange": "okx",
+    "label": "Mock OKX 3",
+    "accountType": "classic",
+    "environment": "mainnet",
+    "type": "deposit",
+    "amount": 0.1755,
+    "ccy": "BTC",
+    "timestamp": 1797297697612,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-87",
+    "connectionId": "mocked-data-okx-3",
+    "exchange": "okx",
+    "label": "Mock OKX 3",
+    "accountType": "classic",
+    "environment": "mainnet",
+    "type": "funding",
+    "amount": -8.1537,
+    "ccy": "USDT",
+    "timestamp": 1791633027368,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-88",
+    "connectionId": "mocked-data-okx-3",
+    "exchange": "okx",
+    "label": "Mock OKX 3",
+    "accountType": "classic",
+    "environment": "mainnet",
+    "type": "fee",
+    "amount": -0.000283,
+    "ccy": "BTC",
+    "timestamp": 1797339633010,
+    "raw": {
+      "mockData": true
+    }
+  },
+  {
+    "id": "bill-89",
+    "connectionId": "mocked-data-okx-3",
+    "exchange": "okx",
+    "label": "Mock OKX 3",
+    "accountType": "classic",
+    "environment": "mainnet",
+    "type": "deposit",
+    "amount": 0.1236,
+    "ccy": "BTC",
+    "timestamp": 1797165154227,
     "raw": {
       "mockData": true
     }
