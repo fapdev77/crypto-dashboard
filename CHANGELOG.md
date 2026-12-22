@@ -1,3 +1,10 @@
+# [2.71.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.70.0...v2.71.0) (2026-12-22)
+
+
+### Features
+
+* **hedge:** make future price simulator always visible with short coverage slider and scenario matrix ([dec2011](https://github.com/fapdev77/crypto-dashboard/commit/dec2011971f75c96415001a755cb34d186a0c0ea))
+
 # [2.70.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.69.0...v2.70.0) (2026-12-21)
 
 
