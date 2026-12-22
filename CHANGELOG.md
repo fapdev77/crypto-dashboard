@@ -1,3 +1,10 @@
+## [2.71.1](https://github.com/fapdev77/crypto-dashboard/compare/v2.71.0...v2.71.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **hedge-performance:** eliminate Today filter loading flicker and cache hourly updates ([d98db60](https://github.com/fapdev77/crypto-dashboard/commit/d98db606e18f9f1bb1a3c6055368c14d9e5e8f20))
+
 # [2.71.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.70.0...v2.71.0) (2026-12-22)
 
 
