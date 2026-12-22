@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import {
@@ -6,13 +6,9 @@ import {
   AlertTriangle,
   Calendar,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   Loader2,
   Minus,
-  RotateCcw,
   Shield,
-  SlidersHorizontal,
   Target,
   TrendingUp,
   Wallet,
@@ -20,7 +16,6 @@ import {
 import { AppTooltip } from '../../ui/Tooltip';
 import {
   computeHedgeExecutiveMetrics,
-  simulateHedgeFuturePrice,
   type AlphaVerdictTier,
   type BreakEvenAnalysis,
   type HedgeExecutiveMetrics,
@@ -29,6 +24,7 @@ import type {
   HedgePerformanceSummary,
   OpenInversePositionsNotice,
 } from '../../../utils/hedgePerformanceEngine';
+import { HedgeFutureSimulator } from './HedgeFutureSimulator';
 import { formatCoinAmount, formatUsdAmount } from './hedgePerformanceFormatters';
 
 interface Props {
@@ -37,8 +33,6 @@ interface Props {
   isPrivateMode: boolean;
   isLoading?: boolean;
 }
-
-const SHOCK_PRESETS = [-20, -10, -5, 5, 10, 20] as const;
 
 function formatPriceUsd(val: number | null): string {
   if (val === null || !Number.isFinite(val)) return '--';
@@ -63,12 +57,6 @@ function formatUsdShort(val: number | null): string {
   const safe = Math.abs(val) < 0.5 ? 0 : val;
   const sign = safe < 0 ? '-' : '';
   return `${sign}$${Math.round(Math.abs(safe)).toLocaleString('en-US')}`;
-}
-
-function formatInputPrice(val: number | null): string {
-  if (val === null || !Number.isFinite(val) || val <= 0) return '';
-  const decimals = val < 10 ? 4 : 2;
-  return Number(val.toFixed(decimals)).toString();
 }
 
 function formatSignedPct(val: number | null): string {
@@ -440,42 +428,8 @@ export const HedgePerformanceExecutiveCard = React.memo(function HedgePerformanc
     [summary, openPositionsNotice]
   );
 
-  const [isPlaygroundOpen, setIsPlaygroundOpen] = useState(false);
-  const [targetPriceInput, setTargetPriceInput] = useState<string>(() =>
-    formatInputPrice(metrics.currentPriceUsd)
-  );
-  const [includeOpenInPlayground, setIncludeOpenInPlayground] = useState<boolean>(
-    metrics.hasOpenPositions
-  );
-
-  useEffect(() => {
-    setTargetPriceInput(formatInputPrice(metrics.currentPriceUsd));
-  }, [metrics.coin, metrics.currentPriceUsd]);
-
-  useEffect(() => {
-    setIncludeOpenInPlayground(metrics.hasOpenPositions);
-  }, [metrics.coin, metrics.hasOpenPositions]);
-
-  const parsedTargetPrice = useMemo(() => {
-    const normalized = targetPriceInput.replace(/,/g, '.').trim();
-    const num = Number(normalized);
-    return Number.isFinite(num) && num > 0 ? num : 0;
-  }, [targetPriceInput]);
-
-  const simulation = useMemo(
-    () =>
-      simulateHedgeFuturePrice({
-        metrics,
-        targetPriceUsd: parsedTargetPrice,
-        includeOpenPositions: includeOpenInPlayground,
-      }),
-    [metrics, parsedTargetPrice, includeOpenInPlayground]
-  );
-
   const primaryVerdict = getTierPresentation(metrics.primaryVerdictTier, t);
-  const simVerdict = getTierPresentation(simulation.projectedVerdictTier, t);
   const PrimaryIcon = primaryVerdict.Icon;
-  const SimIcon = simVerdict.Icon;
 
   const coin = metrics.coin;
   const preferredBreakEvenPrice =
@@ -497,12 +451,6 @@ export const HedgePerformanceExecutiveCard = React.memo(function HedgePerformanc
     : t('hedgePro.hedgePerformance.executive.daysCount', '{{count}} day(s)', {
         count: metrics.durationDays,
       });
-
-  const handleApplyShockPct = (pct: number) => {
-    if (metrics.currentPriceUsd === null || metrics.currentPriceUsd <= 0) return;
-    const shocked = metrics.currentPriceUsd * (1 + pct / 100);
-    setTargetPriceInput(formatInputPrice(shocked));
-  };
 
   if (isLoading) {
     const isHourly = summary.granularity === 'hourly';
@@ -529,18 +477,6 @@ export const HedgePerformanceExecutiveCard = React.memo(function HedgePerformanc
               <span>{loadingText}</span>
             </span>
           </div>
-
-          <button
-            type="button"
-            disabled
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-elevated border border-line rounded-lg text-fg opacity-45 cursor-not-allowed whitespace-nowrap shrink-0 self-start lg:self-auto"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
-            <span>
-              {t('hedgePro.hedgePerformance.executive.playground.toggle', 'Future Price Simulator')}
-            </span>
-            <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          </button>
         </header>
 
         {/* Row 1: 3 Scenario Card Skeletons */}
@@ -628,6 +564,29 @@ export const HedgePerformanceExecutiveCard = React.memo(function HedgePerformanc
             ))}
           </div>
         </div>
+
+        {/* Row 4: Always-visible Simulator & Matrix Skeleton */}
+        <div className="bg-surface rounded-xl border border-line p-5 space-y-4 motion-safe:animate-pulse">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-line/60">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-line/70 shrink-0" />
+              <div className="space-y-1.5">
+                <div className="h-4 w-48 bg-line rounded" />
+                <div className="h-3 w-64 bg-line/60 rounded" />
+              </div>
+            </div>
+            <div className="h-8 w-52 bg-line/60 rounded-lg" />
+          </div>
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            <div className="h-16 bg-elevated/60 rounded-lg" />
+            <div className="h-16 bg-elevated/60 rounded-lg" />
+          </div>
+          <div className="space-y-2 pt-2">
+            {[0, 1, 2, 3, 4, 5, 6].map((row) => (
+              <div key={row} className="h-9 bg-elevated/50 rounded" />
+            ))}
+          </div>
+        </div>
       </section>
     );
   }
@@ -688,25 +647,6 @@ export const HedgePerformanceExecutiveCard = React.memo(function HedgePerformanc
               ({formatSignedPct(metrics.assetPriceChangePct)})
             </span>
           </div>
-
-          {/* Simulator toggle button */}
-          <button
-            type="button"
-            onClick={() => setIsPlaygroundOpen((prev) => !prev)}
-            aria-expanded={isPlaygroundOpen}
-            aria-controls="executive-future-playground"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-elevated border border-line rounded-lg text-fg hover:bg-line/50 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
-            <span>
-              {t('hedgePro.hedgePerformance.executive.playground.toggle', 'Future Price Simulator')}
-            </span>
-            {isPlaygroundOpen ? (
-              <ChevronUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            ) : (
-              <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            )}
-          </button>
         </div>
       </header>
 
@@ -1014,280 +954,12 @@ export const HedgePerformanceExecutiveCard = React.memo(function HedgePerformanc
         </div>
       </div>
 
-      {/* Expandable Future Price Playground */}
-      {isPlaygroundOpen && (
-        <div
-          id="executive-future-playground"
-          className="bg-surface border border-line rounded-xl p-5 space-y-4"
-        >
-          {/* Controls Strip */}
-          <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
-            <div className="flex flex-wrap items-end gap-3">
-              <label className="space-y-1 block">
-                <span className="block text-xs font-medium text-fg-muted">
-                  {t(
-                    'hedgePro.hedgePerformance.executive.playground.inputLabel',
-                    'Target Future {{coin}} Price (USD)',
-                    { coin }
-                  )}
-                </span>
-                <div className="relative flex items-center">
-                  <span className="absolute left-3 text-xs font-mono text-fg-muted pointer-events-none">
-                    $
-                  </span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="any"
-                    value={targetPriceInput}
-                    onChange={(e) => setTargetPriceInput(e.target.value)}
-                    aria-label={t(
-                      'hedgePro.hedgePerformance.executive.playground.inputLabel',
-                      'Target Future {{coin}} Price (USD)',
-                      { coin }
-                    )}
-                    className="w-40 pl-6 pr-3 py-1.5 text-sm font-mono tabular-nums bg-elevated border border-line rounded-lg text-fg focus:outline-none focus:ring-2 focus:ring-accent/50"
-                  />
-                </div>
-              </label>
-
-              {/* Quick % Presets */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                {SHOCK_PRESETS.map((pct) => (
-                  <button
-                    key={pct}
-                    type="button"
-                    disabled={metrics.currentPriceUsd === null || metrics.currentPriceUsd <= 0}
-                    onClick={() => handleApplyShockPct(pct)}
-                    className="px-2.5 py-1.5 text-xs font-mono tabular-nums bg-elevated border border-line rounded-lg text-fg hover:bg-line/50 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
-                  >
-                    {pct > 0 ? `+${pct}%` : `${pct}%`}
-                  </button>
-                ))}
-
-                {preferredBreakEvenPrice !== null && (
-                  <button
-                    type="button"
-                    onClick={() => setTargetPriceInput(formatInputPrice(preferredBreakEvenPrice))}
-                    className="px-2.5 py-1.5 text-xs font-medium bg-elevated border border-accent/40 text-accent rounded-lg hover:bg-accent/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                  >
-                    {t('hedgePro.hedgePerformance.executive.playground.breakEvenBtn', 'Break-Even')}
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  disabled={metrics.currentPriceUsd === null}
-                  onClick={() => setTargetPriceInput(formatInputPrice(metrics.currentPriceUsd))}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs bg-elevated border border-line text-fg-muted rounded-lg hover:text-fg hover:bg-line/50 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
-                >
-                  <RotateCcw className="w-3 h-3 shrink-0" aria-hidden="true" />
-                  <span>{t('hedgePro.hedgePerformance.executive.playground.resetBtn', 'Current')}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Open Positions Simulation Toggle */}
-            <label className="inline-flex items-center gap-2 text-xs text-fg select-none cursor-pointer">
-              <input
-                type="checkbox"
-                checked={includeOpenInPlayground}
-                disabled={!metrics.hasOpenPositions}
-                onChange={(e) => setIncludeOpenInPlayground(e.target.checked)}
-                className="w-4 h-4 rounded border-line accent-accent cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-              />
-              <span className={metrics.hasOpenPositions ? 'text-fg' : 'text-fg-muted'}>
-                {metrics.hasOpenPositions
-                  ? t(
-                      'hedgePro.hedgePerformance.executive.playground.includeOpenPositions',
-                      'Include open Coin-M positions ({{count}})',
-                      { count: metrics.openPositionsCount }
-                    )
-                  : t(
-                      'hedgePro.hedgePerformance.executive.playground.noOpenPositionsToggle',
-                      'No open Coin-M positions to simulate'
-                    )}
-              </span>
-            </label>
-          </div>
-
-          {/* Coin Depletion Warning */}
-          {simulation.isValid && simulation.isCoinDepleted && (
-            <div
-              role="alert"
-              className="border-t border-danger/40 pt-3 flex items-start gap-2 text-xs text-danger"
-            >
-              <AlertOctagon className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-              <span>
-                {t(
-                  'hedgePro.hedgePerformance.executive.playground.coinDepletedWarning',
-                  'Margin depletion warning: at {{price}}, projected Coin-M inverse losses consume the full available coin collateral.',
-                  { price: formatPriceUsd(simulation.targetPriceUsd) }
-                )}
-              </span>
-            </div>
-          )}
-
-          {/* Simulation Outputs */}
-          {!simulation.isValid ? (
-            <div className="text-xs text-fg-muted py-2 border-t border-line/60">
-              {t(
-                'hedgePro.hedgePerformance.executive.playground.invalidPrice',
-                'Enter a valid USD asset price above 0 to simulate future equity.'
-              )}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 border-t border-line/60 pt-4 gap-4 sm:gap-0 sm:divide-x divide-line/60">
-              {/* Sim Column 1: Target Price */}
-              <div className="sm:pr-4 space-y-2">
-                <div className="text-xs font-medium text-fg-muted">
-                  {t('hedgePro.hedgePerformance.executive.playground.simPriceTitle', 'Simulated Price')}
-                </div>
-                <div className="text-xl font-bold font-mono tabular-nums text-fg">
-                  {formatPriceUsd(simulation.targetPriceUsd)}
-                </div>
-                <div className="space-y-1 text-xs font-mono tabular-nums">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-sans text-fg-muted">
-                      {t('hedgePro.hedgePerformance.executive.playground.vsCurrentPrice', 'vs. Current Price')}
-                    </span>
-                    <span className={`font-semibold ${getSignedTone(simulation.priceChangeFromCurrentPct)}`}>
-                      {formatSignedPct(simulation.priceChangeFromCurrentPct)}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-sans text-fg-muted">
-                      {t('hedgePro.hedgePerformance.executive.playground.vsInitialPrice', 'vs. Period Open')}
-                    </span>
-                    <span className={`font-semibold ${getSignedTone(simulation.priceChangeFromInitialPct)}`}>
-                      {formatSignedPct(simulation.priceChangeFromInitialPct)}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Sim Column 2: Projected With Hedge */}
-              <div className="sm:px-4 space-y-2">
-                <div className="text-xs font-medium text-fg-muted">
-                  {t(
-                    'hedgePro.hedgePerformance.executive.playground.projectedWithHedge',
-                    'Projected With Hedge'
-                  )}
-                </div>
-                <div>
-                  <div className="text-xl font-bold font-mono tabular-nums text-fg">
-                    {mask(formatUsdAmount(simulation.projectedWithHedgeUsd))}
-                  </div>
-                  <div className="text-xs font-mono tabular-nums text-fg-muted">
-                    {mask(`${formatCoinAmount(simulation.projectedWithHedgeCoin, 8)} ${coin}`)}
-                  </div>
-                </div>
-                <div className="space-y-1 text-xs font-mono tabular-nums">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-sans text-fg-muted">
-                      {t('hedgePro.hedgePerformance.executive.vsInitialUsd', 'vs. Initial USD')}
-                    </span>
-                    <span className={`font-semibold ${getSignedTone(simulation.withHedgeVsInitialUsd)}`}>
-                      {mask(formatUsdAmount(simulation.withHedgeVsInitialUsd, true))} (
-                      {formatSignedPct(simulation.withHedgeVsInitialPct)})
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-sans text-fg-muted">
-                      {t('hedgePro.hedgePerformance.executive.playground.vsCurrentUsd', 'vs. Current USD')}
-                    </span>
-                    <span className={`font-semibold ${getSignedTone(simulation.withHedgeVsCurrentUsd)}`}>
-                      {mask(formatUsdAmount(simulation.withHedgeVsCurrentUsd, true))} (
-                      {formatSignedPct(simulation.withHedgeVsCurrentPct)})
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Sim Column 3: Projected Hold Only */}
-              <div className="sm:px-4 space-y-2">
-                <div className="text-xs font-medium text-fg-muted">
-                  {t(
-                    'hedgePro.hedgePerformance.executive.playground.projectedHold',
-                    'Projected Hold Only (Adj.)'
-                  )}
-                </div>
-                <div>
-                  <div className="text-xl font-bold font-mono tabular-nums text-fg">
-                    {mask(formatUsdAmount(simulation.projectedHoldUsd))}
-                  </div>
-                  <div className="text-xs font-mono tabular-nums text-fg-muted">
-                    {mask(`${formatCoinAmount(simulation.projectedHoldCoin, 8)} ${coin}`)}
-                  </div>
-                </div>
-                <div className="space-y-1 text-xs font-mono tabular-nums">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-sans text-fg-muted">
-                      {t('hedgePro.hedgePerformance.executive.vsInitialUsd', 'vs. Initial USD')}
-                    </span>
-                    <span className={`font-semibold ${getSignedTone(simulation.holdVsInitialUsd)}`}>
-                      {mask(formatUsdAmount(simulation.holdVsInitialUsd, true))} (
-                      {formatSignedPct(simulation.holdVsInitialPct)})
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Sim Column 4: Projected Alpha & Open Positions Evolution */}
-              <div className="sm:pl-4 space-y-2">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-medium text-fg-muted">
-                    {t(
-                      'hedgePro.hedgePerformance.executive.playground.projectedAlpha',
-                      'Projected Alpha vs. Hold'
-                    )}
-                  </span>
-                  <span className={`inline-flex items-center gap-1 font-semibold ${simVerdict.textClass}`}>
-                    <SimIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>{simVerdict.label}</span>
-                  </span>
-                </div>
-                <div>
-                  <div
-                    className={`text-xl font-bold font-mono tabular-nums ${getSignedTone(
-                      simulation.projectedAlphaUsd
-                    )}`}
-                  >
-                    {mask(formatUsdAmount(simulation.projectedAlphaUsd, true))}
-                  </div>
-                  <div
-                    className={`text-xs font-mono tabular-nums font-semibold ${getSignedTone(
-                      simulation.projectedAlphaCoin
-                    )}`}
-                  >
-                    {mask(`${formatCoinAmount(simulation.projectedAlphaCoin, 8, true)} ${coin}`)} (
-                    {formatSignedPct(simulation.projectedAlphaPct)})
-                  </div>
-                </div>
-                {simulation.includeOpenPositions && (
-                  <div className="pt-1 border-t border-line/60 flex items-center justify-between gap-2 text-xs font-mono tabular-nums">
-                    <span className="font-sans text-fg-muted">
-                      {t(
-                        'hedgePro.hedgePerformance.executive.playground.openStepDelta',
-                        'Open Pos. Delta'
-                      )}
-                    </span>
-                    <span
-                      className={`font-semibold ${getSignedTone(
-                        simulation.openPositionsStepDeltaCoin
-                      )}`}
-                    >
-                      {mask(
-                        `${formatCoinAmount(simulation.openPositionsStepDeltaCoin, 6, true)} ${coin}`
-                      )}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
+      {/* Always-visible Future Price Simulator & Scenario Matrix */}
+      <HedgeFutureSimulator
+        metrics={metrics}
+        isPrivateMode={isPrivateMode}
+        preferredBreakEvenPrice={preferredBreakEvenPrice}
+      />
     </section>
   );
 });

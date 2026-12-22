@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
+  buildHedgeScenarioMatrix,
   classifyAlphaVerdictTier,
+  computeActualShortCoverage,
   computeHedgeExecutiveMetrics,
   computeOpenInverseLinearCoefficients,
   simulateHedgeFuturePrice,
@@ -310,5 +312,136 @@ describe('computeHedgeExecutiveMetrics & break-even calculations', () => {
     expect(metrics.breakEvenRealized.status).toBe('unavailable');
     expect(metrics.breakEvenRealized.priceUsd).toBeNull();
     expect(metrics.realized.verdictTier).toBe('very-good');
+  });
+});
+
+describe('custom short coverage (0%-100%) & scenario matrix', () => {
+  it('reproduces exact inverse scenario matrix values for 20% protected short coverage', () => {
+    const summary = createSummaryFixture({
+      initialPriceUsd: 50000,
+      finalPriceUsd: 50000,
+      assetPriceChangePct: 0,
+      initialCoin: 1.0,
+      finalWithTradeCoin: 1.0,
+      finalHoldCoin: 1.0,
+      initialUsd: 50000,
+      finalWithTradeUsd: 50000,
+      finalHoldUsd: 50000,
+      alphaCoin: 0,
+      alphaCoinPct: 0,
+      alphaUsd: 0,
+      alphaUsdPct: 0,
+    });
+
+    const metrics = computeHedgeExecutiveMetrics({
+      summary,
+      openPositionsNotice: createEmptyOpenNotice(),
+    });
+
+    const rows = buildHedgeScenarioMatrix({
+      metrics,
+      includeOpenPositions: false,
+      customShortCoveragePct: 20,
+      simulatedPriceUsd: 50000,
+    });
+
+    expect(rows).toHaveLength(7);
+    const down30 = rows.find((r) => r.scenarioPct === -30)!;
+    expect(down30.priceUsd).toBeCloseTo(35000, 2);
+    expect(down30.hedgeUsd).toBeCloseTo(38000, 2);
+    expect(down30.hedgeUsdPct).toBeCloseTo(-24, 2);
+    expect(down30.hedgeCoin).toBeCloseTo(38000 / 35000, 6);
+    expect(down30.holdUsd).toBeCloseTo(35000, 2);
+    expect(down30.holdUsdPct).toBeCloseTo(-30, 2);
+    expect(down30.hedgeEffectUsd).toBeCloseTo(3000, 2);
+
+    const flat = rows.find((r) => r.scenarioPct === 0)!;
+    expect(flat.isCurrent).toBe(true);
+    expect(flat.hedgeUsd).toBeCloseTo(50000, 2);
+    expect(flat.hedgeEffectUsd).toBeCloseTo(0, 2);
+
+    const up20 = rows.find((r) => r.scenarioPct === 20)!;
+    expect(up20.priceUsd).toBeCloseTo(60000, 2);
+    expect(up20.hedgeUsd).toBeCloseTo(58000, 2);
+    expect(up20.hedgeUsdPct).toBeCloseTo(16, 2);
+    expect(up20.hedgeCoin).toBeCloseTo(58000 / 60000, 6);
+    expect(up20.hedgeEffectUsd).toBeCloseTo(-2000, 2);
+  });
+
+  it('locks exact USD equity at 100% custom short and matches Hold at 0% custom short', () => {
+    const summary = createSummaryFixture({
+      initialPriceUsd: 50000,
+      finalPriceUsd: 50000,
+      initialCoin: 1.0,
+      finalWithTradeCoin: 1.0,
+      finalHoldCoin: 1.0,
+      initialUsd: 50000,
+      finalWithTradeUsd: 50000,
+      finalHoldUsd: 50000,
+      alphaCoin: 0,
+      alphaCoinPct: 0,
+      alphaUsd: 0,
+      alphaUsdPct: 0,
+    });
+    const metrics = computeHedgeExecutiveMetrics({
+      summary,
+      openPositionsNotice: createEmptyOpenNotice(),
+    });
+
+    const fullHedgeDrop = simulateHedgeFuturePrice({
+      metrics,
+      targetPriceUsd: 25000,
+      includeOpenPositions: false,
+      customShortCoveragePct: 100,
+    });
+    expect(fullHedgeDrop.projectedWithHedgeUsd).toBeCloseTo(50000, 2);
+    expect(fullHedgeDrop.projectedWithHedgeCoin).toBeCloseTo(2.0, 6);
+    expect(fullHedgeDrop.appliedShortCoveragePct).toBe(100);
+
+    const unhedgedDrop = simulateHedgeFuturePrice({
+      metrics,
+      targetPriceUsd: 25000,
+      includeOpenPositions: false,
+      customShortCoveragePct: 0,
+    });
+    expect(unhedgedDrop.projectedWithHedgeUsd).toBeCloseTo(25000, 2);
+    expect(unhedgedDrop.projectedWithHedgeCoin).toBeCloseTo(1.0, 6);
+    expect(unhedgedDrop.projectedAlphaUsd).toBeCloseTo(0, 2);
+  });
+
+  it('computes actual short coverage percentage and inserts current/simulated rows when off-preset', () => {
+    const item = makeOpenPositionItem({
+      sizeCoin: 0.5,
+      notionalUsd: 25000,
+      protectedUsd: 25000,
+    });
+    const openNotice: OpenInversePositionsNotice = {
+      ...createEmptyOpenNotice(),
+      count: 1,
+      totalNotionalUsd: 25000,
+      totalProtectedUsd: 25000,
+      items: [item],
+    };
+    const summary = createSummaryFixture({
+      initialPriceUsd: 50000,
+      finalPriceUsd: 52500, // +5% (not on 10% preset grid)
+      finalWithTradeCoin: 1.0,
+      finalWithTradeUsd: 52500,
+    });
+
+    const metrics = computeHedgeExecutiveMetrics({ summary, openPositionsNotice: openNotice });
+    const coverage = computeActualShortCoverage(metrics, true);
+    // 25,000 / 52,500 = 47.62% -> rounds to 48%
+    expect(coverage.pct).toBe(48);
+    expect(coverage.protectedUsd).toBeCloseTo(25000, 2);
+
+    const rows = buildHedgeScenarioMatrix({
+      metrics,
+      includeOpenPositions: true,
+      simulatedPriceUsd: 57500, // +15% (not on preset grid)
+    });
+    expect(rows).toHaveLength(9);
+    expect(rows.some((r) => r.isCurrent && Math.abs(r.priceUsd - 52500) < 0.01)).toBe(true);
+    expect(rows.some((r) => r.isSimulated && Math.abs(r.priceUsd - 57500) < 0.01)).toBe(true);
   });
 });

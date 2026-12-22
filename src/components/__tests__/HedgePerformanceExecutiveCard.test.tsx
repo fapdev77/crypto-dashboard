@@ -138,16 +138,16 @@ describe('HedgePerformanceExecutiveCard', () => {
     ).toBeInTheDocument();
 
     // USD Change & Asset Change percentages prominently rendered
-    expect(screen.getByText('-10.00%')).toBeInTheDocument();
-    expect(screen.getByText('-6.40%')).toBeInTheDocument();
-    expect(screen.getByText('-4.60%')).toBeInTheDocument();
-    expect(screen.getByText('+4.00%')).toBeInTheDocument();
-    expect(screen.getByText('+6.00%')).toBeInTheDocument();
+    expect(screen.getAllByText('-10.00%').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('-6.40%').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('-4.60%').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('+4.00%').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('+6.00%').length).toBeGreaterThanOrEqual(1);
 
     // Final USD values rendered in cards
-    expect(screen.getByText('$45,000.00')).toBeInTheDocument();
-    expect(screen.getByText('$46,800.00')).toBeInTheDocument();
-    expect(screen.getByText('$47,700.00')).toBeInTheDocument();
+    expect(screen.getAllByText('$45,000.00').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('$46,800.00').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('$47,700.00').length).toBeGreaterThanOrEqual(1);
 
     // Primary verdict shows Very Good + Total impact (+$2,700.00) + Realized impact (+$1,800.00)
     const primaryVerdict = screen.getByTestId('executive-primary-verdict');
@@ -162,7 +162,7 @@ describe('HedgePerformanceExecutiveCard', () => {
     expect(screen.getByText('$48,076.92')).toBeInTheDocument();
   });
 
-  it('expands the Future Price Playground, applies presets/break-even, and toggles open positions', () => {
+  it('renders the Future Price Simulator always visible with slider, presets, open toggle, and interactive scenario matrix', () => {
     renderCard(
       <HedgePerformanceExecutiveCard
         summary={summaryFixture}
@@ -171,11 +171,10 @@ describe('HedgePerformanceExecutiveCard', () => {
       />
     );
 
-    // Collapsed by default
-    expect(screen.queryByText('Simulated Price')).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /Future Price Simulator/i }));
+    // No toggle button in header; simulator is always visible by default
+    expect(screen.queryByRole('button', { name: /Future Price Simulator/i })).not.toBeInTheDocument();
     expect(screen.getByText('Simulated Price')).toBeInTheDocument();
+    expect(screen.getByTestId('hedge-scenario-matrix')).toBeInTheDocument();
 
     // Click +20% preset -> 45000 * 1.2 = 54000
     fireEvent.click(screen.getByRole('button', { name: '+20%' }));
@@ -189,7 +188,20 @@ describe('HedgePerformanceExecutiveCard', () => {
     const checkbox = screen.getByRole('checkbox');
     expect(checkbox).toBeChecked();
     fireEvent.click(checkbox);
-    expect(screen.getByText('$56,160.00')).toBeInTheDocument();
+    expect(screen.getAllByText('$56,160.00').length).toBeGreaterThanOrEqual(1);
+
+    // Drag short coverage slider to 100% (locks equity at current spot price $45,000 * 1.04 = $46,800.00)
+    const slider = screen.getByRole('slider', { name: /Short Protection Coverage/i });
+    fireEvent.change(slider, { target: { value: '100' } });
+    expect(slider).toHaveValue('100');
+    expect(screen.getAllByText('$46,800.00').length).toBeGreaterThanOrEqual(2);
+    expect(
+      screen.getByText(/Simulating 100% short protection locked at current spot price/i)
+    ).toBeInTheDocument();
+
+    // Clicking a scenario matrix row updates the target price input (e.g. -30% -> $35,000)
+    fireEvent.click(screen.getAllByText('-30.00%')[0]);
+    expect(input.value).toBe('35000');
   });
 
   it('masks balances and USD equity in Privacy Mode while keeping market prices and percentages visible', () => {
@@ -208,7 +220,7 @@ describe('HedgePerformanceExecutiveCard', () => {
 
     // Market prices & percentages remain visible
     expect(screen.getByText('$48,076.92')).toBeInTheDocument();
-    expect(screen.getByText('-10.00%')).toBeInTheDocument();
+    expect(screen.getAllByText('-10.00%').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByTestId('executive-primary-verdict')).toHaveTextContent('+6.00%');
   });
 
@@ -246,7 +258,7 @@ describe('HedgePerformanceExecutiveCard', () => {
     const loadingRegion = screen.getByTestId('executive-summary-loading');
     expect(loadingRegion).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByText('Fetching daily UTC prices...')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Future Price Simulator/i })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /Future Price Simulator/i })).not.toBeInTheDocument();
 
     // No stale USD/percentage figures should leak while loading
     expect(screen.queryByText('$50,000.00')).not.toBeInTheDocument();

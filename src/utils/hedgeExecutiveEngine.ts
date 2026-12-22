@@ -106,6 +106,67 @@ export interface FutureSimulationResult {
   projectedAlphaPct: number | null;
   projectedVerdictTier: AlphaVerdictTier;
   isCoinDepleted: boolean;
+  appliedShortCoveragePct: number | null;
+}
+
+export interface ShortCoverageSnapshot {
+  pct: number;
+  rawPct: number;
+  protectedUsd: number;
+  exposedUsd: number;
+  equityUsd: number;
+}
+
+export interface HedgeScenarioMatrixRow {
+  key: string;
+  scenarioPct: number;
+  priceUsd: number;
+  isCurrent: boolean;
+  isSimulated: boolean;
+  hedgeUsd: number;
+  hedgeUsdPct: number | null;
+  hedgeCoin: number;
+  hedgeCoinPct: number | null;
+  holdUsd: number;
+  holdUsdPct: number | null;
+  holdCoin: number;
+  holdCoinPct: number;
+  hedgeEffectUsd: number;
+  hedgeEffectCoin: number;
+  isCoinDepleted: boolean;
+}
+
+export const SCENARIO_MATRIX_PRESETS = [-30, -20, -10, 0, 10, 20, 30] as const;
+
+export function computeActualShortCoverage(
+  metrics: HedgeExecutiveMetrics,
+  includeOpenPositions: boolean
+): ShortCoverageSnapshot {
+  const applyOpen = includeOpenPositions && metrics.hasOpenPositions;
+  const equityUsd = Math.max(
+    0,
+    (applyOpen ? metrics.withOpenPositions.usd : metrics.realized.usd) ?? 0
+  );
+  if (!applyOpen || equityUsd <= 0) {
+    return {
+      pct: 0,
+      rawPct: 0,
+      protectedUsd: 0,
+      exposedUsd: equityUsd,
+      equityUsd,
+    };
+  }
+  const protectedUsd = Math.max(0, metrics.openLockedUsdOffset);
+  const rawPct = (protectedUsd / equityUsd) * 100;
+  const pct = Math.min(100, Math.max(0, Math.round(rawPct)));
+  const exposedUsd = Math.max(0, equityUsd - protectedUsd);
+  return {
+    pct,
+    rawPct,
+    protectedUsd,
+    exposedUsd,
+    equityUsd,
+  };
 }
 
 export function classifyAlphaVerdictTier(alphaPct: number | null): AlphaVerdictTier {
@@ -431,9 +492,17 @@ export function simulateHedgeFuturePrice(params: {
   metrics: HedgeExecutiveMetrics;
   targetPriceUsd: number;
   includeOpenPositions: boolean;
+  customShortCoveragePct?: number | null;
 }): FutureSimulationResult {
-  const { metrics, targetPriceUsd, includeOpenPositions } = params;
+  const { metrics, targetPriceUsd, includeOpenPositions, customShortCoveragePct } = params;
   const applyOpen = includeOpenPositions && metrics.hasOpenPositions;
+  const useCustomCoverage =
+    customShortCoveragePct !== undefined &&
+    customShortCoveragePct !== null &&
+    Number.isFinite(customShortCoveragePct);
+  const clampedCoveragePct = useCustomCoverage
+    ? Math.min(100, Math.max(0, customShortCoveragePct))
+    : null;
 
   if (!Number.isFinite(targetPriceUsd) || targetPriceUsd <= 0) {
     return {
@@ -461,6 +530,7 @@ export function simulateHedgeFuturePrice(params: {
       projectedAlphaPct: null,
       projectedVerdictTier: 'neutral',
       isCoinDepleted: false,
+      appliedShortCoveragePct: clampedCoveragePct,
     };
   }
 
@@ -484,17 +554,34 @@ export function simulateHedgeFuturePrice(params: {
       ? (holdVsInitialUsd / metrics.initialUsd) * 100
       : null;
 
-  const projectedWithHedgeCoin = applyOpen
-    ? metrics.openFloatingSlopeCoin + metrics.openLockedUsdOffset / targetPriceUsd
-    : metrics.realized.coin;
+  const baseCoin = applyOpen ? metrics.withOpenPositions.coin : metrics.realized.coin;
+  let projectedWithHedgeCoin: number;
+  let projectedWithHedgeUsdRaw: number;
+  let isCoinDepleted = false;
 
-  const isCoinDepleted = applyOpen && projectedWithHedgeCoin <= 1e-12;
-  const clampedCoin = isCoinDepleted ? 0 : projectedWithHedgeCoin;
-  const projectedWithHedgeUsd = isCoinDepleted
-    ? 0
-    : applyOpen
+  if (clampedCoveragePct !== null) {
+    const anchorPrice =
+      metrics.currentPriceUsd !== null && metrics.currentPriceUsd > 0
+        ? metrics.currentPriceUsd
+        : targetPriceUsd;
+    const ratio = clampedCoveragePct / 100;
+    const lockedUsd = baseCoin * anchorPrice * ratio;
+    const floatingSlope = baseCoin * (1 - ratio);
+    projectedWithHedgeCoin = floatingSlope + lockedUsd / targetPriceUsd;
+    projectedWithHedgeUsdRaw = floatingSlope * targetPriceUsd + lockedUsd;
+    isCoinDepleted = baseCoin > 0 && projectedWithHedgeCoin <= 1e-12;
+  } else {
+    projectedWithHedgeCoin = applyOpen
+      ? metrics.openFloatingSlopeCoin + metrics.openLockedUsdOffset / targetPriceUsd
+      : metrics.realized.coin;
+    isCoinDepleted = applyOpen && projectedWithHedgeCoin <= 1e-12;
+    projectedWithHedgeUsdRaw = applyOpen
       ? metrics.openFloatingSlopeCoin * targetPriceUsd + metrics.openLockedUsdOffset
-      : clampedCoin * targetPriceUsd;
+      : projectedWithHedgeCoin * targetPriceUsd;
+  }
+
+  const clampedCoin = isCoinDepleted ? 0 : projectedWithHedgeCoin;
+  const projectedWithHedgeUsd = isCoinDepleted ? 0 : projectedWithHedgeUsdRaw;
 
   const withHedgeVsInitialUsd =
     metrics.initialUsd !== null ? projectedWithHedgeUsd - metrics.initialUsd : null;
@@ -511,14 +598,20 @@ export function simulateHedgeFuturePrice(params: {
       ? (withHedgeVsCurrentUsd / currentBaselineUsd) * 100
       : null;
 
-  const openPositionsTotalUnrealizedCoin = applyOpen
-    ? projectedWithHedgeCoin - metrics.realized.coin
-    : 0;
+  const openPositionsTotalUnrealizedCoin =
+    clampedCoveragePct !== null
+      ? projectedWithHedgeCoin - baseCoin
+      : applyOpen
+        ? projectedWithHedgeCoin - metrics.realized.coin
+        : 0;
   const openPositionsTotalUnrealizedUsd = openPositionsTotalUnrealizedCoin * targetPriceUsd;
 
-  const openPositionsStepDeltaCoin = applyOpen
-    ? projectedWithHedgeCoin - metrics.withOpenPositions.coin
-    : 0;
+  const openPositionsStepDeltaCoin =
+    clampedCoveragePct !== null
+      ? projectedWithHedgeCoin - baseCoin
+      : applyOpen
+        ? projectedWithHedgeCoin - metrics.withOpenPositions.coin
+        : 0;
   const openPositionsStepDeltaUsd = openPositionsStepDeltaCoin * targetPriceUsd;
 
   const projectedAlphaCoin = clampedCoin - projectedHoldCoin;
@@ -536,7 +629,7 @@ export function simulateHedgeFuturePrice(params: {
     includeOpenPositions: applyOpen,
     priceChangeFromCurrentPct,
     priceChangeFromInitialPct,
-    projectedHoldCoin: clampedCoin === 0 && applyOpen ? projectedHoldCoin : projectedHoldCoin,
+    projectedHoldCoin,
     projectedHoldUsd,
     holdVsInitialUsd,
     holdVsInitialPct,
@@ -555,5 +648,122 @@ export function simulateHedgeFuturePrice(params: {
     projectedAlphaPct,
     projectedVerdictTier: classifyAlphaVerdictTier(projectedAlphaPct),
     isCoinDepleted,
+    appliedShortCoveragePct: clampedCoveragePct,
   };
+}
+
+export function buildHedgeScenarioMatrix(params: {
+  metrics: HedgeExecutiveMetrics;
+  includeOpenPositions: boolean;
+  customShortCoveragePct?: number | null;
+  simulatedPriceUsd?: number | null;
+}): HedgeScenarioMatrixRow[] {
+  const { metrics, includeOpenPositions, customShortCoveragePct, simulatedPriceUsd } = params;
+  const anchorPrice =
+    metrics.initialPriceUsd !== null && Number.isFinite(metrics.initialPriceUsd) && metrics.initialPriceUsd > 0
+      ? metrics.initialPriceUsd
+      : metrics.currentPriceUsd !== null && Number.isFinite(metrics.currentPriceUsd) && metrics.currentPriceUsd > 0
+        ? metrics.currentPriceUsd
+        : null;
+
+  if (anchorPrice === null) return [];
+
+  const baselineUsd =
+    metrics.initialUsd !== null && Number.isFinite(metrics.initialUsd) && metrics.initialUsd > 0
+      ? metrics.initialUsd
+      : metrics.hold.coin > 0
+        ? metrics.hold.coin * anchorPrice
+        : null;
+
+  const isSamePrice = (a: number, b: number) =>
+    Math.abs(a - b) / Math.max(a, b, 1) < 0.0005;
+
+  const candidates: Array<{ key: string; priceUsd: number; scenarioPct: number }> =
+    SCENARIO_MATRIX_PRESETS.map((pct) => ({
+      key: `preset-${pct}`,
+      priceUsd: anchorPrice * (1 + pct / 100),
+      scenarioPct: pct,
+    }));
+
+  if (
+    metrics.currentPriceUsd !== null &&
+    Number.isFinite(metrics.currentPriceUsd) &&
+    metrics.currentPriceUsd > 0 &&
+    !candidates.some((c) => isSamePrice(c.priceUsd, metrics.currentPriceUsd!))
+  ) {
+    candidates.push({
+      key: 'current',
+      priceUsd: metrics.currentPriceUsd,
+      scenarioPct: ((metrics.currentPriceUsd - anchorPrice) / anchorPrice) * 100,
+    });
+  }
+
+  if (
+    simulatedPriceUsd !== undefined &&
+    simulatedPriceUsd !== null &&
+    Number.isFinite(simulatedPriceUsd) &&
+    simulatedPriceUsd > 0 &&
+    !candidates.some((c) => isSamePrice(c.priceUsd, simulatedPriceUsd))
+  ) {
+    candidates.push({
+      key: 'simulated',
+      priceUsd: simulatedPriceUsd,
+      scenarioPct: ((simulatedPriceUsd - anchorPrice) / anchorPrice) * 100,
+    });
+  }
+
+  candidates.sort((a, b) => a.priceUsd - b.priceUsd);
+
+  return candidates.map((entry) => {
+    const sim = simulateHedgeFuturePrice({
+      metrics,
+      targetPriceUsd: entry.priceUsd,
+      includeOpenPositions,
+      customShortCoveragePct,
+    });
+
+    const isCurrent =
+      metrics.currentPriceUsd !== null &&
+      metrics.currentPriceUsd > 0 &&
+      isSamePrice(entry.priceUsd, metrics.currentPriceUsd);
+
+    const isSimulated =
+      simulatedPriceUsd !== undefined &&
+      simulatedPriceUsd !== null &&
+      simulatedPriceUsd > 0 &&
+      isSamePrice(entry.priceUsd, simulatedPriceUsd) &&
+      !isCurrent;
+
+    const hedgeUsdPct =
+      baselineUsd !== null && baselineUsd > 0
+        ? ((sim.projectedWithHedgeUsd - baselineUsd) / baselineUsd) * 100
+        : null;
+    const holdUsdPct =
+      baselineUsd !== null && baselineUsd > 0
+        ? ((sim.projectedHoldUsd - baselineUsd) / baselineUsd) * 100
+        : null;
+    const hedgeCoinPct =
+      metrics.hold.coin > 0
+        ? ((sim.projectedWithHedgeCoin - metrics.hold.coin) / metrics.hold.coin) * 100
+        : null;
+
+    return {
+      key: entry.key,
+      scenarioPct: entry.scenarioPct,
+      priceUsd: entry.priceUsd,
+      isCurrent,
+      isSimulated,
+      hedgeUsd: sim.projectedWithHedgeUsd,
+      hedgeUsdPct,
+      hedgeCoin: sim.projectedWithHedgeCoin,
+      hedgeCoinPct,
+      holdUsd: sim.projectedHoldUsd,
+      holdUsdPct,
+      holdCoin: sim.projectedHoldCoin,
+      holdCoinPct: 0,
+      hedgeEffectUsd: sim.projectedAlphaUsd,
+      hedgeEffectCoin: sim.projectedAlphaCoin,
+      isCoinDepleted: sim.isCoinDepleted,
+    };
+  });
 }
