@@ -40,6 +40,7 @@ export function HedgePerformance() {
     priceSourceUsed,
     isLoading,
     isLoadingPrices,
+    isLoadingPriceSkeleton,
     isSyncing,
     error,
   } = useHedgePerformance(filters);
@@ -344,7 +345,7 @@ export function HedgePerformance() {
             summary={summary}
             openPositionsNotice={openPositionsNotice}
             isPrivateMode={isPrivateMode}
-            isLoading={isLoadingPrices}
+            isLoading={isLoadingPriceSkeleton}
           />
           <HedgePerformanceCharts
             dailyRows={dailyRows}
