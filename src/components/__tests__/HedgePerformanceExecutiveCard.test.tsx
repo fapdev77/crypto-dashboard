@@ -174,6 +174,16 @@ describe('HedgePerformanceExecutiveCard', () => {
     // No toggle button in header; simulator is always visible by default
     expect(screen.queryByRole('button', { name: /Future Price Simulator/i })).not.toBeInTheDocument();
     expect(screen.getByText('Simulated Price')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, el) => el?.tagName === 'SPAN' && el.textContent === 'vs. Current Price ($45,000.00)'
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, el) => el?.tagName === 'SPAN' && el.textContent === 'vs. Period Open ($50,000.00)'
+      )
+    ).toBeInTheDocument();
     expect(screen.getByTestId('hedge-scenario-matrix')).toBeInTheDocument();
 
     // Click +20% preset -> 45000 * 1.2 = 54000
@@ -220,6 +230,16 @@ describe('HedgePerformanceExecutiveCard', () => {
 
     // Market prices & percentages remain visible
     expect(screen.getByText('$48,076.92')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, el) => el?.tagName === 'SPAN' && el.textContent === 'vs. Current Price ($45,000.00)'
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, el) => el?.tagName === 'SPAN' && el.textContent === 'vs. Period Open ($50,000.00)'
+      )
+    ).toBeInTheDocument();
     expect(screen.getAllByText('-10.00%').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByTestId('executive-primary-verdict')).toHaveTextContent('+6.00%');
   });

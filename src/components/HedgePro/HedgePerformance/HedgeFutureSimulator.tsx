@@ -514,28 +514,38 @@ export const HedgeFutureSimulator = React.memo(function HedgeFutureSimulator({
               {formatPriceUsd(simulation.targetPriceUsd)}
             </div>
             <div className="space-y-1 text-xs font-mono tabular-nums">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-sans text-fg-muted">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-sans text-fg-muted min-w-0">
                   {t(
                     'hedgePro.hedgePerformance.executive.playground.vsCurrentPrice',
                     'vs. Current Price'
                   )}
+                  {metrics.currentPriceUsd !== null && Number.isFinite(metrics.currentPriceUsd) && (
+                    <span className="font-mono tabular-nums whitespace-nowrap">
+                      {` (${formatPriceUsd(metrics.currentPriceUsd)})`}
+                    </span>
+                  )}
                 </span>
                 <span
-                  className={`font-semibold ${getSignedTone(simulation.priceChangeFromCurrentPct)}`}
+                  className={`font-semibold shrink-0 whitespace-nowrap ${getSignedTone(simulation.priceChangeFromCurrentPct)}`}
                 >
                   {formatSignedPct(simulation.priceChangeFromCurrentPct)}
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-sans text-fg-muted">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-sans text-fg-muted min-w-0">
                   {t(
                     'hedgePro.hedgePerformance.executive.playground.vsInitialPrice',
                     'vs. Period Open'
                   )}
+                  {metrics.initialPriceUsd !== null && Number.isFinite(metrics.initialPriceUsd) && (
+                    <span className="font-mono tabular-nums whitespace-nowrap">
+                      {` (${formatPriceUsd(metrics.initialPriceUsd)})`}
+                    </span>
+                  )}
                 </span>
                 <span
-                  className={`font-semibold ${getSignedTone(simulation.priceChangeFromInitialPct)}`}
+                  className={`font-semibold shrink-0 whitespace-nowrap ${getSignedTone(simulation.priceChangeFromInitialPct)}`}
                 >
                   {formatSignedPct(simulation.priceChangeFromInitialPct)}
                 </span>
