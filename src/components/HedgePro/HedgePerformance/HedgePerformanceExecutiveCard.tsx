@@ -32,6 +32,8 @@ interface Props {
   openPositionsNotice: OpenInversePositionsNotice;
   isPrivateMode: boolean;
   isLoading?: boolean;
+  onRefreshCurrentPrice?: () => void;
+  isRefreshingPrice?: boolean;
 }
 
 function formatPriceUsd(val: number | null): string {
@@ -419,6 +421,8 @@ export const HedgePerformanceExecutiveCard = React.memo(function HedgePerformanc
   openPositionsNotice,
   isPrivateMode,
   isLoading = false,
+  onRefreshCurrentPrice,
+  isRefreshingPrice = false,
 }: Props) {
   const { t } = useTranslation();
   const mask = (text: string) => (isPrivateMode ? '****' : text);
@@ -959,6 +963,8 @@ export const HedgePerformanceExecutiveCard = React.memo(function HedgePerformanc
         metrics={metrics}
         isPrivateMode={isPrivateMode}
         preferredBreakEvenPrice={preferredBreakEvenPrice}
+        onRefreshCurrentPrice={onRefreshCurrentPrice}
+        isRefreshingPrice={isRefreshingPrice}
       />
     </section>
   );

@@ -184,6 +184,20 @@ describe('historicalDailyPrice (1H UTC hourly candles)', () => {
     expect(second.pricesByHour['2026-12-22T02:00Z'].close).toBe(91450);
     expect(mockHybridFetch).toHaveBeenCalledTimes(1);
     expect(mockGetUsdPrice).toHaveBeenCalledTimes(1);
+
+    // Explicit manual refresh bypasses the 60s open-hour cache and picks up the latest price
+    mockGetUsdPrice.mockResolvedValue(91600);
+    const refreshed = await fetchHistoricalHourlyPrices({
+      coin: 'BTC',
+      dayStartMidnightMs,
+      endTimeMs: hour2Ms,
+      preferredExchange: 'bybit',
+      bypassLiveCache: true,
+    });
+
+    expect(refreshed.pricesByHour['2026-12-22T02:00Z'].close).toBe(91600);
+    expect(mockHybridFetch).toHaveBeenCalledTimes(2);
+    expect(mockGetUsdPrice).toHaveBeenCalledTimes(2);
   });
 });
 

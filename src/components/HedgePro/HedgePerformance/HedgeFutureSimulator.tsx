@@ -23,6 +23,8 @@ interface HedgeFutureSimulatorProps {
   metrics: HedgeExecutiveMetrics;
   isPrivateMode: boolean;
   preferredBreakEvenPrice: number | null;
+  onRefreshCurrentPrice?: () => void;
+  isRefreshingPrice?: boolean;
 }
 
 const SHOCK_PRESETS = [-30, -20, -10, 10, 20, 30] as const;
@@ -102,6 +104,8 @@ export const HedgeFutureSimulator = React.memo(function HedgeFutureSimulator({
   metrics,
   isPrivateMode,
   preferredBreakEvenPrice,
+  onRefreshCurrentPrice,
+  isRefreshingPrice = false,
 }: HedgeFutureSimulatorProps) {
   const { t } = useTranslation();
   const mask = (text: string) => (isPrivateMode ? '****' : text);
@@ -356,11 +360,22 @@ export const HedgeFutureSimulator = React.memo(function HedgeFutureSimulator({
 
               <button
                 type="button"
-                disabled={metrics.currentPriceUsd === null}
-                onClick={() => setTargetPriceInput(formatInputPrice(metrics.currentPriceUsd))}
+                disabled={
+                  (metrics.currentPriceUsd === null && !onRefreshCurrentPrice) || isRefreshingPrice
+                }
+                aria-busy={isRefreshingPrice || undefined}
+                onClick={() => {
+                  if (metrics.currentPriceUsd !== null) {
+                    setTargetPriceInput(formatInputPrice(metrics.currentPriceUsd));
+                  }
+                  onRefreshCurrentPrice?.();
+                }}
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs bg-elevated border border-line text-fg-muted rounded-lg hover:text-fg hover:bg-line/50 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
               >
-                <RotateCcw className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <RotateCcw
+                  className={`w-3 h-3 shrink-0 ${isRefreshingPrice ? 'animate-spin' : ''}`}
+                  aria-hidden="true"
+                />
                 <span>
                   {t('hedgePro.hedgePerformance.executive.playground.resetBtn', 'Current')}
                 </span>
@@ -514,28 +529,38 @@ export const HedgeFutureSimulator = React.memo(function HedgeFutureSimulator({
               {formatPriceUsd(simulation.targetPriceUsd)}
             </div>
             <div className="space-y-1 text-xs font-mono tabular-nums">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-sans text-fg-muted">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-sans text-fg-muted min-w-0">
                   {t(
                     'hedgePro.hedgePerformance.executive.playground.vsCurrentPrice',
                     'vs. Current Price'
                   )}
+                  {metrics.currentPriceUsd !== null && Number.isFinite(metrics.currentPriceUsd) && (
+                    <span className="font-mono tabular-nums whitespace-nowrap">
+                      {` (${formatPriceUsd(metrics.currentPriceUsd)})`}
+                    </span>
+                  )}
                 </span>
                 <span
-                  className={`font-semibold ${getSignedTone(simulation.priceChangeFromCurrentPct)}`}
+                  className={`font-semibold shrink-0 whitespace-nowrap ${getSignedTone(simulation.priceChangeFromCurrentPct)}`}
                 >
                   {formatSignedPct(simulation.priceChangeFromCurrentPct)}
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-sans text-fg-muted">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-sans text-fg-muted min-w-0">
                   {t(
                     'hedgePro.hedgePerformance.executive.playground.vsInitialPrice',
                     'vs. Period Open'
                   )}
+                  {metrics.initialPriceUsd !== null && Number.isFinite(metrics.initialPriceUsd) && (
+                    <span className="font-mono tabular-nums whitespace-nowrap">
+                      {` (${formatPriceUsd(metrics.initialPriceUsd)})`}
+                    </span>
+                  )}
                 </span>
                 <span
-                  className={`font-semibold ${getSignedTone(simulation.priceChangeFromInitialPct)}`}
+                  className={`font-semibold shrink-0 whitespace-nowrap ${getSignedTone(simulation.priceChangeFromInitialPct)}`}
                 >
                   {formatSignedPct(simulation.priceChangeFromInitialPct)}
                 </span>

@@ -38,6 +38,7 @@ export function HedgePerformance() {
     performanceResult,
     availableCoins,
     priceSourceUsed,
+    refreshCurrentPrice,
     isLoading,
     isLoadingPrices,
     isLoadingPriceSkeleton,
@@ -346,6 +347,8 @@ export function HedgePerformance() {
             openPositionsNotice={openPositionsNotice}
             isPrivateMode={isPrivateMode}
             isLoading={isLoadingPriceSkeleton}
+            onRefreshCurrentPrice={refreshCurrentPrice}
+            isRefreshingPrice={isLoadingPrices}
           />
           <HedgePerformanceCharts
             dailyRows={dailyRows}

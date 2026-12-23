@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
@@ -174,6 +174,16 @@ describe('HedgePerformanceExecutiveCard', () => {
     // No toggle button in header; simulator is always visible by default
     expect(screen.queryByRole('button', { name: /Future Price Simulator/i })).not.toBeInTheDocument();
     expect(screen.getByText('Simulated Price')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, el) => el?.tagName === 'SPAN' && el.textContent === 'vs. Current Price ($45,000.00)'
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, el) => el?.tagName === 'SPAN' && el.textContent === 'vs. Period Open ($50,000.00)'
+      )
+    ).toBeInTheDocument();
     expect(screen.getByTestId('hedge-scenario-matrix')).toBeInTheDocument();
 
     // Click +20% preset -> 45000 * 1.2 = 54000
@@ -220,6 +230,16 @@ describe('HedgePerformanceExecutiveCard', () => {
 
     // Market prices & percentages remain visible
     expect(screen.getByText('$48,076.92')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, el) => el?.tagName === 'SPAN' && el.textContent === 'vs. Current Price ($45,000.00)'
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, el) => el?.tagName === 'SPAN' && el.textContent === 'vs. Period Open ($50,000.00)'
+      )
+    ).toBeInTheDocument();
     expect(screen.getAllByText('-10.00%').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByTestId('executive-primary-verdict')).toHaveTextContent('+6.00%');
   });
@@ -264,5 +284,43 @@ describe('HedgePerformanceExecutiveCard', () => {
     expect(screen.queryByText('$50,000.00')).not.toBeInTheDocument();
     expect(screen.queryByText('$46,800.00')).not.toBeInTheDocument();
     expect(screen.queryByTestId('executive-primary-verdict')).not.toBeInTheDocument();
+  });
+
+  it('calls onRefreshCurrentPrice and resets input when clicking Current, and disables button while refreshing', () => {
+    const onRefresh = vi.fn();
+    const { rerender } = renderCard(
+      <HedgePerformanceExecutiveCard
+        summary={summaryFixture}
+        openPositionsNotice={openNoticeWithShort}
+        isPrivateMode={false}
+        onRefreshCurrentPrice={onRefresh}
+        isRefreshingPrice={false}
+      />
+    );
+
+    const input = screen.getByLabelText(/Target Future BTC Price/i) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: '60000' } });
+    expect(input.value).toBe('60000');
+
+    const currentBtn = screen.getByRole('button', { name: 'Current' });
+    fireEvent.click(currentBtn);
+    expect(input.value).toBe('45000');
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <TooltipProvider>
+        <HedgePerformanceExecutiveCard
+          summary={summaryFixture}
+          openPositionsNotice={openNoticeWithShort}
+          isPrivateMode={false}
+          onRefreshCurrentPrice={onRefresh}
+          isRefreshingPrice={true}
+        />
+      </TooltipProvider>
+    );
+
+    const refreshingBtn = screen.getByRole('button', { name: 'Current' });
+    expect(refreshingBtn).toBeDisabled();
+    expect(refreshingBtn).toHaveAttribute('aria-busy', 'true');
   });
 });
