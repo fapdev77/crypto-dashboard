@@ -1,3 +1,10 @@
+# [2.74.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.73.0...v2.74.0) (2026-12-23)
+
+
+### Features
+
+* **hedge-pro:** enhance executive hedge metrics and position warnings ([fbb7864](https://github.com/fapdev77/crypto-dashboard/commit/fbb7864050568821c882fc86ac041ccbc57d21d8))
+
 # [2.73.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.72.0...v2.73.0) (2026-12-23)
 
 
