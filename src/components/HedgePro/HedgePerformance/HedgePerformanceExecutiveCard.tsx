@@ -494,7 +494,7 @@ export const HedgePerformanceExecutiveCard = React.memo(function HedgePerformanc
         className="space-y-4"
       >
         {/* Header skeleton */}
-        <header className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-3 border-b border-line/60">
+        <header className="space-y-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <h3 id="executive-summary-heading" className="text-base font-semibold text-fg">
               {t('hedgePro.hedgePerformance.executive.title', 'Executive Hedge Summary')}
@@ -503,6 +503,12 @@ export const HedgePerformanceExecutiveCard = React.memo(function HedgePerformanc
               <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
               <span>{loadingText}</span>
             </span>
+          </div>
+          <div className="bg-surface border border-line rounded-xl px-5 py-3.5 flex flex-col gap-2.5 motion-safe:animate-pulse">
+            <div className="h-5 w-72 max-w-full bg-line/70 rounded" />
+            <div className="border-t border-line/60 pt-2.5">
+              <div className="h-5 w-80 max-w-full bg-line/70 rounded" />
+            </div>
           </div>
         </header>
 
@@ -632,8 +638,8 @@ export const HedgePerformanceExecutiveCard = React.memo(function HedgePerformanc
   return (
     <section aria-labelledby="executive-summary-heading" className="space-y-4">
       {/* Executive Header matching Modelo 1E */}
-      <header className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 pb-3.5 border-b border-line/60">
-        <div className="space-y-0.5">
+      <header className="space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5">
           <h3 id="executive-summary-heading" className="text-base font-semibold text-fg">
             {t('hedgePro.hedgePerformance.executive.title', 'Executive Hedge Summary')}
           </h3>
@@ -646,31 +652,40 @@ export const HedgePerformanceExecutiveCard = React.memo(function HedgePerformanc
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          {/* Period metadata */}
-          <div className="inline-flex items-center gap-1.5 text-xs font-mono tabular-nums text-fg-muted">
-            <Calendar className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
-            <span>
-              {t('hedgePro.hedgePerformance.executive.periodLabel', 'Period')}:{' '}
-              <span className="text-fg font-medium">
-                {metrics.startDateKey} → {metrics.endDateKey}
-              </span>{' '}
+        {/* Dedicated prominent Period & Asset Change block */}
+        <div
+          data-testid="executive-period-asset-banner"
+          className="bg-surface border border-line rounded-xl px-5 py-3.5 flex flex-col gap-2.5"
+        >
+          {/* Line 1: Period */}
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <span className="inline-flex items-center gap-2 text-xs font-medium text-fg-muted shrink-0">
+              <Calendar className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+              <span>{t('hedgePro.hedgePerformance.executive.periodLabel', 'Period')}:</span>
+            </span>
+            <span className="text-sm font-semibold font-mono tabular-nums text-fg">
+              {metrics.startDateKey} → {metrics.endDateKey}
+            </span>
+            <span className="text-xs font-mono tabular-nums text-fg-muted">
               ({durationText})
             </span>
           </div>
 
-          <span className="text-line-strong hidden sm:inline" aria-hidden="true">
-            ·
-          </span>
-
-          {/* Asset price variation */}
-          <div className="inline-flex items-center gap-1.5 text-xs font-mono tabular-nums text-fg-muted">
-            <span>{t('hedgePro.hedgePerformance.executive.assetChangeLabel', 'Asset Change')}:</span>
-            <span className="text-fg font-semibold">
+          {/* Line 2: Asset Change */}
+          <div className="border-t border-line/60 pt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <span className="inline-flex items-center gap-2 text-xs font-medium text-fg-muted shrink-0">
+              <TrendingUp className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+              <span>{t('hedgePro.hedgePerformance.executive.assetChangeLabel', 'Asset Change')}:</span>
+            </span>
+            <span className="text-sm font-semibold font-mono tabular-nums text-fg">
               {coin} {formatPriceUsd(metrics.initialPriceUsd)} →{' '}
               {formatPriceUsd(metrics.currentPriceUsd)}
             </span>
-            <span className={`font-semibold ${getSignedTone(metrics.assetPriceChangePct)}`}>
+            <span
+              className={`text-sm font-semibold font-mono tabular-nums ${getSignedTone(
+                metrics.assetPriceChangePct
+              )}`}
+            >
               ({formatSignedPct(metrics.assetPriceChangePct)})
             </span>
           </div>
