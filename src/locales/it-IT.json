@@ -1259,7 +1259,16 @@
         "netLong": "Netto Long",
         "netNeutral": "Neutro",
         "netLabel": "Netto",
-        "grossLabel": "Lordo"
+        "grossLabel": "Lordo",
+        "overHedgedShort": "Short sovra-coperto ({{pct}}%)",
+        "longOnlyTitle": "Esposizione Direzionale Solo Long",
+        "netLongTitle": "Esposizione Netta Long (Hedge Mode)",
+        "netLongWarning": "I contratti Long Coin-M amplificano sia guadagni che perdite in USD e accelerano la perdita di moneta nei ribassi — non proteggono dalle discese.",
+        "depletionHint": "Esaurimento teorico collaterale: {{price}} (excl. margine di mant./fee).",
+        "overHedgedTitle": "Short sovra-coperto ({{pct}}%)",
+        "overHedgedBody": "Il nozionale Short netto supera il patrimonio attuale in USD. Il valore in USD sale nei ribassi e scende nei rialzi.",
+        "hedgeModeActiveNote": "Hedge Mode attiva: le posizioni opposte Long e Short Coin-M si compensano. La Protezione Short consolidata riflette l'esposizione netta (come nel simulatore).",
+        "grossShortLabel": "Short Lordo"
       },
       "kpi": {
         "outperformedHold": "Sopra Hold",
@@ -1429,7 +1438,9 @@
           "unreachable": "Richiede un rialzo oltre il limite inverso",
           "unavailable": "--",
           "reached": "Al target o superiore",
-          "sameAsRealized": "Con Posizioni Aperte: uguale al Realizzato (nessun contratto aperto)."
+          "sameAsRealized": "Con Posizioni Aperte: uguale al Realizzato (nessun contratto aperto).",
+          "depletionNote": "Esaur. teorico: {{price}}",
+          "depletionTooltip": "Prezzo spot teorico in cui le perdite inverse Coin-M proiettate consumano il 100% del collaterale disponibile (-L_usd / K_coin). La liquidazione reale sull'exchange avviene prima per margine di mantenimento e fee."
         },
         "playground": {
           "toggle": "Simulatore di Prezzo Futuro",
@@ -1468,8 +1479,22 @@
           "simulatedRowTag": "Simulato",
           "matrixFootnote": "Clicca su qualsiasi riga per ispezionare lo scenario sopra. Base di riferimento: {{price}}.",
           "matrixModeCustomNote": "Simulazione di una copertura short al {{pct}}% bloccata al prezzo spot attuale.",
-          "matrixModeActualNote": "Utilizzo delle posizioni Coin-M aperte reali ({{count}})."
-        }
+          "matrixModeActualNote": "Utilizzo delle posizioni Coin-M aperte reali ({{count}}).",
+          "actualOverHedgedHint": "Attuale: {{pct}}% · Short sovra-coperto",
+          "actualLongOnlyHint": "Attuale: 0% · Solo Long (Direzionale)",
+          "actualNetLongHint": "Attuale: 0% · Net Long ({{amount}})",
+          "actualDualNetShortHint": "Attuale: {{pct}}% · Hedge Mode (Netto)",
+          "customOverridesOpenNote": "Short % Personalizzato sostituisce le posizioni reali aperte (Long / Hedge Mode / Sovra-copertura) con un blocco ipotetico Short al prezzo spot attuale.",
+          "netLongDepletionHint": "Esposizione Net Long Coin-M: il collaterale proiettato raggiunge zero intorno a {{price}} (teorico — la liquidazione reale avviene prima per margine di mantenimento e fee)."
+        },
+        "postureLongOnly": "Solo Long",
+        "postureDualNetLong": "Hedge Mode · Net Long",
+        "postureDualOverHedged": "Hedge Mode · Sovra-coperto ({{pct}}%)",
+        "postureDualNetShort": "Hedge Mode · Net Short",
+        "postureDualNeutral": "Hedge Mode · Neutrale",
+        "postureOverHedged": "Short sovra-coperto ({{pct}}%)",
+        "postureShortHedge": "Hedge Short",
+        "postureNeutral": "Neutrale"
       }
     },
     "dashboard": {

@@ -190,8 +190,8 @@ describe('computeHedgeExecutiveMetrics & break-even calculations', () => {
         netSide: 'short',
         netSizeCoin: 1.0,
         netNotionalUsd: 50000,
-        signedNetCoin: -1.0,
-        signedNetUsd: -50000,
+        signedNetCoin: 1.0,
+        signedNetUsd: 50000,
         grossSizeCoin: 1.0,
         grossNotionalUsd: 50000,
         protectedUsd: 50000,
@@ -281,6 +281,12 @@ describe('computeHedgeExecutiveMetrics & break-even calculations', () => {
     };
 
     const metrics = computeHedgeExecutiveMetrics({ summary, openPositionsNotice: openNotice });
+    expect(metrics.isLongOnly).toBe(true);
+    expect(metrics.isNetLong).toBe(true);
+    expect(metrics.netShortProtectedUsd).toBe(0);
+    expect(metrics.actualRawShortCoveragePct).toBe(0);
+    expect(metrics.theoreticalDepletionPriceUsd).toBeCloseTo(100000 / 3, 2);
+
     const sim = simulateHedgeFuturePrice({
       metrics,
       targetPriceUsd: 30000,
@@ -291,6 +297,119 @@ describe('computeHedgeExecutiveMetrics & break-even calculations', () => {
     expect(sim.isCoinDepleted).toBe(true);
     expect(sim.projectedWithHedgeCoin).toBe(0);
     expect(sim.projectedWithHedgeUsd).toBe(0);
+  });
+
+  it('computes dual-side Hedge Mode net vs gross protection and flags over-hedged Short', () => {
+    const shortLeg = makeOpenPositionItem({
+      id: 'short-30k',
+      side: 'short',
+      sizeCoin: 0.6,
+      notionalUsd: 30000,
+      protectedUsd: 29500, // deliberately differs from mark notional to verify protectedUsd is used
+      entryPrice: 49166.67,
+      markPrice: 50000,
+    });
+    const longLeg = makeOpenPositionItem({
+      id: 'long-20k',
+      side: 'long',
+      sizeCoin: 0.4,
+      notionalUsd: 20000,
+      protectedUsd: 0,
+      entryPrice: 50000,
+      markPrice: 50000,
+    });
+    const summary = createSummaryFixture({
+      finalPriceUsd: 50000,
+      finalWithTradeCoin: 1.0,
+      finalWithTradeUsd: 50000,
+    });
+
+    const dualNetShortNotice: OpenInversePositionsNotice = {
+      ...createEmptyOpenNotice(),
+      count: 2,
+      shortGroup: {
+        side: 'short',
+        count: 1,
+        sizeCoin: 0.6,
+        notionalUsd: 30000,
+        protectedUsd: 29500,
+        unrealizedPnlCoin: 0,
+        unrealizedPnlUsd: 0,
+        items: [shortLeg],
+      },
+      longGroup: {
+        side: 'long',
+        count: 1,
+        sizeCoin: 0.4,
+        notionalUsd: 20000,
+        protectedUsd: 0,
+        unrealizedPnlCoin: 0,
+        unrealizedPnlUsd: 0,
+        items: [longLeg],
+      },
+      items: [shortLeg, longLeg],
+    };
+
+    const dualMetrics = computeHedgeExecutiveMetrics({
+      summary,
+      openPositionsNotice: dualNetShortNotice,
+    });
+    expect(dualMetrics.isHedgeModeDualSide).toBe(true);
+    expect(dualMetrics.isNetShort).toBe(true);
+    expect(dualMetrics.isLongOnly).toBe(false);
+    expect(dualMetrics.grossShortProtectedUsd).toBe(29500);
+    expect(dualMetrics.openShortProtectedUsd).toBe(29500);
+    expect(dualMetrics.netShortProtectedUsd).toBeCloseTo(10000, 2);
+    expect(dualMetrics.theoreticalDepletionPriceUsd).toBeNull();
+
+    // Flip sizes: Short $20k + Long $30k => Net Long $10k
+    const short20k = { ...shortLeg, sizeCoin: 0.4, notionalUsd: 20000, protectedUsd: 20000 };
+    const long30k = { ...longLeg, sizeCoin: 0.6, notionalUsd: 30000 };
+    const dualNetLongMetrics = computeHedgeExecutiveMetrics({
+      summary,
+      openPositionsNotice: {
+        ...dualNetShortNotice,
+        shortGroup: { ...dualNetShortNotice.shortGroup, sizeCoin: 0.4, notionalUsd: 20000, protectedUsd: 20000, items: [short20k] },
+        longGroup: { ...dualNetShortNotice.longGroup, sizeCoin: 0.6, notionalUsd: 30000, items: [long30k] },
+        items: [short20k, long30k],
+      },
+    });
+    expect(dualNetLongMetrics.isHedgeModeDualSide).toBe(true);
+    expect(dualNetLongMetrics.isNetLong).toBe(true);
+    expect(dualNetLongMetrics.netShortProtectedUsd).toBe(0);
+    expect(dualNetLongMetrics.netLongExposureUsd).toBeCloseTo(10000, 2);
+    // slope = 1.0 - 0.4 + 0.6 = 1.2 BTC; lockedUsd = -10,000 => depletion = 10,000 / 1.2 = 8,333.33
+    expect(dualNetLongMetrics.theoreticalDepletionPriceUsd).toBeCloseTo(10000 / 1.2, 2);
+
+    // Over-hedged Short: 1.5 BTC Short ($75k) on 1.0 BTC ($50k) => 150%
+    const overShort = makeOpenPositionItem({
+      id: 'short-75k',
+      side: 'short',
+      sizeCoin: 1.5,
+      notionalUsd: 75000,
+      protectedUsd: 75000,
+    });
+    const overMetrics = computeHedgeExecutiveMetrics({
+      summary,
+      openPositionsNotice: {
+        ...createEmptyOpenNotice(),
+        count: 1,
+        shortGroup: {
+          side: 'short',
+          count: 1,
+          sizeCoin: 1.5,
+          notionalUsd: 75000,
+          protectedUsd: 75000,
+          unrealizedPnlCoin: 0,
+          unrealizedPnlUsd: 0,
+          items: [overShort],
+        },
+        items: [overShort],
+      },
+    });
+    expect(overMetrics.isOverHedgedShort).toBe(true);
+    expect(overMetrics.actualRawShortCoveragePct).toBeCloseTo(150, 2);
+    expect(overMetrics.theoreticalDepletionPriceUsd).toBeNull();
   });
 
   it('handles missing initialUsd gracefully without producing NaN', () => {

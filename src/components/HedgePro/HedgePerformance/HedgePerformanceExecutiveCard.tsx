@@ -293,6 +293,7 @@ interface TargetPriceChildCardProps {
   initialPriceUsd: number | null;
   currentPriceUsd: number | null;
   isHighlighted?: boolean;
+  depletionPriceUsd?: number | null;
   t: TFunction;
 }
 
@@ -303,6 +304,7 @@ function TargetPriceChildCard({
   initialPriceUsd,
   currentPriceUsd,
   isHighlighted = false,
+  depletionPriceUsd = null,
   t,
 }: TargetPriceChildCardProps) {
   const vsInitialPct =
@@ -411,7 +413,28 @@ function TargetPriceChildCard({
         </span>
       </div>
       <div>{renderHero()}</div>
-      <div>{renderComparisonLine()}</div>
+      <div className="flex flex-col gap-1.5">
+        {renderComparisonLine()}
+        {depletionPriceUsd !== null && (
+          <AppTooltip
+            description={t(
+              'hedgePro.hedgePerformance.executive.breakEven.depletionTooltip',
+              'Theoretical spot price where projected Coin-M inverse losses consume 100% of available coin collateral (-L_usd / K_coin). Real exchange liquidation happens earlier due to maintenance margin and fees.'
+            )}
+          >
+            <span className="inline-flex items-center gap-1 text-[11px] font-mono tabular-nums text-warning cursor-help w-fit border-b border-dashed border-warning/40">
+              <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
+              <span>
+                {t(
+                  'hedgePro.hedgePerformance.executive.breakEven.depletionNote',
+                  'Est. depletion: {{price}}',
+                  { price: formatPriceUsd(depletionPriceUsd) }
+                )}
+              </span>
+            </span>
+          </AppTooltip>
+        )}
+      </div>
     </div>
   );
 }
@@ -711,11 +734,35 @@ export const HedgePerformanceExecutiveCard = React.memo(function HedgePerformanc
           )}
           subtitle={
             metrics.hasOpenPositions
-              ? t(
+              ? `${t(
                   'hedgePro.hedgePerformance.executive.openPositionsCount',
                   '{{count}} open position(s)',
                   { count: metrics.openPositionsCount }
-                )
+                )} · ${
+                  metrics.isLongOnly
+                    ? t('hedgePro.hedgePerformance.executive.postureLongOnly', 'Long Only')
+                    : metrics.isHedgeModeDualSide
+                      ? metrics.isNetLong
+                        ? t('hedgePro.hedgePerformance.executive.postureDualNetLong', 'Hedge Mode · Net Long')
+                        : metrics.isOverHedgedShort
+                          ? t(
+                              'hedgePro.hedgePerformance.executive.postureDualOverHedged',
+                              'Hedge Mode · Over-hedged ({{pct}}%)',
+                              { pct: Math.round(metrics.actualRawShortCoveragePct) }
+                            )
+                          : metrics.isNetShort
+                            ? t('hedgePro.hedgePerformance.executive.postureDualNetShort', 'Hedge Mode · Net Short')
+                            : t('hedgePro.hedgePerformance.executive.postureDualNeutral', 'Hedge Mode · Neutral')
+                      : metrics.isOverHedgedShort
+                        ? t(
+                            'hedgePro.hedgePerformance.executive.postureOverHedged',
+                            'Over-hedged Short ({{pct}}%)',
+                            { pct: Math.round(metrics.actualRawShortCoveragePct) }
+                          )
+                        : metrics.isNetShort
+                          ? t('hedgePro.hedgePerformance.executive.postureShortHedge', 'Short Hedge')
+                          : t('hedgePro.hedgePerformance.executive.postureNeutral', 'Neutral')
+                }`
               : t('hedgePro.hedgePerformance.executive.noOpenPositionsShort', 'No open positions')
           }
           tag={t('hedgePro.hedgePerformance.executive.consolidatedTag', 'Consolidated')}
@@ -804,6 +851,7 @@ export const HedgePerformanceExecutiveCard = React.memo(function HedgePerformanc
             initialPriceUsd={metrics.initialPriceUsd}
             currentPriceUsd={metrics.currentPriceUsd}
             isHighlighted
+            depletionPriceUsd={metrics.isNetLong ? metrics.theoreticalDepletionPriceUsd : null}
             t={t}
           />
         </div>
