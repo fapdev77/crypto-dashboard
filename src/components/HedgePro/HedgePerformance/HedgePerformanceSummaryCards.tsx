@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ShieldCheck, Wallet, Scale } from 'lucide-react';
 import { AppTooltip } from '../../ui/Tooltip';
 import { OpenInversePositionsTable } from './OpenInversePositionsTable';
+import { computeHedgeExecutiveMetrics } from '../../../utils/hedgeExecutiveEngine';
 import type {
   HedgePerformanceSummary,
   OpenInversePositionsNotice,
@@ -37,6 +38,11 @@ export const HedgePerformanceSummaryCards = React.memo(function HedgePerformance
   const withTradeUsdPositive = (summary.withTradeUsdChange ?? 0) >= 0;
   const holdUsdPositive = (summary.holdUsdChange ?? 0) >= 0;
 
+  const executiveMetrics = useMemo(
+    () => computeHedgeExecutiveMetrics({ summary, openPositionsNotice }),
+    [summary, openPositionsNotice]
+  );
+
   return (
     <div className="space-y-4">
       {/* Open Inverse Positions Breakdown Table (Long / Short / Consolidated + Expandable Contracts) */}
@@ -44,6 +50,7 @@ export const HedgePerformanceSummaryCards = React.memo(function HedgePerformance
         notice={openPositionsNotice}
         coin={coin}
         isPrivateMode={isPrivateMode}
+        executiveMetrics={executiveMetrics}
       />
 
       {/* Unboxed External Flows Context Line (Initial Capital & UTC Price now rendered as visual charts below) */}

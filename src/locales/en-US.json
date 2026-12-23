@@ -1259,7 +1259,16 @@
         "netLong": "Net Long",
         "netNeutral": "Neutral",
         "netLabel": "Net",
-        "grossLabel": "Gross"
+        "grossLabel": "Gross",
+        "overHedgedShort": "Over-hedged Short ({{pct}}%)",
+        "longOnlyTitle": "Long-Only Directional Exposure",
+        "netLongTitle": "Net Long Exposure (Hedge Mode)",
+        "netLongWarning": "Coin-M Long contracts amplify both upside and downside in USD and accelerate coin losses on drops — they do not protect against downside.",
+        "depletionHint": "Est. collateral depletion: {{price}} (excl. maint. margin/fees).",
+        "overHedgedTitle": "Over-hedged Short ({{pct}}%)",
+        "overHedgedBody": "Net Short notional exceeds your current USD equity. USD value rises on market drops and decreases on rallies.",
+        "hedgeModeActiveNote": "Hedge Mode active: opposing Long and Short Coin-M legs offset each other. Consolidated Short Protection reflects net exposure (matching the simulator).",
+        "grossShortLabel": "Gross Short"
       },
       "kpi": {
         "outperformedHold": "Above Hold",
@@ -1429,7 +1438,9 @@
           "unreachable": "Requires upside beyond inverse cap",
           "unavailable": "--",
           "reached": "At or above target",
-          "sameAsRealized": "With Open Positions: same as Realized (no open contracts)."
+          "sameAsRealized": "With Open Positions: same as Realized (no open contracts).",
+          "depletionNote": "Est. depletion: {{price}}",
+          "depletionTooltip": "Theoretical spot price where projected Coin-M inverse losses consume 100% of available coin collateral (-L_usd / K_coin). Real exchange liquidation happens earlier due to maintenance margin and fees."
         },
         "playground": {
           "toggle": "Future Price Simulator",
@@ -1468,8 +1479,22 @@
           "simulatedRowTag": "Simulated",
           "matrixFootnote": "Click any row to inspect that price scenario above. Reference base: {{price}}.",
           "matrixModeCustomNote": "Simulating {{pct}}% short protection locked at current spot price.",
-          "matrixModeActualNote": "Using actual open Coin-M positions ({{count}})."
-        }
+          "matrixModeActualNote": "Using actual open Coin-M positions ({{count}}).",
+          "actualOverHedgedHint": "Actual: {{pct}}% · Over-hedged Short",
+          "actualLongOnlyHint": "Actual: 0% · Long Only (Directional)",
+          "actualNetLongHint": "Actual: 0% · Net Long ({{amount}})",
+          "actualDualNetShortHint": "Actual: {{pct}}% · Hedge Mode (Net)",
+          "customOverridesOpenNote": "Custom Short % replaces your actual open Long / Hedge Mode / Over-hedge positions with a hypothetical Short lock at the current spot price.",
+          "netLongDepletionHint": "Net Long Coin-M exposure: projected collateral reaches zero around {{price}} (theoretical — real exchange liquidation occurs earlier due to maintenance margin and fees)."
+        },
+        "postureLongOnly": "Long Only",
+        "postureDualNetLong": "Hedge Mode · Net Long",
+        "postureDualOverHedged": "Hedge Mode · Over-hedged ({{pct}}%)",
+        "postureDualNetShort": "Hedge Mode · Net Short",
+        "postureDualNeutral": "Hedge Mode · Neutral",
+        "postureOverHedged": "Over-hedged Short ({{pct}}%)",
+        "postureShortHedge": "Short Hedge",
+        "postureNeutral": "Neutral"
       }
     },
     "dashboard": {

@@ -5,6 +5,8 @@ import '@testing-library/jest-dom';
 import { TooltipProvider } from '@radix-ui/react-tooltip';
 import i18n from '../../i18n/config';
 import { HedgePerformanceExecutiveCard } from '../HedgePro/HedgePerformance/HedgePerformanceExecutiveCard';
+import { OpenInversePositionsTable } from '../HedgePro/HedgePerformance/OpenInversePositionsTable';
+import { computeHedgeExecutiveMetrics } from '../../utils/hedgeExecutiveEngine';
 
 function renderCard(ui: React.ReactElement) {
   return render(<TooltipProvider>{ui}</TooltipProvider>);
@@ -102,8 +104,8 @@ const openNoticeWithShort: OpenInversePositionsNotice = {
     netSide: 'short',
     netSizeCoin: 0.5,
     netNotionalUsd: 22500,
-    signedNetCoin: -0.5,
-    signedNetUsd: -22500,
+    signedNetCoin: 0.5,
+    signedNetUsd: 22500,
     grossSizeCoin: 0.5,
     grossNotionalUsd: 22500,
     protectedUsd: 22500,
@@ -322,5 +324,167 @@ describe('HedgePerformanceExecutiveCard', () => {
     const refreshingBtn = screen.getByRole('button', { name: 'Current' });
     expect(refreshingBtn).toBeDisabled();
     expect(refreshingBtn).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('surfaces Long-Only posture, depletion threshold, and Custom Short % override note (visible in Privacy Mode)', () => {
+    const longItem: OpenInversePositionNoticeItem = {
+      id: 'btc-long-1',
+      exchange: 'bybit',
+      label: 'Bybit Main',
+      symbol: 'BTCUSD',
+      side: 'long',
+      sizeCoin: 1.0,
+      notionalUsd: 45000,
+      protectedUsd: 0,
+      entryPrice: 45000,
+      markPrice: 45000,
+      unrealizedPnlCoin: 0,
+      unrealizedPnlUsd: 0,
+      leverage: 2,
+    };
+    const longNotice: OpenInversePositionsNotice = {
+      count: 1,
+      totalOpenSizeCoin: 1.0,
+      totalNotionalUsd: 45000,
+      totalProtectedUsd: 0,
+      totalUnrealizedPnlCoin: 0,
+      totalUnrealizedPnlUsd: 0,
+      shortGroup: {
+        side: 'short',
+        count: 0,
+        sizeCoin: 0,
+        notionalUsd: 0,
+        protectedUsd: 0,
+        unrealizedPnlCoin: 0,
+        unrealizedPnlUsd: 0,
+        items: [],
+      },
+      longGroup: {
+        side: 'long',
+        count: 1,
+        sizeCoin: 1.0,
+        notionalUsd: 45000,
+        protectedUsd: 0,
+        unrealizedPnlCoin: 0,
+        unrealizedPnlUsd: 0,
+        items: [longItem],
+      },
+      consolidated: {
+        count: 1,
+        netSide: 'long',
+        netSizeCoin: 1.0,
+        netNotionalUsd: 45000,
+        signedNetCoin: -1.0,
+        signedNetUsd: -45000,
+        grossSizeCoin: 1.0,
+        grossNotionalUsd: 45000,
+        protectedUsd: 0,
+        unrealizedPnlCoin: 0,
+        unrealizedPnlUsd: 0,
+      },
+      items: [longItem],
+    };
+
+    // slope = 1.04 + 1.0 = 2.04 BTC; lockedUsd = -45,000 => depletion = $22,058.82
+    renderCard(
+      <HedgePerformanceExecutiveCard
+        summary={summaryFixture}
+        openPositionsNotice={longNotice}
+        isPrivateMode={true}
+      />
+    );
+
+    expect(screen.getByText(/1 open position\(s\) · Long Only/)).toBeInTheDocument();
+    expect(screen.getByText(/Actual: 0% · Long Only \(Directional\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Est\. depletion: \$22,058\.82/)).toBeInTheDocument();
+    expect(screen.getByText(/projected collateral reaches zero around \$22,058\.82/)).toBeInTheDocument();
+
+    // Switching to Custom Short % reveals the override explanation
+    fireEvent.click(screen.getByRole('button', { name: 'Custom Short %' }));
+    expect(
+      screen.getByText(/Custom Short % replaces your actual open Long \/ Hedge Mode \/ Over-hedge positions/)
+    ).toBeInTheDocument();
+  });
+
+  it('aligns Consolidated Short Protection to net exposure with Gross Short subline in Hedge Mode', () => {
+    const shortLeg: OpenInversePositionNoticeItem = {
+      ...shortItem,
+      id: 'short-30k',
+      sizeCoin: 0.6,
+      notionalUsd: 30000,
+      protectedUsd: 30000,
+      unrealizedPnlCoin: 0,
+      unrealizedPnlUsd: 0,
+    };
+    const longLeg: OpenInversePositionNoticeItem = {
+      ...shortItem,
+      id: 'long-20k',
+      side: 'long',
+      sizeCoin: 0.4,
+      notionalUsd: 20000,
+      protectedUsd: 0,
+      unrealizedPnlCoin: 0,
+      unrealizedPnlUsd: 0,
+    };
+    const dualNotice: OpenInversePositionsNotice = {
+      count: 2,
+      totalOpenSizeCoin: 1.0,
+      totalNotionalUsd: 50000,
+      totalProtectedUsd: 30000,
+      totalUnrealizedPnlCoin: 0,
+      totalUnrealizedPnlUsd: 0,
+      shortGroup: {
+        side: 'short',
+        count: 1,
+        sizeCoin: 0.6,
+        notionalUsd: 30000,
+        protectedUsd: 30000,
+        unrealizedPnlCoin: 0,
+        unrealizedPnlUsd: 0,
+        items: [shortLeg],
+      },
+      longGroup: {
+        side: 'long',
+        count: 1,
+        sizeCoin: 0.4,
+        notionalUsd: 20000,
+        protectedUsd: 0,
+        unrealizedPnlCoin: 0,
+        unrealizedPnlUsd: 0,
+        items: [longLeg],
+      },
+      consolidated: {
+        count: 2,
+        netSide: 'short',
+        netSizeCoin: 0.2,
+        netNotionalUsd: 10000,
+        signedNetCoin: 0.2,
+        signedNetUsd: 10000,
+        grossSizeCoin: 1.0,
+        grossNotionalUsd: 50000,
+        protectedUsd: 30000,
+        unrealizedPnlCoin: 0,
+        unrealizedPnlUsd: 0,
+      },
+      items: [shortLeg, longLeg],
+    };
+
+    const metrics = computeHedgeExecutiveMetrics({
+      summary: summaryFixture,
+      openPositionsNotice: dualNotice,
+    });
+
+    renderCard(
+      <OpenInversePositionsTable
+        notice={dualNotice}
+        coin="BTC"
+        isPrivateMode={false}
+        executiveMetrics={metrics}
+      />
+    );
+
+    expect(screen.getByText(/Hedge Mode active/)).toBeInTheDocument();
+    expect(screen.getByText(/Gross Short: \$30,000\.00/)).toBeInTheDocument();
+    expect(screen.getAllByText('$10,000.00').length).toBeGreaterThanOrEqual(1);
   });
 });

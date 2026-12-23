@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ChevronDown, ChevronRight } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronRight, Scale, Shield } from 'lucide-react';
+import type { HedgeExecutiveMetrics } from '../../../utils/hedgeExecutiveEngine';
 import type {
   OpenInversePositionsNotice,
   OpenInverseSideSummary,
@@ -11,12 +12,23 @@ interface Props {
   notice: OpenInversePositionsNotice;
   coin: string;
   isPrivateMode: boolean;
+  executiveMetrics?: HedgeExecutiveMetrics;
+}
+
+function formatPriceUsd(val: number): string {
+  const abs = Math.abs(val);
+  const maxFrac = abs > 0 && abs < 10 ? 4 : 2;
+  return `$${val.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: maxFrac,
+  })}`;
 }
 
 export const OpenInversePositionsTable = React.memo(function OpenInversePositionsTable({
   notice,
   coin,
   isPrivateMode,
+  executiveMetrics,
 }: Props) {
   const { t } = useTranslation();
   const [expandedGroups, setExpandedGroups] = useState<{ short: boolean; long: boolean }>({
@@ -34,6 +46,32 @@ export const OpenInversePositionsTable = React.memo(function OpenInversePosition
   const hasMultipleSides = notice.shortGroup.count > 0 && notice.longGroup.count > 0;
   const anyExpanded = activeGroups.some((g) => expandedGroups[g.side]);
 
+  const isLongOnly = executiveMetrics
+    ? executiveMetrics.isLongOnly
+    : notice.longGroup.count > 0 && notice.shortGroup.count === 0;
+  const isNetLong = executiveMetrics
+    ? executiveMetrics.isNetLong
+    : notice.consolidated.netSide === 'long';
+  const isHedgeModeDualSide = executiveMetrics
+    ? executiveMetrics.isHedgeModeDualSide
+    : hasMultipleSides;
+  const isOverHedgedShort = executiveMetrics ? executiveMetrics.isOverHedgedShort : false;
+  const rawShortCoveragePct = executiveMetrics
+    ? Math.round(executiveMetrics.actualRawShortCoveragePct)
+    : 0;
+  const theoreticalDepletionPriceUsd = executiveMetrics?.theoreticalDepletionPriceUsd ?? null;
+
+  // Align Consolidated Short Protection with Future Price Simulator (net = max(0, Short - Long)).
+  // Gross entry-locked Short remains visible as a secondary line when Hedge Mode dual sides exist.
+  const grossShortProtectedUsd = executiveMetrics
+    ? executiveMetrics.grossShortProtectedUsd
+    : notice.shortGroup.protectedUsd;
+  const netShortProtectedUsd = executiveMetrics
+    ? executiveMetrics.netShortProtectedUsd
+    : Math.max(0, notice.shortGroup.notionalUsd - notice.longGroup.notionalUsd);
+
+  const hasDirectionalRiskBanner = isNetLong || isOverHedgedShort;
+
   const toggleGroup = (side: 'short' | 'long') => {
     setExpandedGroups((prev) => ({ ...prev, [side]: !prev[side] }));
   };
@@ -48,14 +86,20 @@ export const OpenInversePositionsTable = React.memo(function OpenInversePosition
 
   const netBiasLabel =
     notice.consolidated.netSide === 'short'
-      ? t('hedgePro.hedgePerformance.openWarning.netShort', 'Net Short')
+      ? isOverHedgedShort
+        ? t('hedgePro.hedgePerformance.openWarning.overHedgedShort', 'Over-hedged Short ({{pct}}%)', {
+            pct: rawShortCoveragePct,
+          })
+        : t('hedgePro.hedgePerformance.openWarning.netShort', 'Net Short')
       : notice.consolidated.netSide === 'long'
         ? t('hedgePro.hedgePerformance.openWarning.netLong', 'Net Long')
         : t('hedgePro.hedgePerformance.openWarning.netNeutral', 'Neutral');
 
   const netBiasTone =
     notice.consolidated.netSide === 'short'
-      ? 'text-accent'
+      ? isOverHedgedShort
+        ? 'text-warning'
+        : 'text-accent'
       : notice.consolidated.netSide === 'long'
         ? 'text-warning'
         : 'text-fg-muted';
@@ -63,12 +107,18 @@ export const OpenInversePositionsTable = React.memo(function OpenInversePosition
   return (
     <div
       role="status"
-      className="bg-surface border border-warning/45 rounded-xl overflow-hidden"
+      className={`bg-surface border rounded-xl overflow-hidden ${
+        hasDirectionalRiskBanner ? 'border-warning/45' : 'border-line'
+      }`}
     >
       {/* Header Bar */}
       <div className="px-4 py-3 border-b border-line/60 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-sm font-semibold text-fg">
-          <AlertTriangle className="w-4 h-4 text-warning shrink-0" aria-hidden="true" />
+          {hasDirectionalRiskBanner ? (
+            <AlertTriangle className="w-4 h-4 text-warning shrink-0" aria-hidden="true" />
+          ) : (
+            <Shield className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+          )}
           <span>
             {t(
               'hedgePro.hedgePerformance.openWarning.title',
@@ -98,6 +148,70 @@ export const OpenInversePositionsTable = React.memo(function OpenInversePosition
           )}
         </div>
       </div>
+
+      {/* Contextual Risk / Hedge Mode Strip */}
+      {isNetLong && (
+        <div className="px-4 py-2.5 border-b border-line/60 bg-warning/5 flex flex-wrap items-start gap-2 text-xs text-fg">
+          <AlertTriangle className="w-3.5 h-3.5 text-warning shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="min-w-0 leading-relaxed">
+            <span className="font-semibold text-warning">
+              {isLongOnly
+                ? t('hedgePro.hedgePerformance.openWarning.longOnlyTitle', 'Long-Only Directional Exposure')
+                : t('hedgePro.hedgePerformance.openWarning.netLongTitle', 'Net Long Exposure (Hedge Mode)')}
+              :{' '}
+            </span>
+            <span className="text-fg-muted">
+              {t(
+                'hedgePro.hedgePerformance.openWarning.netLongWarning',
+                'Coin-M Long contracts amplify both upside and downside in USD and accelerate coin losses on drops — they do not protect against downside.'
+              )}
+            </span>
+            {theoreticalDepletionPriceUsd !== null && (
+              <span className="font-mono tabular-nums text-fg ml-1.5">
+                {t(
+                  'hedgePro.hedgePerformance.openWarning.depletionHint',
+                  'Est. collateral depletion: {{price}} (excl. maint. margin/fees).',
+                  { price: formatPriceUsd(theoreticalDepletionPriceUsd) }
+                )}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
+      {!isNetLong && isOverHedgedShort && (
+        <div className="px-4 py-2.5 border-b border-line/60 bg-warning/5 flex flex-wrap items-start gap-2 text-xs text-fg">
+          <AlertTriangle className="w-3.5 h-3.5 text-warning shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="min-w-0 leading-relaxed">
+            <span className="font-semibold text-warning">
+              {t(
+                'hedgePro.hedgePerformance.openWarning.overHedgedTitle',
+                'Over-hedged Short ({{pct}}%)',
+                { pct: rawShortCoveragePct }
+              )}
+              :{' '}
+            </span>
+            <span className="text-fg-muted">
+              {t(
+                'hedgePro.hedgePerformance.openWarning.overHedgedBody',
+                'Net Short notional exceeds your current USD equity. USD value rises on market drops and decreases on rallies.'
+              )}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {!isNetLong && !isOverHedgedShort && isHedgeModeDualSide && (
+        <div className="px-4 py-2 border-b border-line/60 bg-accent/5 flex flex-wrap items-center gap-2 text-xs text-fg-muted">
+          <Scale className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
+          <span>
+            {t(
+              'hedgePro.hedgePerformance.openWarning.hedgeModeActiveNote',
+              'Hedge Mode active: opposing Long and Short Coin-M legs offset each other. Consolidated Short Protection reflects net exposure (matching the simulator).'
+            )}
+          </span>
+        </div>
+      )}
 
       {/* Structured Long / Short / Consolidated Table */}
       <div className="overflow-x-auto">
@@ -278,10 +392,27 @@ export const OpenInversePositionsTable = React.memo(function OpenInversePosition
                 )}
               </td>
 
-              <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold text-fg whitespace-nowrap">
-                {notice.consolidated.protectedUsd > 0
-                  ? mask(formatUsdAmount(notice.consolidated.protectedUsd))
-                  : '—'}
+              <td className="py-2.5 px-3 text-right font-mono tabular-nums whitespace-nowrap">
+                <div className="font-semibold text-fg">
+                  {netShortProtectedUsd > 0 ? (
+                    <>
+                      {hasMultipleSides && (
+                        <span className="text-fg-muted font-normal mr-1">
+                          {t('hedgePro.hedgePerformance.openWarning.netLabel', 'Net')}
+                        </span>
+                      )}
+                      {mask(formatUsdAmount(netShortProtectedUsd))}
+                    </>
+                  ) : (
+                    <span className="text-fg-muted">—</span>
+                  )}
+                </div>
+                {hasMultipleSides && grossShortProtectedUsd > 0 && (
+                  <div className="text-[11px] text-fg-muted font-normal">
+                    {t('hedgePro.hedgePerformance.openWarning.grossShortLabel', 'Gross Short')}:{' '}
+                    {mask(formatUsdAmount(grossShortProtectedUsd))}
+                  </div>
+                )}
               </td>
 
               <td className="py-2.5 px-4 text-right font-mono tabular-nums whitespace-nowrap">

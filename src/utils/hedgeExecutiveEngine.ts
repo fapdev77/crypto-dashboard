@@ -68,6 +68,21 @@ export interface HedgeExecutiveMetrics {
   openUnrealizedUsd: number | null;
   openShortProtectedUsd: number;
   openLongNotionalUsd: number;
+  netOpenSide: 'short' | 'long' | 'neutral';
+  hasShortPositions: boolean;
+  hasLongPositions: boolean;
+  isLongOnly: boolean;
+  isShortOnly: boolean;
+  isHedgeModeDualSide: boolean;
+  isNetLong: boolean;
+  isNetShort: boolean;
+  grossShortProtectedUsd: number;
+  netShortProtectedUsd: number;
+  netLongExposureUsd: number;
+  actualRawShortCoveragePct: number;
+  isOverHedgedShort: boolean;
+  /** Theoretical 100% collateral depletion price (-L_usd / K_coin) for Net Long inverse exposure; ignores maintenance margin/fees. */
+  theoreticalDepletionPriceUsd: number | null;
   hold: HedgeHoldSnapshot;
   realized: HedgeOutcomeSnapshot;
   withOpenPositions: HedgeOutcomeSnapshot;
@@ -446,6 +461,64 @@ export function computeHedgeExecutiveMetrics(params: {
       })
     : { ...breakEvenRealized };
 
+  // Derive unified directional posture directly from open items so callers stay consistent
+  // even when fixture summaries omit shortGroup/longGroup counts.
+  const shortItemsCount =
+    openPositionsNotice.shortGroup.count > 0
+      ? openPositionsNotice.shortGroup.count
+      : openPositionsNotice.items.filter((i) => i.side === 'short').length;
+  const longItemsCount =
+    openPositionsNotice.longGroup.count > 0
+      ? openPositionsNotice.longGroup.count
+      : openPositionsNotice.items.filter((i) => i.side === 'long').length;
+
+  const hasShortPositions = shortItemsCount > 0;
+  const hasLongPositions = longItemsCount > 0;
+  const isHedgeModeDualSide = hasShortPositions && hasLongPositions;
+  const isLongOnly = hasLongPositions && !hasShortPositions;
+  const isShortOnly = hasShortPositions && !hasLongPositions;
+
+  const grossShortProtectedUsd =
+    openPositionsNotice.shortGroup.protectedUsd > 0
+      ? openPositionsNotice.shortGroup.protectedUsd
+      : openPositionsNotice.items
+          .filter((i) => i.side === 'short')
+          .reduce((acc, i) => acc + (Number.isFinite(i.protectedUsd) ? i.protectedUsd : 0), 0);
+
+  const openLongNotionalUsd =
+    openPositionsNotice.longGroup.notionalUsd > 0
+      ? openPositionsNotice.longGroup.notionalUsd
+      : openPositionsNotice.items
+          .filter((i) => i.side === 'long')
+          .reduce((acc, i) => acc + (Number.isFinite(i.notionalUsd) ? i.notionalUsd : 0), 0);
+
+  const netShortProtectedUsd = hasOpenPositions ? Math.max(0, lockedUsdOffset) : 0;
+  const netLongExposureUsd = hasOpenPositions ? Math.max(0, -lockedUsdOffset) : 0;
+
+  const isNetLong = hasOpenPositions && lockedUsdOffset < -0.01;
+  const isNetShort = hasOpenPositions && lockedUsdOffset > 0.01;
+  const netOpenSide: 'short' | 'long' | 'neutral' = isNetShort
+    ? 'short'
+    : isNetLong
+      ? 'long'
+      : 'neutral';
+
+  const actualEquityUsd = Math.max(0, (hasOpenPositions ? effectiveUsd : realizedUsd) ?? 0);
+  const actualRawShortCoveragePct =
+    hasOpenPositions && actualEquityUsd > 0 ? (netShortProtectedUsd / actualEquityUsd) * 100 : 0;
+  const isOverHedgedShort =
+    hasOpenPositions &&
+    isNetShort &&
+    ((actualEquityUsd > 0 && actualRawShortCoveragePct > 100.5) ||
+      floatingSlopeCoin < -1e-9);
+
+  // Theoretical collateral depletion price where K_coin + L_usd / P = 0 => P = -L_usd / K_coin.
+  // Applies to Net Long inverse exposure (L_usd < 0, K_coin > 0); real liquidation occurs earlier.
+  const theoreticalDepletionPriceUsd =
+    hasOpenPositions && floatingSlopeCoin > 1e-9 && lockedUsdOffset < -0.01
+      ? -lockedUsdOffset / floatingSlopeCoin
+      : null;
+
   return {
     coin: summary.coin,
     startDateKey: summary.startDateKey,
@@ -467,8 +540,22 @@ export function computeHedgeExecutiveMetrics(params: {
     openPositionsCount: openPositionsNotice.count,
     openUnrealizedCoin,
     openUnrealizedUsd,
-    openShortProtectedUsd: openPositionsNotice.shortGroup.notionalUsd,
-    openLongNotionalUsd: openPositionsNotice.longGroup.notionalUsd,
+    openShortProtectedUsd: grossShortProtectedUsd,
+    openLongNotionalUsd,
+    netOpenSide,
+    hasShortPositions,
+    hasLongPositions,
+    isLongOnly,
+    isShortOnly,
+    isHedgeModeDualSide,
+    isNetLong,
+    isNetShort,
+    grossShortProtectedUsd,
+    netShortProtectedUsd,
+    netLongExposureUsd,
+    actualRawShortCoveragePct,
+    isOverHedgedShort,
+    theoreticalDepletionPriceUsd,
     hold: {
       coin: holdCoin,
       usd: holdUsd,

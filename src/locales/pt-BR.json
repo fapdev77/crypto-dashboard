@@ -1259,7 +1259,16 @@
         "netLong": "Líquido Long",
         "netNeutral": "Neutro",
         "netLabel": "Líquido",
-        "grossLabel": "Bruto"
+        "grossLabel": "Bruto",
+        "overHedgedShort": "Short acima do saldo ({{pct}}%)",
+        "longOnlyTitle": "Exposição Direcional Somente Long",
+        "netLongTitle": "Exposição Líquida Long (Hedge Mode)",
+        "netLongWarning": "Contratos Long Coin-M amplificam tanto ganhos quanto perdas em USD e aceleram a perda de moeda na queda — eles não protegem contra quedas.",
+        "depletionHint": "Esgot. teórico do colateral: {{price}} (sem margem de manutenção/taxas).",
+        "overHedgedTitle": "Short acima do saldo ({{pct}}%)",
+        "overHedgedBody": "O notional Short líquido supera seu patrimônio atual em USD. O valor em USD sobe nas quedas e cai nas altas.",
+        "hedgeModeActiveNote": "Hedge Mode ativo: pernas opostas Long e Short Coin-M se compensam. A Proteção Short consolidada reflete a exposição líquida (igual ao simulador).",
+        "grossShortLabel": "Short Bruto"
       },
       "kpi": {
         "outperformedHold": "Acima do Hold",
@@ -1429,7 +1438,9 @@
           "unreachable": "Exige alta além do teto inverso",
           "unavailable": "--",
           "reached": "No alvo ou acima",
-          "sameAsRealized": "Com Posições Abertas: igual ao Realizado (sem contratos abertos)."
+          "sameAsRealized": "Com Posições Abertas: igual ao Realizado (sem contratos abertos).",
+          "depletionNote": "Esgot. teórico: {{price}}",
+          "depletionTooltip": "Preço spot teórico em que as perdas inversas Coin-M projetadas consomem 100% do colateral disponível (-L_usd / K_coin). A liquidação real na corretora ocorre antes por margem de manutenção e taxas."
         },
         "playground": {
           "toggle": "Simulador de Preço Futuro",
@@ -1468,8 +1479,22 @@
           "simulatedRowTag": "Simulado",
           "matrixFootnote": "Clique em qualquer linha para inspecionar o cenário acima. Base de referência: {{price}}.",
           "matrixModeCustomNote": "Simulando {{pct}}% de proteção em short travada no preço spot atual.",
-          "matrixModeActualNote": "Usando posições Coin-M abertas reais ({{count}})."
-        }
+          "matrixModeActualNote": "Usando posições Coin-M abertas reais ({{count}}).",
+          "actualOverHedgedHint": "Atual: {{pct}}% · Short acima do saldo",
+          "actualLongOnlyHint": "Atual: 0% · Somente Long (Direcional)",
+          "actualNetLongHint": "Atual: 0% · Net Long ({{amount}})",
+          "actualDualNetShortHint": "Atual: {{pct}}% · Hedge Mode (Líquido)",
+          "customOverridesOpenNote": "Short % Customizado substitui suas posições reais abertas (Long / Hedge Mode / Over-hedge) por uma trava hipotética Short no preço spot atual.",
+          "netLongDepletionHint": "Exposição Net Long Coin-M: o colateral projetado zera por volta de {{price}} (teórico — a liquidação real na corretora ocorre antes por margem de manutenção e taxas)."
+        },
+        "postureLongOnly": "Somente Long",
+        "postureDualNetLong": "Hedge Mode · Net Long",
+        "postureDualOverHedged": "Hedge Mode · Over-hedge ({{pct}}%)",
+        "postureDualNetShort": "Hedge Mode · Net Short",
+        "postureDualNeutral": "Hedge Mode · Neutro",
+        "postureOverHedged": "Over-hedge Short ({{pct}}%)",
+        "postureShortHedge": "Hedge Short",
+        "postureNeutral": "Neutro"
       }
     },
     "dashboard": {

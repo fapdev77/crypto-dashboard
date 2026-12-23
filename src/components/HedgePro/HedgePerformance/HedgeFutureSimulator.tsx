@@ -481,17 +481,80 @@ export const HedgeFutureSimulator = React.memo(function HedgeFutureSimulator({
               })}
             </div>
             {metrics.hasOpenPositions && (
-              <span className="text-[11px] font-mono tabular-nums text-fg-muted">
-                {t(
-                  'hedgePro.hedgePerformance.executive.playground.actualCoverageHint',
-                  'Actual: {{pct}}%',
-                  { pct: actualCoverage.pct }
-                )}
+              <span
+                className={`text-[11px] font-mono tabular-nums ${
+                  metrics.isNetLong || metrics.isOverHedgedShort
+                    ? 'text-warning'
+                    : 'text-fg-muted'
+                }`}
+              >
+                {metrics.isOverHedgedShort
+                  ? t(
+                      'hedgePro.hedgePerformance.executive.playground.actualOverHedgedHint',
+                      'Actual: {{pct}}% · Over-hedged Short',
+                      { pct: Math.round(metrics.actualRawShortCoveragePct) }
+                    )
+                  : metrics.isLongOnly
+                    ? t(
+                        'hedgePro.hedgePerformance.executive.playground.actualLongOnlyHint',
+                        'Actual: 0% · Long Only (Directional)'
+                      )
+                    : metrics.isNetLong
+                      ? t(
+                          'hedgePro.hedgePerformance.executive.playground.actualNetLongHint',
+                          'Actual: 0% · Net Long ({{amount}})',
+                          { amount: mask(formatUsdAmount(metrics.netLongExposureUsd)) }
+                        )
+                      : metrics.isHedgeModeDualSide
+                        ? t(
+                            'hedgePro.hedgePerformance.executive.playground.actualDualNetShortHint',
+                            'Actual: {{pct}}% · Hedge Mode (Net)',
+                            { pct: actualCoverage.pct }
+                          )
+                        : t(
+                            'hedgePro.hedgePerformance.executive.playground.actualCoverageHint',
+                            'Actual: {{pct}}%',
+                            { pct: actualCoverage.pct }
+                          )}
               </span>
             )}
           </div>
         </div>
       </div>
+
+      {/* Contextual Notice: Custom Short % replaces real Long / Hedge Mode / Over-hedge legs */}
+      {coverageMode === 'custom' &&
+        metrics.hasOpenPositions &&
+        includeOpenPositions &&
+        (metrics.hasLongPositions || metrics.isOverHedgedShort) && (
+          <div className="px-5 py-2.5 border-b border-line/60 bg-elevated/45 flex items-start gap-2 text-xs text-fg-muted">
+            <Shield className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5" aria-hidden="true" />
+            <span>
+              {t(
+                'hedgePro.hedgePerformance.executive.playground.customOverridesOpenNote',
+                'Custom Short % replaces your actual open Long / Hedge Mode / Over-hedge positions with a hypothetical Short lock at the current spot price.'
+              )}
+            </span>
+          </div>
+        )}
+
+      {/* Contextual Warning: Net Long theoretical collateral depletion threshold */}
+      {coverageMode === 'actual' &&
+        includeOpenPositions &&
+        metrics.theoreticalDepletionPriceUsd !== null &&
+        simulation.isValid &&
+        !simulation.isCoinDepleted && (
+          <div className="px-5 py-2.5 border-b border-line/60 bg-warning/5 flex items-start gap-2 text-xs text-fg-muted">
+            <AlertTriangle className="w-3.5 h-3.5 text-warning shrink-0 mt-0.5" aria-hidden="true" />
+            <span>
+              {t(
+                'hedgePro.hedgePerformance.executive.playground.netLongDepletionHint',
+                'Net Long Coin-M exposure: projected collateral reaches zero around {{price}} (theoretical — real exchange liquidation occurs earlier due to maintenance margin and fees).',
+                { price: formatPriceUsd(metrics.theoreticalDepletionPriceUsd) }
+              )}
+            </span>
+          </div>
+        )}
 
       {/* Coin Depletion Warning */}
       {simulation.isValid && simulation.isCoinDepleted && (
