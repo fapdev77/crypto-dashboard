@@ -140,17 +140,6 @@ export function Sidebar({ activeTab, setActiveTab, isMobileMenuOpen, setIsMobile
       ]
     },
     { id: 'reports', label: t('nav.reports', 'Reports'), icon: NAV_SECTION_ICONS.reports },
-    {
-      id: 'tests',
-      label: 'Tests',
-      icon: NAV_SECTION_ICONS.tests,
-      subItems: [
-        { id: 'tests-model-1', label: 'Model 1: Split Matrix' },
-        { id: 'tests-model-2', label: 'Model 2: Price Ladder' },
-        { id: 'tests-model-3', label: 'Model 3: Terminal Ledger' },
-        { id: 'tests-model-4', label: 'Model 4: Payoff Simulator' },
-      ],
-    },
   ], [t, openCount, openOrdersCount, transactionHistoryItems]);
 
   // Accordion state management

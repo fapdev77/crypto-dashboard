@@ -64,10 +64,6 @@ const ConnectionLogTerminal = lazyWithRetry(() => import('./components/Connectio
 const AiSettings = lazyWithRetry(() => import('./components/ai/AiSettings').then(m => ({ default: m.AiSettings })), 'ai-settings');
 const Settings = lazyWithRetry(() => import('./components/Settings').then(m => ({ default: m.Settings })), 'settings');
 const ApiTester = lazyWithRetry(() => import('./components/ApiTester').then(m => ({ default: m.ApiTester })), 'api-tester');
-const SplitMatrixView = lazyWithRetry(() => import('./components/tests/SplitMatrixView').then(m => ({ default: m.SplitMatrixView })), 'tests-model-1');
-const PriceLadderView = lazyWithRetry(() => import('./components/tests/PriceLadderView').then(m => ({ default: m.PriceLadderView })), 'tests-model-2');
-const TerminalLedgerView = lazyWithRetry(() => import('./components/tests/TerminalLedgerView').then(m => ({ default: m.TerminalLedgerView })), 'tests-model-3');
-const PayoffSimulatorView = lazyWithRetry(() => import('./components/tests/PayoffSimulatorView').then(m => ({ default: m.PayoffSimulatorView })), 'tests-model-4');
 
 export default function App() {
   const [activeTab, setActiveTab] = useState(() => consumePendingReloadTab() || 'dashboard');
@@ -348,10 +344,6 @@ export default function App() {
                       {isAiFeatureEnabled && activeTab === 'ai-settings' && <AiSettings />}
                       {activeTab === 'settings' && <Settings />}
                       {activeTab === 'api-tester' && <ApiTester />}
-                      {activeTab === 'tests-model-1' && <SplitMatrixView />}
-                      {activeTab === 'tests-model-2' && <PriceLadderView />}
-                      {activeTab === 'tests-model-3' && <TerminalLedgerView />}
-                      {activeTab === 'tests-model-4' && <PayoffSimulatorView />}
                     </Suspense>
                   </ErrorBoundary>
                 </div>
