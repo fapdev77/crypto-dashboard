@@ -1,3 +1,10 @@
+## [2.74.1](https://github.com/fapdev77/crypto-dashboard/compare/v2.74.0...v2.74.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **nav:** remove temporary Tests menu and projection prototypes ([b931a12](https://github.com/fapdev77/crypto-dashboard/commit/b931a12fa7694f8a0d264227e28493ba0a008cb6))
+
 # [2.74.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.73.0...v2.74.0) (2026-12-23)
 
 
