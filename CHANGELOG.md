@@ -1,3 +1,10 @@
+# [2.75.0](https://github.com/fapdev77/crypto-dashboard/compare/v2.74.1...v2.75.0) (2027-01-01)
+
+
+### Features
+
+* **exchange:** add OKX Earn account balance integration ([96e2532](https://github.com/fapdev77/crypto-dashboard/commit/96e253250e5d896ba76af2f8f7e5881ffeb92e8b))
+
 ## [2.74.1](https://github.com/fapdev77/crypto-dashboard/compare/v2.74.0...v2.74.1) (2026-12-25)
 
 
