@@ -640,17 +640,24 @@ export function computeHedgePerformance(params: {
 
   // In 'total' scope, seed any quiet live wallet in balancesStore that had 0 transactions up to endMs
   if (scope === 'total' && endMs >= Date.UTC(new Date(nowMs).getUTCFullYear(), new Date(nowMs).getUTCMonth(), new Date(nowMs).getUTCDate())) {
+    const seededSums = new Map<string, Big>();
     balances.forEach((b) => {
       if (exchFilter !== 'all' && String(b.exchange).toLowerCase() !== exchFilter) return;
       if (accFilter !== 'all' && b.connectionId.toLowerCase() !== accFilter) return;
       if ((b.ccy || '').toUpperCase().trim() !== coin) return;
       const wKey = `${String(b.exchange).toLowerCase()}:${b.connectionId}:${coin}`;
       const w = ensureWallet(wKey);
+      if (w.hasExplicitBalance) return;
       const bal = b.walletBalance ?? b.amount ?? 0;
-      if (!w.hasExplicitBalance && Number.isFinite(bal) && bal > 0) {
-        w.finalRaw = bal;
-        w.hasExplicitBalance = true;
+      if (Number.isFinite(bal) && bal > 0) {
+        const prev = seededSums.get(wKey) ?? new Big(0);
+        seededSums.set(wKey, prev.plus(bal));
       }
+    });
+    seededSums.forEach((sum, wKey) => {
+      const w = ensureWallet(wKey);
+      w.finalRaw = sum.toNumber();
+      w.hasExplicitBalance = true;
     });
   }
 

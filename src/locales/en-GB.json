@@ -2921,6 +2921,7 @@
       "passphraseLabel": "Passphrase",
       "masterPassphraseLabel": "Vault Master Passphrase",
       "includeFundingLabel": "Include Funding / Asset Balance",
+      "includeEarnLabel": "Include Earn Account",
       "subAccountLabel": "Mark as Sub-Account",
       "saveBtn": "Save API Key",
       "cancelBtn": "Cancel",
@@ -2951,6 +2952,7 @@
         "passphraseTooShort": "Master Passphrase must be at least 8 characters long to initialise the encrypted vault."
       },
       "includeFundingDesc": "Fetch and display assets held in the Funding/Spot wallet for this account.",
+      "includeEarnDesc": "Fetch and display Simple Earn Flexible and On-chain Earn balances for this OKX account.",
       "intAccountPrefix": "International account configured: The system will automatically inject the",
       "intAccountSuffix": "header into Bybit v5 REST requests.",
       "mainnetDesc": "Live Production",
@@ -2998,8 +3000,10 @@
     "activateVaultBtn": "Activate Vault & Add Key",
     "addFirstKeyBtn": "Add First API Key",
     "noFundingBadge": "No Funding",
+    "noEarnBadge": "No Earn",
     "deleteConfirmPrompt": "Delete key?",
     "noFundingTitle": "Funding account excluded",
+    "noEarnTitle": "Earn account excluded",
     "tooltips": {
       "delete": "Delete connection",
       "disable": "Disable connection",

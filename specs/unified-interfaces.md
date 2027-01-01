@@ -60,13 +60,17 @@ export interface UnifiedBalance {
 }
 ```
 
-### 1.1 OKX Dual Balance Integration (Trading & Funding)
+### 1.1 OKX Triple Balance Integration (Trading, Funding & Earn)
 
-To provide a complete representation of user assets on OKX, the `OkxAdapter` aggregates balances from both the **Unified Trading account** and the **Funding account** concurrently:
+To provide a complete representation of user assets on OKX without double counting, the `OkxAdapter` aggregates balances from **Unified Trading**, **Funding**, and **Earn** concurrently:
 1. **Trading Account (`/api/v5/account/balance`):** Fetches active trading equity, adjusted equity, available margin, and floating unrealized profit/loss across all assets.
-2. **Funding Account (`/api/v5/asset/balances`):** Fetches passive asset holdings, including available and frozen balances in the user's Funding wallet.
-3. **Valuation Aggregation:** Dynamic exchange rates are extracted on-the-fly from active trading-account valuations (or fallback to stablecoin defaults like 1.0 USD for USDT/USDC). Funding assets are evaluated and summed up into the parent account's overall `totalEquity` and `walletBalance`.
-4. **Visual Segregation:** Asset origins are tracked using unique ID suffixes (e.g., `-UNIFIED-` and `-FUNDING-`), which are mapped by the frontend UI to display clear asset tagging (`UNIFIED` and `FUNDING` tags).
+2. **Funding Account (`/api/v5/asset/balances`):** Fetches passive asset holdings (available and frozen) when `includeFunding !== false`.
+3. **Earn Account (when `includeEarn !== false`):**
+   - **Simple Earn Flexible (`/api/v5/finance/savings/balance`):** Fetches lent/flexible saving principal (`amt`) and earnings metadata.
+   - **On-chain Earn (`/api/v5/finance/staking-defi/orders-active`):** Fetches active staking/DeFi order principals (`investData[].amt`, or `fastRedemptionData[].redeemingAmt` when not already covered by `investData`) plus earnings/protocol/APY metadata.
+   - **Double-Counting Prevention:** Endpoints that already combine trading + funding + redeeming balances across the whole account — **ETH Staking** (`/api/v5/finance/staking-defi/eth/balance`), **SOL Staking** (`/api/v5/finance/staking-defi/sol/balance`), and **Stable Rewards** (`/api/v5/finance/stable-rewards/balance`) — as well as **Auto-lend** (`details[].autoLendMtAmt`) are intentionally **not** added on top of Trading/Funding/Earn.
+4. **Valuation Aggregation:** Dynamic exchange rates are extracted on-the-fly from active trading-account valuations, falling back to cached token USD prices and stablecoin/fiat rates (never inventing a 1:1 rate for unknown crypto assets). Funding and Earn assets are summed into the parent account's `raw.accountMetrics` (`totalEquity` and `walletBalance`) without setting root `totalEquity` on passive rows.
+5. **Visual Segregation:** Asset origins are tracked using unique ID suffixes (`-UNIFIED-`, `-FUNDING-`, and `-EARN-`). Both Simple Earn Flexible and On-chain Earn consolidate per currency under a single `-EARN-<CCY>` row displaying the unified `Earn` badge (consistent with Bitget), with detailed breakdown stored in `raw.earnBreakdown`.
 
 ### Mappings Table
 | Field | Bybit (V5 UTA) | Bitget (V2) | OKX (V5) | Description |

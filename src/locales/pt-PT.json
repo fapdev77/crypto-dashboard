@@ -2921,6 +2921,7 @@
       "passphraseLabel": "Passphrase",
       "masterPassphraseLabel": "Palavra-passe Mestra do Cofre",
       "includeFundingLabel": "Incluir Saldo de Funding / Ativos",
+      "includeEarnLabel": "Incluir Conta Earn",
       "subAccountLabel": "Marcar como Subconta",
       "saveBtn": "Guardar Chave de API",
       "cancelBtn": "Cancelar",
@@ -2951,6 +2952,7 @@
         "passphraseTooShort": "A frase-passe mestre deve ter pelo menos 8 caracteres para inicializar o cofre encriptado."
       },
       "includeFundingDesc": "Obter e exibir ativos mantidos na carteira Funding/Spot desta conta.",
+      "includeEarnDesc": "Obter e exibir saldos de Simple Earn Flexible e On-chain Earn desta conta OKX.",
       "intAccountPrefix": "Conta internacional configurada: o sistema irá injetar automaticamente o cabeçalho",
       "intAccountSuffix": "nos pedidos REST v5 da Bybit.",
       "mainnetDesc": "Produção em Direto",
@@ -2998,8 +3000,10 @@
     "activateVaultBtn": "Ativar Cofre e Adicionar Chave",
     "addFirstKeyBtn": "Adicionar Primeira Chave de API",
     "noFundingBadge": "Sem Taxa de Financiamento",
+    "noEarnBadge": "Sem Earn",
     "deleteConfirmPrompt": "Eliminar chave?",
     "noFundingTitle": "Conta Funding excluída",
+    "noEarnTitle": "Conta Earn excluída",
     "tooltips": {
       "delete": "Eliminar ligação",
       "disable": "Desativar ligação",

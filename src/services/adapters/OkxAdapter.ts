@@ -47,13 +47,58 @@ export class OkxAdapter extends BaseExchangeAdapter implements IExchangeAdapter 
   }
 
 
+  private async resolveCoinUsdPrice(ccy: string, prices: Record<string, number>): Promise<number> {
+    let price = prices[ccy];
+    if (price !== undefined && price > 0) return price;
+
+    try {
+      const fallbackPrice = await fetchTokenUsdPrice(ccy);
+      if (fallbackPrice && fallbackPrice > 0) {
+        prices[ccy] = fallbackPrice;
+        return fallbackPrice;
+      }
+    } catch {
+      // Ignore network/lookup error and fall through to stable/fiat table
+    }
+
+    // USD-pegged stablecoins resolve to 1 and fiat balances use the fiat rate
+    // table; anything unresolvable stays 0 rather than inventing a 1:1 rate.
+    const resolved = resolveUsdRate(ccy, undefined) ?? 0;
+    if (resolved > 0) {
+      prices[ccy] = resolved;
+    }
+    return resolved;
+  }
+
+  private async fetchOptionalOkxData(key: ApiCredentials, path: string, label: string): Promise<any[]> {
+    try {
+      const headers = await OkxAdapter.getHeaders(key.apiKey, key.apiSecret, key.passphrase || '', 'GET', path);
+      const response = await proxyFetch({
+        targetUrl: `https://www.okx.com${path}`,
+        method: 'GET',
+        headers
+      });
+      if (response && response.code === '0' && Array.isArray(response.data)) {
+        return response.data;
+      }
+      if (response && response.code && response.code !== '0') {
+        LogManager.warn('OKXAdapter.Balance', `${label} API warning (${response.code}): ${response.msg}`);
+      }
+    } catch (err) {
+      LogManager.warn('OKXAdapter.Balance', `Failed to fetch OKX ${label}:`, err);
+    }
+    return [];
+  }
+
   // REST Balances
   public async getBalance(key: ApiCredentials): Promise<UnifiedBalance[]> {
     const path = '/api/v5/account/balance';
+    const shouldIncludeFunding = key.includeFunding !== false;
+    const shouldIncludeEarn = key.includeEarn !== false;
 
     LogManager.info(
       'OKXAdapter.Balance',
-      `[${key.label}] Fetching trading & funding balance from https://www.okx.com`
+      `[${key.label}] Fetching trading${shouldIncludeFunding ? ', funding' : ''}${shouldIncludeEarn ? ' & earn' : ''} balance from https://www.okx.com`
     );
 
     const headers = await OkxAdapter.getHeaders(key.apiKey, key.apiSecret, key.passphrase || '', 'GET', path);
@@ -72,24 +117,18 @@ export class OkxAdapter extends BaseExchangeAdapter implements IExchangeAdapter 
     const data = response.data?.[0];
     if (!data || !data.details) return [];
 
-    // Fetch Funding balances
-    let fundingData: any[] = [];
-    try {
-      const fundingPath = '/api/v5/asset/balances';
-      const fundingHeaders = await OkxAdapter.getHeaders(key.apiKey, key.apiSecret, key.passphrase || '', 'GET', fundingPath);
-      const fundingResponse = await proxyFetch({
-        targetUrl: `https://www.okx.com${fundingPath}`,
-        method: 'GET',
-        headers: fundingHeaders
-      });
-      if (fundingResponse && fundingResponse.code === '0' && fundingResponse.data) {
-        fundingData = fundingResponse.data;
-      } else if (fundingResponse && fundingResponse.code && fundingResponse.code !== '0') {
-        LogManager.warn('OKXAdapter.Balance', `Funding balance API warning (${fundingResponse.code}): ${fundingResponse.msg}`);
-      }
-    } catch (err) {
-      LogManager.warn('OKXAdapter.Balance', 'Failed to fetch OKX funding balances:', err);
-    }
+    // Fetch Funding and Earn (Simple Earn Flexible + On-chain Earn) concurrently with isolated failures
+    const [fundingData, savingsData, stakingOrders] = await Promise.all([
+      shouldIncludeFunding
+        ? this.fetchOptionalOkxData(key, '/api/v5/asset/balances', 'Funding balance')
+        : Promise.resolve([]),
+      shouldIncludeEarn
+        ? this.fetchOptionalOkxData(key, '/api/v5/finance/savings/balance', 'Simple Earn Flexible balance')
+        : Promise.resolve([]),
+      shouldIncludeEarn
+        ? this.fetchOptionalOkxData(key, '/api/v5/finance/staking-defi/orders-active', 'On-chain Earn active orders')
+        : Promise.resolve([]),
+    ]);
 
     // Build price map from trading balance details
     const prices: Record<string, number> = {};
@@ -114,32 +153,14 @@ export class OkxAdapter extends BaseExchangeAdapter implements IExchangeAdapter 
     let additionalFundingUsd = 0;
     const fundingBalances: UnifiedBalance[] = [];
 
-    if (key.includeFunding !== false) {
+    if (shouldIncludeFunding) {
       for (const item of fundingData) {
         if (!item || !item.ccy) continue;
         const ccy = item.ccy.toUpperCase();
         const amount = parseFloat(item.bal || '0');
         if (amount <= 0) continue;
 
-        let price = prices[ccy];
-        if (price === undefined || price <= 0) {
-          try {
-            const fallbackPrice = await fetchTokenUsdPrice(ccy);
-            if (fallbackPrice && fallbackPrice > 0) {
-              price = fallbackPrice;
-              prices[ccy] = fallbackPrice;
-            }
-          } catch {
-            // ignore
-          }
-        }
-        // USD-pegged stablecoins resolve to 1 and fiat balances use the fiat rate
-        // table; anything unresolvable is valued by the caller's zero, never by an
-        // invented 1:1 rate.
-        if (price === undefined || price <= 0) {
-          price = resolveUsdRate(ccy, undefined) ?? 0;
-          if (price > 0) prices[ccy] = price;
-        }
+        const price = await this.resolveCoinUsdPrice(ccy, prices);
         const usdValue = amount * price;
         additionalFundingUsd += usdValue;
 
@@ -164,13 +185,188 @@ export class OkxAdapter extends BaseExchangeAdapter implements IExchangeAdapter 
       }
     }
 
+    // Aggregate Earn balances (Simple Earn Flexible + On-chain Earn) per currency
+    interface EarnAccumulator {
+      simpleEarnAmt: Big;
+      simpleEarnEarnings: Big;
+      simpleEarnLoanAmt: Big;
+      simpleEarnPendingAmt: Big;
+      onChainEarnAmt: Big;
+      onChainCumulativeEarnings: Big;
+      onChainEstimatedEarnings: Big;
+      onChainRedeemingAmt: Big;
+      protocols: Set<string>;
+      apys: number[];
+      orderCount: number;
+    }
+
+    const earnByCcy = new Map<string, EarnAccumulator>();
+    const ensureEarnAcc = (ccy: string): EarnAccumulator => {
+      let acc = earnByCcy.get(ccy);
+      if (!acc) {
+        acc = {
+          simpleEarnAmt: new Big(0),
+          simpleEarnEarnings: new Big(0),
+          simpleEarnLoanAmt: new Big(0),
+          simpleEarnPendingAmt: new Big(0),
+          onChainEarnAmt: new Big(0),
+          onChainCumulativeEarnings: new Big(0),
+          onChainEstimatedEarnings: new Big(0),
+          onChainRedeemingAmt: new Big(0),
+          protocols: new Set<string>(),
+          apys: [],
+          orderCount: 0,
+        };
+        earnByCcy.set(ccy, acc);
+      }
+      return acc;
+    };
+
+    const safeBig = (val: unknown): Big => {
+      const n = parseFloat(String(val ?? '0'));
+      return Number.isFinite(n) ? new Big(String(val ?? '0')) : new Big(0);
+    };
+
+    if (shouldIncludeEarn) {
+      // 1. Simple Earn Flexible (/api/v5/finance/savings/balance)
+      for (const item of savingsData) {
+        if (!item || !item.ccy) continue;
+        const ccy = String(item.ccy).toUpperCase();
+        const amt = safeBig(item.amt);
+        if (amt.lte(0)) continue;
+
+        const acc = ensureEarnAcc(ccy);
+        acc.simpleEarnAmt = acc.simpleEarnAmt.plus(amt);
+        acc.simpleEarnEarnings = acc.simpleEarnEarnings.plus(safeBig(item.earnings));
+        acc.simpleEarnLoanAmt = acc.simpleEarnLoanAmt.plus(safeBig(item.loanAmt));
+        acc.simpleEarnPendingAmt = acc.simpleEarnPendingAmt.plus(safeBig(item.pendingAmt));
+        const rate = parseFloat(String(item.rate || '0'));
+        if (Number.isFinite(rate) && rate > 0) acc.apys.push(rate);
+      }
+
+      // 2. On-chain Earn (/api/v5/finance/staking-defi/orders-active)
+      const activeStates = new Set(['1', '2', '8', '9', '13']);
+      for (const order of stakingOrders) {
+        if (!order) continue;
+        if (order.state !== undefined && order.state !== '' && !activeStates.has(String(order.state))) {
+          continue;
+        }
+        const protocol = order.protocol ? String(order.protocol) : '';
+        const apy = parseFloat(String(order.apy || '0'));
+        const investList = Array.isArray(order.investData) ? order.investData : [];
+        const coveredCcys = new Set<string>();
+
+        for (const inv of investList) {
+          if (!inv || !inv.ccy) continue;
+          const ccy = String(inv.ccy).toUpperCase();
+          const amt = safeBig(inv.amt);
+          if (amt.lte(0)) continue;
+
+          coveredCcys.add(ccy);
+          const acc = ensureEarnAcc(ccy);
+          acc.onChainEarnAmt = acc.onChainEarnAmt.plus(amt);
+          acc.orderCount += 1;
+          if (protocol) acc.protocols.add(protocol);
+          if (Number.isFinite(apy) && apy > 0) acc.apys.push(apy);
+        }
+
+        // Preserve fast redemption amounts; only add to principal when investData did not cover that ccy
+        const fastRedemptions = Array.isArray(order.fastRedemptionData) ? order.fastRedemptionData : [];
+        for (const red of fastRedemptions) {
+          if (!red || !red.ccy) continue;
+          const ccy = String(red.ccy).toUpperCase();
+          const redeemingAmt = safeBig(red.redeemingAmt);
+          if (redeemingAmt.lte(0)) continue;
+
+          const acc = ensureEarnAcc(ccy);
+          acc.onChainRedeemingAmt = acc.onChainRedeemingAmt.plus(redeemingAmt);
+          if (!coveredCcys.has(ccy)) {
+            acc.onChainEarnAmt = acc.onChainEarnAmt.plus(redeemingAmt);
+            acc.orderCount += 1;
+            if (protocol) acc.protocols.add(protocol);
+            if (Number.isFinite(apy) && apy > 0) acc.apys.push(apy);
+          }
+        }
+
+        // Preserve earningData as metadata (do not double-add estimated earnings to principal)
+        const earningsList = Array.isArray(order.earningData) ? order.earningData : [];
+        for (const earn of earningsList) {
+          if (!earn || !earn.ccy) continue;
+          const ccy = String(earn.ccy).toUpperCase();
+          const eAmt = safeBig(earn.earnings);
+          if (eAmt.lte(0)) continue;
+          if (!earnByCcy.has(ccy)) continue;
+
+          const acc = earnByCcy.get(ccy)!;
+          if (String(earn.earningType) === '1') {
+            acc.onChainCumulativeEarnings = acc.onChainCumulativeEarnings.plus(eAmt);
+          } else {
+            acc.onChainEstimatedEarnings = acc.onChainEstimatedEarnings.plus(eAmt);
+          }
+        }
+      }
+    }
+
+    let additionalEarnUsd = 0;
+    const earnBalances: UnifiedBalance[] = [];
+
+    if (shouldIncludeEarn) {
+      for (const [ccy, acc] of earnByCcy.entries()) {
+        const totalAmtBig = acc.simpleEarnAmt.plus(acc.onChainEarnAmt);
+        const amount = totalAmtBig.toNumber();
+        if (amount <= 0) continue;
+
+        const price = await this.resolveCoinUsdPrice(ccy, prices);
+        const usdValue = amount * price;
+        additionalEarnUsd += usdValue;
+
+        const simpleEarnAmount = acc.simpleEarnAmt.toNumber();
+        const onChainEarnAmount = acc.onChainEarnAmt.toNumber();
+        const avgApy = acc.apys.length > 0
+          ? acc.apys.reduce((s, v) => s + v, 0) / acc.apys.length
+          : 0;
+
+        earnBalances.push({
+          id: `${key.id}-EARN-${ccy}`,
+          connectionId: key.id,
+          exchange: 'okx' as const,
+          label: key.label,
+          ccy,
+          amount,
+          usdValue,
+          walletBalance: amount,
+          // Simple Earn Flexible is immediately redeemable; On-chain Earn may be locked
+          availableMargin: simpleEarnAmount,
+          unrealizedPnl: 0,
+          raw: {
+            equity: amount,
+            usdValue,
+            coinPrice: price,
+            earnBreakdown: {
+              simpleEarn: simpleEarnAmount,
+              simpleEarnEarnings: acc.simpleEarnEarnings.toNumber(),
+              simpleEarnLoanAmt: acc.simpleEarnLoanAmt.toNumber(),
+              simpleEarnPendingAmt: acc.simpleEarnPendingAmt.toNumber(),
+              onChainEarn: onChainEarnAmount,
+              onChainRedeemingAmt: acc.onChainRedeemingAmt.toNumber(),
+              onChainCumulativeEarnings: acc.onChainCumulativeEarnings.toNumber(),
+              onChainEstimatedEarnings: acc.onChainEstimatedEarnings.toNumber(),
+              avgApy,
+              protocols: Array.from(acc.protocols),
+              orderCount: acc.orderCount,
+            },
+          }
+        });
+      }
+    }
+
     const baseTotalEquity = parseFloat(data.totalEq || '0');
     const baseWalletBalance = parseFloat(data.adjEq || '0');
     const availableMargin = parseFloat(data.availEq || '0');
     const unrealizedPnl = parseFloat(data.upl || '0');
 
-    const totalEquity = baseTotalEquity + additionalFundingUsd;
-    const walletBalance = baseWalletBalance + additionalFundingUsd;
+    const totalEquity = baseTotalEquity + additionalFundingUsd + additionalEarnUsd;
+    const walletBalance = baseWalletBalance + additionalFundingUsd + additionalEarnUsd;
 
     // Map trading balances with updated totalEquity and walletBalance
     const tradingBalances = data.details.filter((item: any) => item && item.ccy).map((item: any) => {
@@ -215,14 +411,20 @@ export class OkxAdapter extends BaseExchangeAdapter implements IExchangeAdapter 
       };
     });
 
-    // Set updated account metrics on funding balances without overriding asset equity
+    // Set updated account metrics on passive balances without overriding asset equity
+    const accountMetrics = { totalEquity, walletBalance, availableMargin, unrealizedPnl };
     fundingBalances.forEach((fb) => {
       if (fb.raw) {
-        fb.raw.accountMetrics = { totalEquity, walletBalance, availableMargin, unrealizedPnl };
+        fb.raw.accountMetrics = accountMetrics;
+      }
+    });
+    earnBalances.forEach((eb) => {
+      if (eb.raw) {
+        eb.raw.accountMetrics = accountMetrics;
       }
     });
 
-    return [...tradingBalances, ...fundingBalances];
+    return [...tradingBalances, ...fundingBalances, ...earnBalances];
   }
 
   // REST Positions

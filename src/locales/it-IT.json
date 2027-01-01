@@ -2921,6 +2921,7 @@
       "passphraseLabel": "Passphrase",
       "masterPassphraseLabel": "Master Passphrase della Cassaforte",
       "includeFundingLabel": "Includi Saldo Funding / Asset",
+      "includeEarnLabel": "Includi Conto Earn",
       "subAccountLabel": "Contrassegna come Sottoconto",
       "saveBtn": "Salva Chiave API",
       "cancelBtn": "Annulla",
@@ -2951,6 +2952,7 @@
         "passphraseTooShort": "La passphrase principale deve contenere almeno 8 caratteri per inizializzare la cassaforte crittografata."
       },
       "includeFundingDesc": "Recupera e mostra gli asset presenti nel portafoglio Funding/Spot di questo conto.",
+      "includeEarnDesc": "Recupera e mostra i saldi di Simple Earn Flexible e On-chain Earn di questo conto OKX.",
       "intAccountPrefix": "Conto internazionale configurato: il sistema inserirà automaticamente l'header",
       "intAccountSuffix": "nelle richieste REST v5 di Bybit.",
       "mainnetDesc": "Produzione Live",
@@ -2998,8 +3000,10 @@
     "activateVaultBtn": "Attiva Vault e Aggiungi Chiave",
     "addFirstKeyBtn": "Aggiungi Prima Chiave API",
     "noFundingBadge": "Nessun Funding",
+    "noEarnBadge": "Nessun Earn",
     "deleteConfirmPrompt": "Eliminare chiave?",
     "noFundingTitle": "Conto Funding escluso",
+    "noEarnTitle": "Conto Earn escluso",
     "tooltips": {
       "delete": "Elimina connessione",
       "disable": "Disattiva connessione",

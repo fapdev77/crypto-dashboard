@@ -30,6 +30,7 @@ export interface ApiCredentials {
   environment?: ApiEnvironment;
   bybitRegion?: BybitRegion;
   includeFunding?: boolean;
+  includeEarn?: boolean;
   isSubAccount?: boolean;
 }
 
@@ -96,6 +97,7 @@ export const useApiKeysStore = create<ApiKeysState>()(
           environment,
           bybitRegion,
           includeFunding: credentials.includeFunding !== undefined ? credentials.includeFunding : true,
+          includeEarn: credentials.includeEarn !== undefined ? credentials.includeEarn : true,
           id: crypto.randomUUID(),
           isActive: true,
         };

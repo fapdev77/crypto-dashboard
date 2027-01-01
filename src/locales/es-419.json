@@ -2921,6 +2921,7 @@
       "passphraseLabel": "Passphrase",
       "masterPassphraseLabel": "Contraseña Maestra de la Bóveda",
       "includeFundingLabel": "Incluir Balance de Funding / Activos",
+      "includeEarnLabel": "Incluir Cuenta Earn",
       "subAccountLabel": "Marcar como Subcuenta",
       "saveBtn": "Guardar Clave de API",
       "cancelBtn": "Cancelar",
@@ -2951,6 +2952,7 @@
         "passphraseTooShort": "La frase de contraseña maestra debe tener al menos 8 caracteres para inicializar la bóveda cifrada."
       },
       "includeFundingDesc": "Obtener y mostrar activos mantenidos en la billetera Funding/Spot de esta cuenta.",
+      "includeEarnDesc": "Obtener y mostrar balances de Simple Earn Flexible y On-chain Earn de esta cuenta OKX.",
       "intAccountPrefix": "Cuenta internacional configurada: el sistema inyectará automáticamente el encabezado",
       "intAccountSuffix": "en las solicitudes REST v5 de Bybit.",
       "mainnetDesc": "Producción en Vivo",
@@ -2998,8 +3000,10 @@
     "activateVaultBtn": "Activar Cofre y Agregar Clave",
     "addFirstKeyBtn": "Agregar Primera Clave de API",
     "noFundingBadge": "Sin Tasa de Financiación",
+    "noEarnBadge": "Sin Earn",
     "deleteConfirmPrompt": "¿Eliminar clave?",
     "noFundingTitle": "Cuenta Funding excluida",
+    "noEarnTitle": "Cuenta Earn excluida",
     "tooltips": {
       "delete": "Eliminar conexión",
       "disable": "Desactivar conexión",

@@ -22,7 +22,7 @@ const EXCHANGES: { id: Exchange; name: string; requiresPassphrase?: boolean }[] 
 
 export function ApiKeyModal({ isOpen, onClose, mode, existingKey }: ApiKeyModalProps) {
   const { t } = useTranslation();
-  const { addKey, removeKey, isInitialized, initializeVault } = useApiKeysStore();
+  const { addKey, updateKey, removeKey, isInitialized, initializeVault } = useApiKeysStore();
   
   const [exchange, setExchange] = useState<Exchange>('bitget');
   const [accountType, setAccountType] = useState<AccountType>('classic');
@@ -40,6 +40,7 @@ export function ApiKeyModal({ isOpen, onClose, mode, existingKey }: ApiKeyModalP
   const [isRegionDropdownOpen, setIsRegionDropdownOpen] = useState(false);
   
   const [includeFunding, setIncludeFunding] = useState(true);
+  const [includeEarn, setIncludeEarn] = useState(true);
   const [isSubAccount, setIsSubAccount] = useState(false);
   
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -74,6 +75,7 @@ export function ApiKeyModal({ isOpen, onClose, mode, existingKey }: ApiKeyModalP
         setApiSecret(''); 
         setPassphrase('');
         setIncludeFunding(existingKey.includeFunding !== undefined ? existingKey.includeFunding : true);
+        setIncludeEarn(existingKey.includeEarn !== undefined ? existingKey.includeEarn : true);
         setIsSubAccount(existingKey.isSubAccount || false);
       } else {
         setExchange('bitget');
@@ -87,6 +89,7 @@ export function ApiKeyModal({ isOpen, onClose, mode, existingKey }: ApiKeyModalP
         setMasterPassphrase('');
         setShowMasterPassphrase(false);
         setIncludeFunding(true);
+        setIncludeEarn(true);
         setIsSubAccount(false);
       }
       setShowDeleteConfirm(false);
@@ -145,6 +148,7 @@ export function ApiKeyModal({ isOpen, onClose, mode, existingKey }: ApiKeyModalP
         apiSecret,
         passphrase,
         includeFunding,
+        includeEarn: exchange === 'okx' ? includeEarn : undefined,
         isSubAccount,
       });
       const extraMeta = exchange === 'bitget' 
@@ -154,17 +158,14 @@ export function ApiKeyModal({ isOpen, onClose, mode, existingKey }: ApiKeyModalP
           : '';
       LogManager.info('ApiKeys', `New API key added: ${label} (${exchange}${extraMeta})`);
     } else if (mode === 'edit' && existingKey) {
-      const allKeys = useApiKeysStore.getState().keys;
-      useApiKeysStore.setState({
-        keys: allKeys.map(k => k.id === existingKey.id ? {
-          ...k,
-          label,
-          accountType: k.exchange === 'bitget' ? accountType : k.accountType,
-          environment: k.exchange === 'bybit' ? environment : k.environment,
-          bybitRegion: k.exchange === 'bybit' ? bybitRegion : k.bybitRegion,
-          includeFunding,
-          isSubAccount,
-        } : k)
+      await updateKey(existingKey.id, {
+        label,
+        accountType: existingKey.exchange === 'bitget' ? accountType : existingKey.accountType,
+        environment: existingKey.exchange === 'bybit' ? environment : existingKey.environment,
+        bybitRegion: existingKey.exchange === 'bybit' ? bybitRegion : existingKey.bybitRegion,
+        includeFunding,
+        includeEarn: existingKey.exchange === 'okx' ? includeEarn : existingKey.includeEarn,
+        isSubAccount,
       });
       const extraMeta = existingKey.exchange === 'bitget' 
         ? ` - ${accountType.toUpperCase()}` 
@@ -585,6 +586,26 @@ export function ApiKeyModal({ isOpen, onClose, mode, existingKey }: ApiKeyModalP
                 className="w-4 h-4 rounded bg-elevated border-line text-accent focus:ring-0 cursor-pointer"
               />
             </div>
+
+            {exchange === 'okx' && (
+              <div className="flex items-center justify-between pt-2 border-t border-line">
+                <div>
+                  <label className="text-xs font-medium text-fg flex items-center gap-1.5 cursor-pointer" htmlFor="include-earn-toggle">
+                    <span>{t('apiKeys.modal.includeEarnLabel', 'Include Earn Account')}</span>
+                  </label>
+                  <p className="text-[10px] text-fg-muted">
+                    {t('apiKeys.modal.includeEarnDesc', 'Fetch and display Simple Earn Flexible and On-chain Earn balances for this OKX account.')}
+                  </p>
+                </div>
+                <input
+                  id="include-earn-toggle"
+                  type="checkbox"
+                  checked={includeEarn}
+                  onChange={(e) => setIncludeEarn(e.target.checked)}
+                  className="w-4 h-4 rounded bg-elevated border-line text-accent focus:ring-0 cursor-pointer"
+                />
+              </div>
+            )}
 
             <div className="flex items-center justify-between pt-2 border-t border-line">
               <div>

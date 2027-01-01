@@ -192,6 +192,11 @@ export function ApiKeys() {
                                     {t('apiKeys.noFundingBadge', 'No Funding')}
                                   </span>
                                 )}
+                                {apiKey.exchange === 'okx' && apiKey.includeEarn === false && (
+                                  <span className="text-[9px] font-mono px-1 py-0.5 rounded border border-warning/30 bg-warning/10 text-warning" title={t('apiKeys.noEarnTitle', 'Earn account excluded')}>
+                                    {t('apiKeys.noEarnBadge', 'No Earn')}
+                                  </span>
+                                )}
                               </div>
                               <span className={`inline-flex px-1.5 py-0.5 rounded text-[9px] font-mono leading-none border uppercase tracking-wider shrink-0 ${!apiKey.isActive ? 'bg-fg-muted/10 text-fg-muted border-fg-muted/20' :
                                 status === 'connected' ? 'bg-success/10 text-success border-success/30' :

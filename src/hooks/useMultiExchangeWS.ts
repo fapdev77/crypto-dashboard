@@ -108,6 +108,7 @@ function getConnectionSignature(config: ApiCredentials): string {
     config.apiSecret,
     config.passphrase ?? '',
     config.includeFunding ?? true,
+    config.includeEarn ?? true,
   ]);
 }
 
